@@ -28,10 +28,18 @@ Built with Go 1.26.9 (`CGO_ENABLED=0`, `-trimpath`) on Kirin (`linux/amd64`):
   fresh-site `new`/`status` smoke checks passed.
 - macOS ARM64 (`itsy-darwin-arm64`): cross-compiled on Kirin (`GOOS=darwin
   GOARCH=arm64`) with matching `darwin-arm64` Contact bundle and identical
-  embedded Linux servers because `seans-macbook-air-m5` was asleep/unreachable
-  over Tailscale and LAN during publication. Verified 64-bit ARM64 Mach-O
-  header and embedded ad-hoc `LC_CODE_SIGNATURE` (`0xfade0cc0`). Native macOS
-  tests, `codesign --verify`, and Mac CLI install/update checks remain open.
+  embedded Linux servers while `seans-macbook-air-m5` was initially asleep.
+  Once awake, native Mac ARM64 (`Go 1.27.1`) verified anonymous HTTPS install
+  from `https://itsykit.dev/install.sh`, SHA-256 match, `codesign --verify
+  --verbose=2` (`valid on disk`, `satisfies its Designated Requirement`),
+  `itsy new` + `prewind-1.3.1.css` + `itsy status`, already-current `itsy update`,
+  `0.22.0` -> `0.23.0` self-update, and normal Mac CLI update
+  (`/Users/sean/.local/bin/itsy`, prior `0.22.0` backed up under
+  `/Users/sean/itsyweb-releases/0.23.0/before/`). On native Mac `go test ./...`,
+  all packages passed except two Linux systemd socket-activation subprocess tests
+  in `internal/host` (`TestActivatedConnectionsSurviveRestart` and
+  `TestActivatedHTTPOnlyRejectsHTTPS`); production Linux servers passed full
+  `internal/host` normal and `-race` tests.
 
 Published immutable download hashes (`https://itsykit.dev/releases/0.23.0/SHA256SUMS`):
 
@@ -59,11 +67,21 @@ Embedded Linux servers:
 - Deployed product websites sequentially from `e609b60a`:
   - `itsy-web` (`itsykit.dev`, `itsyweb.dev`, `itsy.fleacms.com`): `20261205-013751-081007d1eb824b94d944fdff`
   - `fleacms-website-main` (`fleacms.com`, `www.fleacms.com`): `20261205-013832-31bb8660bddbd5475613580d`
-- Updated and deployed protocol-30 dev-server sites with vendored Prewind 1.3.1:
+- Updated and deployed all 12 clean dev-server sites with vendored Prewind 1.3.1
+  (including reconciling the 8 previously un-converted local checkouts against
+  their verified 0.22.0 HTML conversions):
   - `batterton` (`preview` -> `preview.battertonbrokerage.com`): `20261205-013933-451aaad25167470a2c06340a`
   - `codepilot-website` (`staging` -> `staging.codepilot.com`): `20261205-014021-9bad917a20294e9232b997f6`
   - `skyline` (`main` -> `skyline.itsykit.dev`): `20261205-014104-a6692edb09033cfb548cf99f`
   - `sunlux` (`main` -> `sunlux.fleacms.com`): `20261205-014157-02a0cda1ddf829ccbfe757ac`
+  - `atlas` (`main` -> `atlas.fleacms.com`): `20261205-182241-940b9165518eb437287a0a06`
+  - `codepilot-site-1` (`main` -> `site-1.codepilot.com`): `20261205-182324-27c3befc4acddd119f99fec4`
+  - `codepilot-site-3` (`main` -> `site-3.codepilot.com`): `20261205-182410-2432bbb24e006d580177f8f7`
+  - `codepilot-site-5` (`main` -> `site-5.codepilot.com`): `20261205-182454-56d7576a272d70c8dd498297`
+  - `gestalt-haus` (`main` -> `gh.fleacms.com`): `20261205-182543-42cf2a0abe53ed6beafe435b`
+  - `kent-matheson` (`main` -> `kent.fleacms.com`): `20261205-182633-95627abba3c03c8e6d739fe3`
+  - `naves` (`main` -> `naves.fleacms.com`): `20261205-182715-c418f65d1ef9a0dd169a8a1e`
+  - `t3docs` (`main` -> `t3docs.codepilot.com`): `20261205-182759-9a8ebaa0bb315fbdc27d08af`
 - Public Linux verification passed in an isolated temp HOME: fresh install via
   `https://itsykit.dev/install.sh`, checksum match, `itsy new` + `prewind-1.3.1.css`
   + `itsy status`, `itsy update` already-current check, and `0.22.0` -> `0.23.0`
@@ -72,12 +90,8 @@ Embedded Linux servers:
 
 ## Remaining limits
 
-- Native macOS ARM64 full test suite, `codesign --verify`, public install/update
-  verification, and Mac normal CLI update remain open (Mac was asleep/offline).
+- `itsy-darwin-arm64` was cross-compiled on Linux AMD64 (Go 1.26.9) rather than
+  built on a Mac runner, though its downloaded bytes passed native Mac ARM64
+  `codesign --verify`, fresh install, update, and CLI smoke checks.
 - Clean-machine Mac notarization, native ARM64 Linux server acceptance, and real
   outbound Resend email delivery remain outside these checks.
-- Eight older local checkouts in `~/Projects/` (`atlas`, `codepilot-site-1`,
-  `codepilot-site-3`, `codepilot-site-5`, `gestalt-haus`, `kent-matheson`,
-  `naves`, `t3docs`) still contain pre-0.22.0 page-CMS `snips.json` locally and
-  were left untouched (their live protocol-30 converted sources remain preserved
-  under `/home/sean/itsyweb-releases/0.22.0/converted/`).

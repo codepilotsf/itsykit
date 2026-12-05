@@ -23,7 +23,7 @@ The shared server upgraded cleanly via `itsy update-server` to `ItsyKit 0.23.0`
 Final public CLI hashes:
 
 - Linux AMD64: `4dec45aae1c9af064950a59b0e45a46bfdac798bb2d845650cba089b6768c6ec`
-- Mac ARM64 (cross-compiled on Linux with verified Mach-O ARM64 + ad-hoc `LC_CODE_SIGNATURE`; native Mac checks pending while `seans-macbook-air-m5` was asleep): `5ba9ce192d40c5b72e6875cb1c654aaa7d7e96d8c9121397d1640b54d6087b0b`
+- Mac ARM64 (cross-compiled on Linux; native Mac ARM64 public install, `codesign --verify`, `0.22.0` -> `0.23.0` self-update, CLI smoke, and normal Mac CLI update passed): `5ba9ce192d40c5b72e6875cb1c654aaa7d7e96d8c9121397d1640b54d6087b0b`
 
 See [0.23.0 verification](../system/docs/agents/release-0230-verification.md) for
 full provenance, dev-server site activations, and remaining limits.
