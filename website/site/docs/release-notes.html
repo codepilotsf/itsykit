@@ -14,6 +14,8 @@ description: Changes in the published releases, newest first.
     </header>
 
 <section id="release-notes">
+  <h2>0.23.1 · December 5, 2026</h2>
+<p>Fixes macOS socket-activation listener validation tests by splitting Linux <code>SO_ACCEPTCONN</code> checks from non-Linux <code>SO_TYPE</code> stream checks, and ships full native Apple Silicon macOS and x86-64 Linux builds from the same tagged source.</p>
   <h2>0.23.0 · December 5, 2026</h2>
 <p>Generated sites now bundle Prewind 1.3.1 locally in <code>site/css/prewind-1.3.1.css</code> instead of loading it from unpkg at runtime. CLI, server output, diagnostics, starter templates, and documentation adopt ItsyKit branding and <code>itsykit.dev</code>.</p>
 <p>Managed servers retain listening sockets across deployments and server upgrades via systemd socket activation, and site config supports declarative permanent <code>domain_redirects</code> per deployment branch under server protocol 30.</p>

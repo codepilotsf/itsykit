@@ -1,5 +1,26 @@
 # Publishing ItsyKit downloads
 
+## 0.23.1 published and websites deployed December 5, 2026
+
+Immutable framework tag `v0.23.1` selects `1041d36690fd7cdbfaef3d9f66fa7182e2bc3157`
+(source archive SHA-256 `4d1ca16af35ff6d0e38883eb58dfe26fc8eb822bb61a11fd786c8b3ace9586fe`).
+Both Apple Silicon macOS (`Go 1.27.1`) and x86-64 Linux (`Go 1.26.9`) passed full
+native unit tests, full `-race` suites, `go vet`, bundled server/Contact tests,
+and CLI smoke checks. Fixes macOS socket-activation listener tests by splitting
+Linux `SO_ACCEPTCONN` validation from non-Linux `SO_TYPE` validation.
+
+Final public CLI hashes:
+
+- Linux AMD64: `3dd05fce747b4df785234e4f1b8c9b79da62af603f34146e1a2ec5d592ac979d`
+- Mac ARM64 (native Go 1.27.1 ad-hoc signed, `codesign --verify` passed): `afe9dc872407a9f944615ba31fb5580c9c331469755a6109382ac9508e02ddee`
+
+Shared server `root@fleacms.com` upgraded cleanly via `itsy update-server` to
+`ItsyKit 0.23.1` (`FLEA_DEPLOY=30`, `flea.service` and `flea.socket` active, no
+pending journals). Real outbound Resend Contact email check passed on
+`fleacms.com` (accepted by Resend, HTTP 303, thank-you flash rendered). See
+[0.23.1 verification](../system/docs/agents/release-0231-verification.md) for
+full provenance, site deployments, and remaining credential/hardware limits.
+
 ## 0.23.0 published and websites deployed December 5, 2026
 
 Immutable framework tag `v0.23.0` selects `32c81393f19fd6e99601dcd150442b97d1a95105`

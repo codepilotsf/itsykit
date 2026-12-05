@@ -37,11 +37,11 @@ The parent [README](../README.md) describes the repository layout and GitHub rem
 
 ## Install
 
-ItsyKit 0.23.0 is the current release. See
-[release verification](docs/agents/release-0230-verification.md) for publication
-and verification details.
+ItsyKit 0.23.1 is the current release. See
+[release verification](docs/agents/release-0231-verification.md) for publication
+and native Mac/Linux checks.
 
-ItsyKit 0.23.0 supports Apple Silicon macOS and x86-64 Linux CLIs. Local deployment,
+ItsyKit 0.23.1 supports Apple Silicon macOS and x86-64 Linux CLIs. Local deployment,
 setup and installer packaging respect `TMPDIR`, with private scratch directories
 and actionable storage diagnostics. This version uses deployment protocol 30. CLI updates
 and server updates are separate operations. App wire protocol

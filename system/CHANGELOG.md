@@ -12,8 +12,9 @@ During 0.x development, interfaces may change without backward compatibility.
   non-Linux (`SO_TYPE == SOCK_STREAM`) platform files so `internal/host`
   socket-activation tests pass natively on macOS alongside Linux.
 
-- Sign the native macOS ARM64 CLI with the Developer ID Application certificate
-  (hardened runtime with secure timestamp).
+- Native Apple Silicon macOS and x86-64 Linux builds verified from the same
+  tagged source with full unit and race test suites (Mac binary remains ad-hoc
+  signed while login keychain unlock / notarization credentials remain local).
 
 ## 0.23.0 - 2026-12-05
 
