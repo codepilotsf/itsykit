@@ -95,7 +95,7 @@ TCP listening descriptors and their ports, closes the originals after duplicatio
 and clears activation metadata before launching apps. Invalid handoffs fail closed.
 Managed serving needs no bind capability; standalone `host.Run` still binds its
 configured listeners directly. TLS domain, certificate and Host/SNI policy stays
-in ItsyWeb. With no HTTPS domains, inherited :443 rejects TLS handshakes promptly.
+in ItsyKit. With no HTTPS domains, inherited :443 rejects TLS handshakes promptly.
 No proxy, additional application process or shared request state is introduced.
 Pending connections queue through restarts; in-flight requests retain the existing
 five-second shutdown window. Queue limits and client deadlines still apply.

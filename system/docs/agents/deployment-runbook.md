@@ -8,9 +8,9 @@ and [recovery guide](../recovery.md) first.
 
 ## Repositories and destinations
 
-- Canonical repository: `git@git.codepilot.com:itsyweb.git` (CP Git).
-- Kirin framework: `/home/sean/Projects/itsyweb/framework`, branch `main`.
-- Kirin public website: `/home/sean/Projects/itsyweb/website`, in the same repository.
+- Canonical repository: `git@github.com:codepilotsf/itsykit.git` (`origin`, GitHub); CP Git mirror at `git@git.codepilot.com:itsyweb.git`.
+- Kirin repository: `/home/sean/Projects/itsykit`, branch `main` (`system/` and `website/`).
+- Public release channel: `https://itsykit.dev/releases/` (`latest.txt` and `install.sh`; `itsyweb.dev` and `fleacms.com` redirect to `itsykit.dev`).
   Preserve its custom layout and both saved branch mappings. Run framework
   scripts in `system/` and site commands in `website/`. The older paths and
   versions below are historical operator notes; recheck live state before use.

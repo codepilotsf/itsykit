@@ -1,8 +1,8 @@
-# ItsyWeb
+# ItsyKit
 
-<img src="docs/branding/logo.svg" alt="ItsyWeb" width="249" height="54">
+<img src="docs/branding/logo.svg" alt="ItsyKit" width="180" height="50">
 
-Flea is now ItsyWeb. Use `itsy` for all commands. Existing Flea users can run
+Flea is now ItsyKit. Use `itsy` for all commands. Existing Flea users can run
 `flea update` twice or use the installer to install the new command. Other `flea`
 commands show the rename notice and stop.
 New sites use `itsy.config.json` and `itsy/`. Existing `.flea.config.json`
@@ -12,38 +12,36 @@ It requires protocol 30. Existing page-CMS sites must be explicitly converted
 with verified backups before upgrading their shared server; there is no automatic
 conversion. Blog posts, cover photos and ordinary source CSS remain supported.
 
-The unreleased source uses systemd socket activation on managed servers: new
+ItsyKit 0.23.0 uses systemd socket activation on managed servers: new
 connections wait through deployment and server restarts while ports 80/443 stay
 open. Setup installs the socket unit, and `itsy update-server` converts an
 unmodified original service once. The first conversion briefly closes the ports;
 custom service units and overrides need manual review. This reduces disruption,
 but long restarts, full queues and long-running requests can still cause errors.
-See [server upgrades](docs/recovery.md#server-upgrades). Public 0.22.0 downloads
-do not include this change yet.
+See [server upgrades](docs/recovery.md#server-upgrades).
 
-The unreleased CLI and server also support permanent domain redirects declared
+ItsyKit 0.23.0 also supports permanent domain redirects declared
 in `itsy.config.json` under each branch's `domain_redirects` deployment setting.
 Deployment validates source ownership and reconciles the selected site's rules,
 including explicit removals. Deployments that omit redirect settings are rejected
 when custom rules are active, protecting them from stale clients and configs.
-Paths and queries are preserved. Public 0.22.0 does not
-support this setting. See [domain redirects](docs/agents/deployment.md#domain-redirects)
+Paths and queries are preserved. See [domain redirects](docs/agents/deployment.md#domain-redirects)
 for configuration and rollout requirements.
 
 ## Source layout
 
-This guide describes `system/` in the combined ItsyWeb repository. Run its
+This guide describes `system/` in the combined ItsyKit repository. Run its
 Go commands and scripts from this directory. The current public website is
 [../website/](../website/README.md); the generated-site starter remains `templates/`.
-The parent [README](../README.md) describes the repository layout and CP Git remote.
+The parent [README](../README.md) describes the repository layout and GitHub remote.
 
 ## Install
 
-ItsyWeb 0.22.0 is the current release. See
+ItsyKit 0.23.0 is the current release. See
 [release verification](docs/agents/release-0220-verification.md) for publication
 and native Mac/Linux checks.
 
-ItsyWeb 0.22.0 supports Apple Silicon macOS and x86-64 Linux CLIs. Local deployment,
+ItsyKit 0.23.0 supports Apple Silicon macOS and x86-64 Linux CLIs. Local deployment,
 setup and installer packaging respect `TMPDIR`, with private scratch directories
 and actionable storage diagnostics. This version uses deployment protocol 30. CLI updates
 and server updates are separate operations. App wire protocol
@@ -54,7 +52,7 @@ Linux servers; native ARM64 server testing is recorded separately.
 Install the public test release for Apple Silicon Mac or x86-64 Linux:
 
 ```sh
-curl -fsSL https://itsyweb.dev/install.sh | bash
+curl -fsSL https://itsykit.dev/install.sh | bash
 ```
 
 Authorized source-checkout users can build with Go 1.26 or newer:
@@ -76,12 +74,12 @@ itsy dev
 ```
 
 To create a site in the current empty directory, run `itsy new .`. You can also
-pass a relative or absolute directory path, such as `itsy new ./foobar`. ItsyWeb
+pass a relative or absolute directory path, such as `itsy new ./foobar`. ItsyKit
 creates the directory if missing; an existing directory must be completely empty,
 including hidden files. The folder name still supplies the default site name,
 which you can change when `itsy dev` first asks for it.
 
-ItsyWeb is a small website server for people who like HTML and CSS. Sites stay in
+ItsyKit is a small website server for people who like HTML and CSS. Sites stay in
 ordinary files, with optional Blog administration and Git-based deployment to Ubuntu.
 No Node, Docker, database, or separate web server is needed.
 
@@ -117,7 +115,7 @@ printed backup before trying again; some original files may still be in the site
 
 ## Develop locally
 
-On first startup in a terminal, ItsyWeb asks for the site name and an optional admin
+On first startup in a terminal, ItsyKit asks for the site name and an optional admin
 email. Press Enter to skip the admin. New sites enable `dev.email_preview` in
 `itsy.config.json`: sign-in and contact emails open in your browser instead of
 being sent. No Resend setup is needed. The preview shows the sender, recipient,
@@ -135,7 +133,7 @@ configure it explicitly with `itsy email`. Production always uses real delivery
 and ignores this toggle. See [email previews](docs/email-templates.md) for details.
 
 Open the Website URL printed in the console, edit `site/index.html`, and save.
-Dev starts at port 3000. If another process occupies it, ItsyWeb explains the
+Dev starts at port 3000. If another process occupies it, ItsyKit explains the
 conflict and tries 3001, 3002 and so on until it binds an available port.
 Use `itsy dev --port 4000` to require a specific port, or `--port 0` to let the
 operating system choose one. Your browser reloads
@@ -149,7 +147,7 @@ To test from a phone or another computer on the same trusted network, run
 `http://devbox:3000` or `http://devbox.local:3000` when that name resolves to this
 computer. Sign-in, editing, uploads, forms, reloads and dev diagnostics work
 there too. Each device signs in separately. Email previews still open on the
-computer running ItsyWeb; enter that code on your other device. To share a private
+computer running ItsyKit; enter that code on your other device. To share a private
 preview, replace its `127.0.0.1` host with a printed network IP, keeping the port
 and random path. Never share preview links with anyone you do not trust.
 
@@ -261,8 +259,7 @@ available at `/about`. Put shared markup in `site/main.layout.html`, styles in
 
 Every site needs `itsy.config.json`; Blog content JSON is optional. The starter gives
 you a welcome page, a layout with a header and footer, error pages, an SVG logo,
-and CSS you can make your own. It loads Google Fonts and Prewind from external
-services.
+and CSS you can make your own. It loads Inter from Google Fonts and bundles Prewind locally in `site/css/prewind-1.3.1.css`.
 
 Only `site/` is the document root. Dotfiles/directories, `node_modules`,
 `README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `spec.md`, `next-steps.md`, `LICENSE`, `LICENSE.md`,
@@ -334,7 +331,7 @@ disable the effect. Browsers without cross-document transitions navigate normall
 The starter links `css/navigation.css` directly in the layout head, before the
 general stylesheet. A small native-CSS opt-in in each layout head makes it
 available before external styles finish loading, including the reduced-motion
-opt-out. Animation styling stays in ordinary editable site CSS; ItsyWeb does not
+opt-out. Animation styling stays in ordinary editable site CSS; ItsyKit does not
 inject transitions or require npm.
 This affects link navigation, not the automatic dev refresh after saving a file.
 
@@ -358,11 +355,11 @@ Missing and recursive includes fail validation, even in unused partials. Include
 
 Values and conditions accept dotted paths only. Missing values render empty. Missing/null values, false, zero, empty strings, empty arrays, and empty objects are false in conditions. Empty or missing/null collections render no loop body; other non-array collections are errors. Nested loops and alias shadowing work; the outer alias is restored afterward. `app`, `page`, `data`,  are reserved root names and remain accessible inside loops. Aliases start with a letter and contain letters, digits, or underscores.
 
-There are no expressions, comparisons, functions, filters, array indexes, or arbitrary code execution. Ordinary literal braces and JSON are preserved; see the recognition rules below. Script/style bodies and their opening tags are left untouched by the ItsyWeb parser, so they do not support interpolation. The internal delimiter `[[NW` is reserved and rejected in template source. Developers are trusted to author HTML, JavaScript, CSS, and public assets; JSON values are treated as data.
+There are no expressions, comparisons, functions, filters, array indexes, or arbitrary code execution. Ordinary literal braces and JSON are preserved; see the recognition rules below. Script/style bodies and their opening tags are left untouched by the ItsyKit parser, so they do not support interpolation. The internal delimiter `[[NW` is reserved and rejected in template source. Developers are trusted to author HTML, JavaScript, CSS, and public assets; JSON values are treated as data.
 
 ### Literal braces and syntax recognition
 
-ItsyWeb recognizes exact command words (`icon`, `render`, `slot`, `csrf`,
+ItsyKit recognizes exact command words (`icon`, `render`, `slot`, `csrf`,
 `#if`, `#unless`, `#each`, `:else` and their closing commands),
 followed by whitespace, a brace or the end of input. Recognizable commands retain
 argument, nesting and file/line validation. The retired `flea` command remains
@@ -380,9 +377,9 @@ Unclosed dotted paths, active aliases and recognized commands are errors; an unc
 bare word is literal.
 
 Other brace groups remain literal in ordinary template text and attributes:
-`Use { and } to group items.`, `{}`, `{not a ItsyWeb expression}`, `{1, 2, {3, 4}}`
+`Use { and } to group items.`, `{}`, `{not a ItsyKit expression}`, `{1, 2, {3, 4}}`
 and raw JSON need no brace encoding. A balanced literal group is copied as a
-whole, with nested braces, quoted strings and backslash escapes; ItsyWeb-looking
+whole, with nested braces, quoted strings and backslash escapes; ItsyKit-looking
 sequences inside it are inert. For example,
 `data-params='{"value":"{app.site_name}"}'` keeps that JSON string unchanged.
 Single/double quotes and HTML-encoded quotes protect braces inside strings.
@@ -392,7 +389,7 @@ A balanced outer literal group takes precedence over any directives inside it.
 Square brackets alone do not form a literal brace group: `["{app.site_name}"]`
 contains a standalone expression. Encode its braces if that exact string is data.
 
-To display exact ItsyWeb syntax literally, use HTML entities:
+To display exact ItsyKit syntax literally, use HTML entities:
 `&#123;app.site_name&#125;`. Entities are never decoded and recompiled as commands.
 Literal source is copied without changing bytes; Go `html/template` retains its
 normal contextual escaping and HTML normalization. JSON/content values are never
@@ -436,10 +433,10 @@ Ordinary pages do not create visitor cookies.
 The bundled Contact app uses this directive. Configure its mount under
 `apps.contact`; form values and feedback use `contact.data.*`,
 `contact.invalid.*`, `contact.error` and `contact.flash.*`. Admin CSRF fields
-remain unchanged. ItsyWeb is not a general form handler, but you can register a
+remain unchanged. ItsyKit is not a general form handler, but you can register a
 managed local app under `apps.<name>` with a validated package at
 `itsy/apps/<name>/`; it can own its own sessions. See
-[ItsyWeb apps](docs/apps.md) for the model, the exact request and response JSON,
+[ItsyKit apps](docs/apps.md) for the model, the exact request and response JSON,
 custom packages and app-owned sessions, and
 [Contact](apps/contact/README.md) for the included app's operational contract.
 
@@ -494,7 +491,7 @@ structure described above; no old filename or directory fallback is supported.
 ```json
 {
   "app": {
-    "site_name": "ItsyWeb",
+    "site_name": "ItsyKit",
     "email": "hello@example.com"
   }
 }
@@ -539,7 +536,7 @@ Resend is the only implemented provider. The code uses its
 small provider-neutral `mailer.Sender` interface, without adding a provider SDK.
 Use a sending API key and a sender address from a verified domain in your Resend account.
 
-On deployment of an admin-enabled or contact-enabled site, ItsyWeb checks the
+On deployment of an admin-enabled or contact-enabled site, ItsyKit checks the
 server's mail settings. If missing, it uses local `.env` settings, with shell
 variables taking precedence, and prompts for any missing key or address. The
 sender name is included when configured. Existing server mail settings are not
@@ -633,14 +630,14 @@ disable preview and run `itsy email`. Restart dev after app/email changes.
 Production requires HTTPS and Resend. Site-owned HTML/text email templates
 remain private in `mailers/`. Provider acceptance is not a delivery guarantee.
 
-ItsyWeb bundles and starts Contact on a private OS-assigned port; no compiler or
+ItsyKit bundles and starts Contact on a private OS-assigned port; no compiler or
 port configuration is needed on the VPS. Ordinary form submissions are converted
-to authenticated JSON requests. Email credentials stay in ItsyWeb, not the child
+to authenticated JSON requests. Email credentials stay in ItsyKit, not the child
 or browser. Contact has no database, queue, uploads or automatic replies.
 Invalid requests, delivery failures and unavailable apps do not retry a POST.
 
 See the [Contact README](apps/contact/README.md) for form markup, field rules,
-JSON responses, flash, limits and process behavior, [ItsyWeb apps](docs/apps.md)
+JSON responses, flash, limits and process behavior, [ItsyKit apps](docs/apps.md)
 for the general model, the full app JSON contract, custom managed packages and
 app-owned sessions, and
 [email templates](docs/email-templates.md) for message customization.
@@ -658,7 +655,7 @@ Start with `css/theme.css` to change colors, fonts, and spacing. Put your site's
 shared styles in `css/global.css`, and use Prewind utilities for adjustments
 in individual pages. There is no CSS build step.
 
-The starter loads Prewind 1.3.1 from unpkg and uses a global-first stylesheet
+The starter bundles Prewind 1.3.1 locally in `site/css/prewind-1.3.1.css` and uses a global-first stylesheet
 structure adapted from Preflight.
 The starter `theme.css` imports Inter for headings and body text from
 Google Fonts, with `display=swap` and system sans-serif fallbacks. Warm off-white
@@ -667,7 +664,7 @@ The entry point `css/global.css` declares
 `@layer reset, styles, prewind` and imports:
 
 - `theme.css`: colors, fonts, fluid spacing and text scales.
-- `https://unpkg.com/prewindcss@1.3.1`: the utility library, including its reset.
+- `prewind-1.3.1.css`: the vendored Prewind 1.3.1 utility library, including its reset.
 - `typography.css`: headings, prose, links, lists, code, and tables.
 - `forms.css`: native controls and optional `.form-field` / `.form-row` wrappers.
 - `ui.css`: buttons, including `.ui-button.ui-brand-1`.
@@ -682,7 +679,7 @@ embedded from `templates/site/css/` into the executable when built.
 The full starter lives in `templates/`, mirroring a generated site's structure:
 edit `templates/site/*.html` for markup, `templates/site/css/` for styles,
 `templates/site/images/` for assets, and `templates/itsy/` for JSON defaults.
-`templates/README.md` is the generated site's readme. Rebuild ItsyWeb after
+`templates/README.md` is the generated site's readme. Rebuild ItsyKit after
 editing these files. They are embedded in the executable, so `itsy new`
 works from any directory without access to this repository. The embedding
 includes private *.layout.html files, error pages, and root itsy.config.json.
@@ -790,7 +787,7 @@ query-specific rules. POST and other mutation requests are never redirected by
 these rules.
 
 Destinations must be existing public pages or assets on this site, including
-published Blog posts. They may include a query or fragment. ItsyWeb preserves the
+published Blog posts. They may include a query or fragment. ItsyKit preserves the
 incoming query unless the destination supplies one; a destination ending in `?`
 explicitly clears it. External URLs, private/internal paths, self redirects,
 chains, loops and sources that shadow existing pages/assets or managed app
@@ -815,7 +812,7 @@ host-level 308 responses.
 
 ## Search discovery and SEO
 
-ItsyWeb 0.20.0 can generate a sitemap, advertise it in robots.txt and add missing
+ItsyKit 0.20.0 can generate a sitemap, advertise it in robots.txt and add missing
 canonical tags. A canonical tag identifies the preferred address of a page.
 Update your local CLI with `itsy update`. If an existing server runs an older
 version, run `itsy update-server` from a site with that server saved as its current
@@ -842,7 +839,7 @@ tag; an excluded page should still load and return `X-Robots-Tag: noindex`.
 Commit the reviewed configuration and run `itsy deploy` from the intended branch,
 then repeat those checks on the production domain.
 
-ItsyWeb generates
+ItsyKit generates
 `/sitemap.xml` from public pages and published blog posts, advertises it in a
 generated `/robots.txt`, and adds missing canonical tags to public HTML responses.
 HTML fragments use an HTTP canonical Link header. Excluded pages stay accessible,
@@ -895,7 +892,7 @@ are intended for small local sites, not large media libraries.
 ## Deploy a site
 
 Local deployment and setup scratch directories follow Go's standard temporary
-directory selection, including `TMPDIR` on Linux and macOS. ItsyWeb creates a private,
+directory selection, including `TMPDIR` on Linux and macOS. ItsyKit creates a private,
 unique directory for each invocation and removes it on completion, ordinary
 failure and handled cancellation. An invalid explicit `TMPDIR` fails without
 falling back elsewhere.
@@ -952,7 +949,7 @@ From your site's folder, on the branch you want to publish, run:
 itsy deploy
 ```
 
-On first use for each branch, ItsyWeb asks for the target server, SSH username
+On first use for each branch, ItsyKit asks for the target server, SSH username
 (default `root`), domain/IP,
 WWW-to-primary redirect, and HTTPS (default yes). Deployments use the actual
 branch name, with no separate environment label or question. The internal site
@@ -967,7 +964,7 @@ Supplying `user@host` skips the username question. Bare targets saved by older
 versions ask for the username once and save it; commit that config change before
 retrying. Deployment never silently chooses your Mac username.
 
-After connecting, deploy checks whether ItsyWeb is installed. If it is missing,
+After connecting, deploy checks whether ItsyKit is installed. If it is missing,
 it offers to run setup on that same server, then continues deploying. The existing
 SSH connection is reused, including the same verified bundled-server extraction.
 Failed SSH authentication does not trigger setup,
@@ -1004,7 +1001,7 @@ attempting deployment, preserving app/admin/contact and other fields:
 }
 ```
 
-ItsyWeb offers to commit pending changes, including the new configuration, then
+ItsyKit offers to commit pending changes, including the new configuration, then
 continues deploying. It lists every changed file, asks for confirmation and a
 commit message (`init` for the first commit; otherwise required with no default), and uses normal Git
 hooks and signing settings. Declining or a failed commit stops deployment.
@@ -1069,7 +1066,7 @@ currently a manual host configuration task.
 
 On socket-activated installations, new connections queue while the single service
 restarts; older direct-binding installations briefly close their ports. If
-activation or certificate verification fails, ItsyWeb restores the previous
+activation or certificate verification fails, ItsyKit restores the previous
 configuration and restarts it. Concurrent operations are locked. Prior releases are retained,
 and the previous successful configuration is saved as
 `/etc/flea/server.previous.json`. Failed staged releases are retained too;
@@ -1124,7 +1121,7 @@ consent are required explicitly. They are saved within the selected branch's
 settings. WWW redirect adds both hostnames to the certificate allowlist, and
 redirects to the primary domain over HTTP or HTTPS while preserving path/query.
 
-ItsyWeb uses pinned `golang.org/x/crypto/acme/autocert` for certificate issuance,
+ItsyKit uses pinned `golang.org/x/crypto/acme/autocert` for certificate issuance,
 caching, and automatic renewal. The daemon handles both ports without a proxy.
 Only explicitly enabled site domains can obtain or use certificates. TLS uses
 version 1.2 or newer and checks that the request Host matches its TLS hostname.
@@ -1183,10 +1180,10 @@ itsy setup
 Enter your server's hostname, IP, or SSH config alias. Standalone setup always
 connects as root, even if you supply another username. Custom ports and keys
 belong in `~/.ssh/config`.
-ItsyWeb uses the installed `ssh` and `scp`: keys, agents, passphrases, normal
+ItsyKit uses the installed `ssh` and `scp`: keys, agents, passphrases, normal
 host-key checks, and interactive password authentication are handled by SSH.
 If you use a password, password login must be enabled on the server. Passwords are never stored by
-ItsyWeb, and host-key verification is not disabled. Non-root installation uses
+ItsyKit, and host-key verification is not disabled. Non-root installation uses
 `sudo` with a remote terminal for its password prompt. A temporary SSH control
 connection reuses authentication and is closed when setup finishes.
 
@@ -1214,7 +1211,7 @@ without a low-port bind capability. The service restarts on failure.
 Setup verifies systemd activity and HTTP readiness before reporting success.
 Before changing the server, the installer checks TCP and UDP ports 80 and 443
 on IPv4 and IPv6. It refuses occupied ports unless every listener is verified as
-the existing ItsyWeb systemd main process or its verified canonical systemd socket
+the existing ItsyKit systemd main process or its verified canonical systemd socket
 unit during a confirmed reinstall. Unknown process owners or failed port checks
 also stop installation; other services are never stopped.
 
@@ -1228,7 +1225,7 @@ root-only `/var/backups/flea.*` directory, including certificates and releases.
 Setup and deploy automatically trust and save previously unseen SSH host keys.
 Changed or revoked keys stop the connection with a friendly explanation.
 Verify a changed fingerprint with your server provider before updating your
-known_hosts entry; ItsyWeb never removes saved keys automatically.
+known_hosts entry; ItsyKit never removes saved keys automatically.
 Restoration is manual; this is a reset, not an upgrade. Unexpected partial
 installations and symlinked installation paths are refused. It does not modify firewalls,
 SSH settings, packages, or existing sites. If installation fails, its newly
@@ -1291,7 +1288,7 @@ interactive sudo prompts, and successful updates print a completion message.
 
 ### Hostname indexing policy
 
-ItsyWeb 0.19.0 with matching protocol-27 clients and servers supports exact-host staging protection:
+ItsyKit 0.19.0 with matching protocol-27 clients and servers supports exact-host staging protection:
 
 ```sh
 itsy server indexing root@server staging.example.com noindex
@@ -1337,7 +1334,7 @@ stay on disk. Retained files are not restored automatically: re-deploying the sa
 the current project and cannot recover content left behind, so back up or pull
 the site first if a later deployment must keep its current content. An interrupted
 removal is recovered with `sudo flea-server -recover`. Both commands reject
-servers running an older ItsyWeb protocol; update the server first.
+servers running an older ItsyKit protocol; update the server first.
 
 ## Local installation details
 
@@ -1375,7 +1372,7 @@ Contributors need Go, Bash, gzip and shasum; installed users do not need them.
 
 `itsy new my-site` also initializes Git on `main`, stages the generated files
 and creates an `Initial site` commit using your normal Git identity, hooks and
-signing settings. If the commit fails, the site remains usable and ItsyWeb prints
+signing settings. If the commit fails, the site remains usable and ItsyKit prints
 the Git diagnostic and commands to retry. The starter includes a `.gitignore`
 for macOS metadata, temporary editor files, and local environment secrets. To use a parent repository instead, run
 `itsy new my-site --skip-git` (the flag also works before the name).

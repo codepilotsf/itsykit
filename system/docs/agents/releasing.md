@@ -1,10 +1,10 @@
-# Publishing ItsyWeb
+# Publishing ItsyKit
 
 Run framework commands in this guide from `system/` in the combined
-`itsyweb` repository. Build outputs are `system/bin/` and `system/dist/`
+`itsykit` repository. Build outputs are `system/bin/` and `system/dist/`
 from the repository root; the public site is the sibling `website/`. The root
 GitLab CI configuration changes into `system/` and collects its artifacts.
-CP Git hosts source and has no automatic release pipeline; native release checks
+GitHub (`origin`) hosts canonical source (with CP Git as an auxiliary remote) and has no automatic release pipeline; native release checks
 and explicit publication remain required. Historical release tags retain their
 original layouts and must not be moved or recreated.
 
@@ -27,7 +27,7 @@ release and public installation checks passed; see [the rollout receipt](release
 
 Development builds produce `bin/itsy` and a retired `bin/flea` link. Canonical
 public artifacts are `itsy-darwin-arm64` and `itsy-linux-amd64`, hosted at
-`https://itsyweb.dev/releases/`. Stage byte-identical `flea-*` aliases alongside
+`https://itsykit.dev/releases/`. Stage byte-identical `flea-*` aliases alongside
 them so released Flea updaters can still upgrade from fleacms.com. The host
 catalogue accepts both names; retained versions and bytes stay immutable.
 
@@ -93,7 +93,7 @@ silently ignore them. Publication and server rollout remain separate operations.
 The agreed plan is in [next-steps.md](next-steps.md). Source remains private;
 public binaries will be free to use without an account or license key. The
 primary path is the implemented `../website/site/install.sh`, intended for
-https://itsyweb.dev/install.sh, followed by `itsy update` for local CLI updates.
+https://itsykit.dev/install.sh, followed by `itsy update` for local CLI updates.
 Remote updates use `itsy update-server` (including `--recover`), without an alias.
 The public website source is the sibling `../website/`. Its
 [RELEASES.md](../../../website/RELEASES.md) records build provenance and
@@ -152,7 +152,7 @@ installation and downloaded-artifact verification remain pending.
 The sibling `../website/` is the published website source. Repository moves do
 not redeploy it; preserve its design, deployment mappings and live content.
 
-End users install only ItsyWeb. Setup uses native SSH/SCP and extracts the
+End users install only ItsyKit. Setup uses native SSH/SCP and extracts the
 matching bundled static Linux server; neither machine needs Go or source code.
 Both Linux architectures are gzip-compressed inside each CLI, with SHA-256 hashes.
 Each CLI/server also embeds a separate matching-platform Contact child. Build it
@@ -217,7 +217,7 @@ no Go dependency. Creating/publishing that tap remains a separate step.
 Run from anywhere on this Mac:
 
 ```sh
-bash /Users/sean/Projects/itsyweb/system/scripts/build.sh
+bash /Users/sean/Projects/itsykit/system/scripts/build.sh
 ```
 
 Use the normal Go cache and, when temporary storage is constrained, the private

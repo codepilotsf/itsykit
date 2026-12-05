@@ -73,7 +73,7 @@ Only confirmed reinstall may exempt the systemd MainPID whose /proc executable
 is /usr/local/bin/flea-server. PID 1 is also exempt for TCP only when the exact
 canonical flea.socket is active at its expected path, with no drop-ins or pending
 daemon reload. Reject unknown owners, other PIDs, UDP owners and failed checks.
-Never stop another service. Recheck after stopping ItsyWeb and its socket unit.
+Never stop another service. Recheck after stopping ItsyKit and its socket unit.
 
 The initial persistent host binds :80, uses /etc/flea/server.json,
 and has no sites by default. Config maps hostnames to absolute site roots.
@@ -246,7 +246,7 @@ matching Contact executable before its parent. Verify child launch/cleanup under
 the real systemd unit separately; local tests do not establish native Linux or
 email acceptance.
 Setup does not upgrade existing installations.
-If an authenticated server probe confirms that ItsyWeb is absent, offer setup
+If an authenticated server probe confirms that ItsyKit is absent, offer setup
 and continue deployment after a successful install and fresh server check. Reuse
 the deployment SSH connection and target. Do not offer installation after failed
 SSH authentication or when an old/incomplete server executable already exists.

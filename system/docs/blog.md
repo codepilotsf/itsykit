@@ -1,6 +1,6 @@
 # Blog
 
-Blog is an optional built-in content application. It uses ItsyWeb's current admin
+Blog is an optional built-in content application. It uses ItsyKit's current admin
 login, rich-text editor, photo library and atomic content snapshot. No database,
 external service or frontend build is needed.
 

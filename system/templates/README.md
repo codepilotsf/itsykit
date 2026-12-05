@@ -321,7 +321,7 @@ inverse of if truthiness and supports `{:else}` and `{:else if dotted.path}`.
 
 ### Styling
 
-The starter uses Prewind 1.3.1 from unpkg, without Node or a CSS build step.
+The starter bundles Prewind 1.3.1 locally in `site/css/prewind-1.3.1.css`, without Node, a CDN dependency, or a CSS build step.
 
 - Edit `site/css/theme.css` for colors, fonts, and fluid sizing.
 - Edit `site/css/global.css` for site-wide rules in `@layer styles`.

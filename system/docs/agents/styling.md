@@ -71,8 +71,8 @@ container already handles its width. Avoid wrappers duplicating its purpose.
 Use global textarea `field-sizing: content`, a one-field minimum and 400px maximum
 height with overflow scrolling. Do not add fixed rows or autosizing JavaScript.
 
-The starter loads Prewind 1.3.1 from unpkg, based on the Preflight template's
-global-first CSS conventions. No Node build step or Rails dependency is required.
+The starter bundles Prewind 1.3.1 locally in `site/css/prewind-1.3.1.css`, based on the Preflight template's
+global-first CSS conventions. No Node build step, CDN CSS dependency, or Rails dependency is required.
 The main stylesheet is `css/global.css`, with layer order `reset, styles,
 prewind`. It imports Prewind, theme tokens, typography, native form styles, and
 button styles. Put global rules in `@layer styles` so utilities can override them.
@@ -88,10 +88,10 @@ The theme and general styles are adapted from `../preflight/lib/templates/app/as
 The library matches `../prewind/prewind.css` at version 1.3.1. Preserve the simple
 starter with its inline header/footer when making styling changes.
 
-### ItsyWeb identity
+### ItsyKit identity
 
-Use the approved ItsyWeb woven-loop mark and outlined wordmark copied from the
-website project. `images/logo.svg` is the full lockup; `images/mark.svg` is the
+Use the approved ItsyKit 8-bit wordmark and mark copied from the
+website project. `images/logo.svg` is the full wordmark; `images/mark.svg` is the
 standalone mark. Preserve the SVG viewBox proportions with automatic CSS height.
 Keep normal site typography and theme tokens unchanged. See
 [brand assets](../branding/README.md) for provenance and icon exports. Updates

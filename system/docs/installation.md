@@ -1,5 +1,22 @@
 # Installation and updates
 
+## ItsyKit 0.23.0
+
+ItsyKit 0.23.0 bundles Prewind 1.3.1 locally in `site/css/prewind-1.3.1.css`
+(removing the runtime `unpkg.com` stylesheet dependency), completes ItsyKit
+branding across CLI, server, starter templates and docs, and includes systemd
+socket activation and declarative `domain_redirects` under deployment protocol 30.
+
+Canonical releases are hosted at `https://itsykit.dev/releases/` with `itsy-*`
+artifacts and byte-identical `flea-*` aliases for released updaters. Install with:
+
+```sh
+curl -fsSL https://itsykit.dev/install.sh | bash
+```
+
+Update an existing CLI with `itsy update` and a remote server with
+`itsy update-server`.
+
 ## ItsyWeb 0.21.0 rename
 
 Public 0.21.0 downloads and the installer are live. Native Mac/Linux install,

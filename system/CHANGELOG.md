@@ -6,6 +6,15 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## Unreleased
 
+## 0.23.0 - 2026-12-05
+
+- Vendor Prewind 1.3.1 locally in `site/css/prewind-1.3.1.css` for the generated
+  starter and public website, removing the runtime `unpkg.com` stylesheet dependency.
+
+- Align framework documentation, branding assets, release guides and handoff notes
+  with ItsyKit (`itsykit.dev`) and GitHub hosting; archive historical release receipts
+  out of `docs/agents/next-steps.md`.
+
 - Use ItsyKit branding in CLI/server output, diagnostics and generated sites,
   including the approved wordmark, favicons and bundled authoring guidance.
   Preserve private version probes required by released updaters.

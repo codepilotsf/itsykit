@@ -1,4 +1,4 @@
-# ItsyWeb supported product contract
+# ItsyKit supported product contract
 
 This source implements ordinary developer-authored HTML/JSON sites, optional
 built-in Blog, bundled Contact and confined custom managed apps. Published

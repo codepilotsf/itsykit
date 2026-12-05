@@ -40,7 +40,7 @@ to send real mail. Restart after changing preview mode or preview sender details
 Previews are held in memory, with at most 20 messages and 10-minute expiry.
 Their random URLs work only on the exact loopback dev address by default.
 With `flea dev --lan` (or `-l`), they also work on the printed network addresses.
-Previews still open on the computer running ItsyWeb. Enter its code on the other
+Previews still open on the computer running ItsyKit. Enter its code on the other
 device, or replace the preview URL's loopback IP with a printed network IP while
 keeping its port and random path. A preview link is private access to that message;
 share it only with someone you trust. No preview listing or login bypass is added.
