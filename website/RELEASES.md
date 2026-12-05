@@ -1,4 +1,32 @@
-# Publishing ItsyWeb downloads
+# Publishing ItsyKit downloads
+
+## 0.23.0 published and websites deployed December 5, 2026
+
+Immutable framework tag `v0.23.0` selects `32c81393f19fd6e99601dcd150442b97d1a95105`
+(source archive SHA-256 `f9030925ffa80c015c2061556c52b955547b38415d4df2a5b25342617ec1e229`).
+Website channel advance commit `e609b60a54806e8aca5621603d14168c209336b4` is live
+on both saved destinations:
+
+| Site / branch | Domains | Activation |
+| --- | --- | --- |
+| `itsy-web` / `t3/reframe-flea-html-focus` | itsykit.dev, itsyweb.dev, itsy.fleacms.com | `20261205-013751-081007d1eb824b94d944fdff` |
+| `fleacms-website-main` / `main` | fleacms.com, www.fleacms.com | `20261205-013832-31bb8660bddbd5475613580d` |
+
+Both `itsykit.dev` and the starter now bundle `prewind-1.3.1.css` locally without
+runtime `unpkg.com` stylesheet requests; `itsyweb.dev` and `fleacms.com` retain
+308 redirects to `itsykit.dev`. Native Linux AMD64 tests, race checks, vet,
+bundled builds, anonymous HTTPS download verification, isolated public fresh
+install, `0.22.0` -> `0.23.0` self-update, and already-current checks passed.
+The shared server upgraded cleanly via `itsy update-server` to `ItsyKit 0.23.0`
+(`FLEA_DEPLOY=30`, `flea.service` and `flea.socket` active, no pending journals).
+
+Final public CLI hashes:
+
+- Linux AMD64: `4dec45aae1c9af064950a59b0e45a46bfdac798bb2d845650cba089b6768c6ec`
+- Mac ARM64 (cross-compiled on Linux with verified Mach-O ARM64 + ad-hoc `LC_CODE_SIGNATURE`; native Mac checks pending while `seans-macbook-air-m5` was asleep): `5ba9ce192d40c5b72e6875cb1c654aaa7d7e96d8c9121397d1640b54d6087b0b`
+
+See [0.23.0 verification](../system/docs/agents/release-0230-verification.md) for
+full provenance, dev-server site activations, and remaining limits.
 
 ## 0.22.0 published and websites deployed November 14, 2026
 

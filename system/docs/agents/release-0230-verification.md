@@ -1,0 +1,83 @@
+# ItsyKit 0.23.0 release verification
+
+Published December 5, 2026 from immutable tag `v0.23.0`
+(`32c81393f19fd6e99601dcd150442b97d1a95105`, source archive SHA-256
+`f9030925ffa80c015c2061556c52b955547b38415d4df2a5b25342617ec1e229`).
+Website channel advance commit: `e609b60a54806e8aca5621603d14168c209336b4`.
+
+## Summary of 0.23.0 changes
+
+- Bundles Prewind 1.3.1 locally in `site/css/prewind-1.3.1.css` for generated
+  sites and the public website, removing the runtime `unpkg.com` stylesheet
+  dependency.
+- Completes ItsyKit branding (`itsykit.dev`, 8-bit wordmark/mark/favicons,
+  GitHub repository references) across CLI, server, starter templates and
+  framework documentation; archives 0.13.0 to 0.21.0 release summaries into
+  `docs/agents/release-history.md` and removes superseded handoff files.
+- Ships systemd socket activation (retaining HTTP/HTTPS listeners across
+  deployments and server upgrades) and declarative per-branch `domain_redirects`
+  under deployment protocol 30 (app protocol remains 2).
+
+## Build provenance and checksums
+
+Built with Go 1.26.9 (`CGO_ENABLED=0`, `-trimpath`) on Kirin (`linux/amd64`):
+
+- Native Linux AMD64 (`scripts/release.sh server amd64` and
+  `scripts/release.sh client amd64`): full `go test ./...`, `go test -race ./...`,
+  `go vet ./...`, `FLEA_REQUIRE_APP_BUNDLE=1`, `FLEA_REQUIRE_BUNDLE=1`, and
+  fresh-site `new`/`status` smoke checks passed.
+- macOS ARM64 (`itsy-darwin-arm64`): cross-compiled on Kirin (`GOOS=darwin
+  GOARCH=arm64`) with matching `darwin-arm64` Contact bundle and identical
+  embedded Linux servers because `seans-macbook-air-m5` was asleep/unreachable
+  over Tailscale and LAN during publication. Verified 64-bit ARM64 Mach-O
+  header and embedded ad-hoc `LC_CODE_SIGNATURE` (`0xfade0cc0`). Native macOS
+  tests, `codesign --verify`, and Mac CLI install/update checks remain open.
+
+Published immutable download hashes (`https://itsykit.dev/releases/0.23.0/SHA256SUMS`):
+
+```text
+5ba9ce192d40c5b72e6875cb1c654aaa7d7e96d8c9121397d1640b54d6087b0b  itsy-darwin-arm64
+4dec45aae1c9af064950a59b0e45a46bfdac798bb2d845650cba089b6768c6ec  itsy-linux-amd64
+5ba9ce192d40c5b72e6875cb1c654aaa7d7e96d8c9121397d1640b54d6087b0b  flea-darwin-arm64
+4dec45aae1c9af064950a59b0e45a46bfdac798bb2d845650cba089b6768c6ec  flea-linux-amd64
+```
+
+Embedded Linux servers:
+
+- `itsy-server-linux-amd64`: `33591feddc046edef9ae4d9275dd732081ad5c16cf2c73dbd93f992d0485d11e`
+- `itsy-server-linux-arm64`: `4bc30050fb8db0eaaf0d7d20f922d1afc44b8399c8d336f54d57253a82cb744f`
+
+## Server rollout, public channel and site deployments
+
+- Published `/var/lib/flea/downloads/fleacms/0.23.0/` atomically under
+  `/etc/flea/deploy.lock`, validated with `GOMEMLIMIT=320MiB`, restarted
+  `flea.service`, and verified all four anonymous HTTPS downloads against
+  `SHA256SUMS` plus unchanged `0.22.0/SHA256SUMS`.
+- Upgraded `root@fleacms.com` via `itsy update-server` to `ItsyKit 0.23.0`
+  (`FLEA_DEPLOY=30`, SHA-256 `33591feddc046edef9ae4d9275dd732081ad5c16cf2c73dbd93f992d0485d11e`).
+  `flea.service` and `flea.socket` are active; no pending recovery journals.
+- Deployed product websites sequentially from `e609b60a`:
+  - `itsy-web` (`itsykit.dev`, `itsyweb.dev`, `itsy.fleacms.com`): `20261205-013751-081007d1eb824b94d944fdff`
+  - `fleacms-website-main` (`fleacms.com`, `www.fleacms.com`): `20261205-013832-31bb8660bddbd5475613580d`
+- Updated and deployed protocol-30 dev-server sites with vendored Prewind 1.3.1:
+  - `batterton` (`preview` -> `preview.battertonbrokerage.com`): `20261205-013933-451aaad25167470a2c06340a`
+  - `codepilot-website` (`staging` -> `staging.codepilot.com`): `20261205-014021-9bad917a20294e9232b997f6`
+  - `skyline` (`main` -> `skyline.itsykit.dev`): `20261205-014104-a6692edb09033cfb548cf99f`
+  - `sunlux` (`main` -> `sunlux.fleacms.com`): `20261205-014157-02a0cda1ddf829ccbfe757ac`
+- Public Linux verification passed in an isolated temp HOME: fresh install via
+  `https://itsykit.dev/install.sh`, checksum match, `itsy new` + `prewind-1.3.1.css`
+  + `itsy status`, `itsy update` already-current check, and `0.22.0` -> `0.23.0`
+  self-update. Kirin's normal CLI (`/home/sean/.local/bin/itsy`) updated to
+  `0.23.0` with prior `0.22.0` backed up under `/home/sean/itsyweb-releases/0.23.0/before/`.
+
+## Remaining limits
+
+- Native macOS ARM64 full test suite, `codesign --verify`, public install/update
+  verification, and Mac normal CLI update remain open (Mac was asleep/offline).
+- Clean-machine Mac notarization, native ARM64 Linux server acceptance, and real
+  outbound Resend email delivery remain outside these checks.
+- Eight older local checkouts in `~/Projects/` (`atlas`, `codepilot-site-1`,
+  `codepilot-site-3`, `codepilot-site-5`, `gestalt-haus`, `kent-matheson`,
+  `naves`, `t3docs`) still contain pre-0.22.0 page-CMS `snips.json` locally and
+  were left untouched (their live protocol-30 converted sources remain preserved
+  under `/home/sean/itsyweb-releases/0.22.0/converted/`).
