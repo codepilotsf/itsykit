@@ -14,6 +14,9 @@ description: Changes in the published releases, newest first.
     </header>
 
 <section id="release-notes">
+  <h2>0.23.0 · December 5, 2026</h2>
+<p>Generated sites now bundle Prewind 1.3.1 locally in <code>site/css/prewind-1.3.1.css</code> instead of loading it from unpkg at runtime. CLI, server output, diagnostics, starter templates, and documentation adopt ItsyKit branding and <code>itsykit.dev</code>.</p>
+<p>Managed servers retain listening sockets across deployments and server upgrades via systemd socket activation, and site config supports declarative permanent <code>domain_redirects</code> per deployment branch under server protocol 30.</p>
   <h2>0.22.0 · November 14, 2026</h2>
 <p>Page content now lives in ordinary HTML and JSON. One leading settings comment supplies the title, description and optional layout. The page editor, snips, collections and browser theme controls are removed. Blog retains its private editor, posts and cover uploads; Contact and developer-authored CSS remain supported.</p>
 <p>Deployment protocol 30 requires a matching server. Existing page-CMS sites need an explicitly approved conversion with verified backups before upgrading; there is no automatic migration. Use <code>itsy deploy --with-content</code> for explicit Blog synchronization. Normal deploys preserve live Blog content.</p>
