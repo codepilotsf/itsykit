@@ -70,12 +70,10 @@ func listenInherited(httpPort, httpsPort int) (_ *listeners, err error) {
 	}
 	for fd := 3; fd < 5; fd++ {
 		file := os.NewFile(uintptr(fd), "systemd-listener")
-		accepting, e := syscall.GetsockoptInt(fd, syscall.SOL_SOCKET, syscall.SO_ACCEPTCONN)
+		e := checkListeningSocket(fd)
 		var listener net.Listener
-		if e == nil && accepting == 1 {
+		if e == nil {
 			listener, e = net.FileListener(file)
-		} else if e == nil {
-			e = fmt.Errorf("descriptor is not listening")
 		}
 		_ = file.Close() // FileListener owns a separate, close-on-exec descriptor.
 		if e != nil {

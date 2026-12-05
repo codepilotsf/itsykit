@@ -6,6 +6,15 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## Unreleased
 
+## 0.23.1 - 2026-12-05
+
+- Split socket-activation listener validation into Linux (`SO_ACCEPTCONN`) and
+  non-Linux (`SO_TYPE == SOCK_STREAM`) platform files so `internal/host`
+  socket-activation tests pass natively on macOS alongside Linux.
+
+- Sign the native macOS ARM64 CLI with the Developer ID Application certificate
+  (hardened runtime with secure timestamp).
+
 ## 0.23.0 - 2026-12-05
 
 - Vendor Prewind 1.3.1 locally in `site/css/prewind-1.3.1.css` for the generated
