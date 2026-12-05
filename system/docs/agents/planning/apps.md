@@ -796,4 +796,4 @@ target. Consider proving the runtime on the contact form first (Phase 0).
 - zjax library: `/Users/sean/Projects/zjax`
 - Flea architecture: `../architecture.md`, `../spec.md`, `../next-steps.md`
 - Flea skill references (authoring, commands, deployment): installed at
-  `~/.config/opencode/skills/fleacms/references/`
+  `~/.config/opencode/skills/itsykit/references/`

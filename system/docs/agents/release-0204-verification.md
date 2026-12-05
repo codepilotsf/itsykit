@@ -1,4 +1,4 @@
-# FleaCMS 0.20.4 verification
+# ItsyKit 0.20.4 verification
 
 Published November 9, 2026 to keep browser and touch icons white on a fixed navy
 background, matching the public header in both browser themes. The approved
@@ -33,7 +33,7 @@ The compatible shared executable stays at 0.20.3; this asset-only correction
 requires no executable upgrade. Protocols remain 28 and 2. All 29 HTTPS hosts
 retain expected statuses, redirects and indexing; live content, host policies and
 the other 19 sites' source trees match the baseline. Old 0.20.3 downloads remain
-unchanged. Private release logs and previous CLIs are in `fleacms-releases/0.20.4`
+unchanged. Private release logs and previous CLIs are in `itsykit-releases/0.20.4`
 on Kirin and Mac. No previews were started or customer files replaced.
 
 Tag pipeline 798 was pending native runners; completed native checks supplied

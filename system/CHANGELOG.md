@@ -254,7 +254,7 @@ During 0.x development, interfaces may change without backward compatibility.
 
 - Rename `flea server sites` to `flea server list` without an alias. `flea server
   list` and `flea server remove` now prompt for the server login (for example
-  `root@fleacms.com`) when no target is given, and `flea server remove` without a
+  `root@itsykit.dev`) when no target is given, and `flea server remove` without a
   site name lists the installed managed sites and asks for one by exact name
   before the existing exact-name confirmation. Normal listing shows each site's
   name and branch, then HTTPS domains, then HTTP-only domains, then redirects,
@@ -323,12 +323,12 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## 0.6.2 - 2026-10-01
 
-- New sites bundle a second agent skill, `fleacms-site`: build or redesign a
+- New sites bundle a second agent skill, `itsykit-site`: build or redesign a
   site for one real local business. It covers deciding the site's job,
   research-first vibe discovery, real photos and SVG logos taken from the
   actual signage, content truth rules, genre-driven design, and a safe
   editing plus dev/verify workflow.
-- List both bundled skills (`import-brochure` and `fleacms-site`) in the
+- List both bundled skills (`import-brochure` and `itsykit-site`) in the
   generated AGENTS.md and README.
 
 ## 0.6.1 - 2026-10-01
@@ -585,7 +585,7 @@ Local development release. No release artifacts have been published.
 - Replaced dev's periodic file scans with native directory notifications and
   debounced reloads, including nested directories, renames, and atomic saves.
 
-- Standardized product branding to FleaCMS throughout the project.
+- Standardized product branding to ItsyKit throughout the project.
 - Added scrollable admin page navigation, a Homepage label, and explicit metadata
   editing for pages without snips, preserving the shared site layout.
 

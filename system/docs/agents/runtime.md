@@ -25,7 +25,7 @@ Core commands include `itsy new <directory>`, `itsy status`,
 `itsy server list [ssh-target]` and `itsy server remove [ssh-target] [site-name]`
 administer sites on a server directly, without a local site, Git repository or
 saved deployment settings. An omitted target is prompted for (the server login,
-for example root@fleacms.com); an omitted site name lists the managed sites and
+for example root@example.com); an omitted site name lists the managed sites and
 asks for one by its exact name.
 See README.md for pull, synchronization, recovery and the complete command list.
 `itsy server indexing [ssh-target] <hostname> <noindex|allow>` sets one exact

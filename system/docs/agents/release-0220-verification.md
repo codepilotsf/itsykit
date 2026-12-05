@@ -37,10 +37,10 @@ archive resolved them; no code, checks or permissions were weakened.
 | `itsy-server-linux-amd64` | `a77248fca27c14263da31c92263bd6fc55a334830b8d74d4ebb063c4d04103ff` |
 | `itsy-server-linux-arm64` | `cad984c049ee9b04a8b0f845d0700107b92ba0eb2268bf82538b4adb4cc6d7e4` |
 
-Immutable `/var/lib/flea/downloads/fleacms/0.22.0/` contains the two native
+Immutable `/var/lib/flea/downloads/itsykit/0.22.0/` contains the two native
 CLIs, byte-identical regular-file `flea-*` aliases and `SHA256SUMS`, with directories
 0755 and files 0644. All four downloads/checksums passed anonymous HTTPS checks
-on both itsyweb.dev and fleacms.com before either latest.txt advanced. All 92
+on both itsyweb.dev and itsykit.dev before either latest.txt advanced. All 92
 previous store files retained identical SHA-256 hashes. Published tags, older
 artifacts and their receipts remain unchanged.
 
@@ -131,8 +131,8 @@ unchanged; temporary administrator commands used disk-backed private scratch.
 
 The existing website ownership remained:
 
-- `itsy-web`: branch `t3/reframe-flea-html-focus`, itsyweb.dev and itsy.fleacms.com.
-- `fleacms-website-main`: branch `main`, fleacms.com and its www redirect.
+- `itsy-web`: branch `t3/reframe-flea-html-focus`, itsyweb.dev and itsy.itsykit.dev.
+- `itsykit-website-main`: branch `main`, itsykit.dev and its www redirect.
 
 The website thread completed their sequential normal deployment after this green
 runtime/download handoff. It used the exact release CLI and a task-only SSH
@@ -146,7 +146,7 @@ Website source `b8019cba5aabce1ca3fc168165c554606b2cdb3b` was deployed normally,
 without content sync, to both existing destinations:
 
 - `itsy-web`: `20261114-212920-e298c932a5abcb78ccb8b445`.
-- `fleacms-website-main`: `20261114-213138-e8cc85769c3a94943766916b`.
+- `itsykit-website-main`: `20261114-213138-e8cc85769c3a94943766916b`.
 
 Both public channels select 0.22.0. The website owner verified all 16 retained
 metadata routes, canonical/OG/Twitter values, 87 links/fragments and nine asset

@@ -25,7 +25,7 @@ runtime keyword listener or dependency was added. Patch 0.15.1 leaves protocol 2
 
 ## Authorized private deployment
 
-The local `/home/sean/.local/bin/flea` and shared `root@fleacms.com` server report
+The local `/home/sean/.local/bin/flea` and shared `root@itsykit.dev` server report
 0.15.1. Local CLI SHA256:
 `eebfeb5664d8095a25d617905107a34d15590649516306be56fdf8d815274575`.
 Server Linux AMD64 SHA256 matches the bundled executable:

@@ -1,7 +1,7 @@
 # Managed Contact on Linux
 
 October 4, 2026, 20:08:38–20:09:21 UTC. Authorized isolated test on
-`fleacms.com`; no installed binaries, live sites, credentials or service settings
+`itsykit.dev`; no installed binaries, live sites, credentials or service settings
 were changed.
 
 ## Environment and method

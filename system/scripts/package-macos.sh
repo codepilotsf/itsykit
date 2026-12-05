@@ -24,5 +24,5 @@ if [[ -n "${APPLICATION_IDENTITY:-}" ]]; then
   codesign --force --options runtime --timestamp --sign "$APPLICATION_IDENTITY" "$stage/root/usr/local/bin/itsy"
 fi
 if [[ -n "${INSTALLER_IDENTITY:-}" ]]; then args+=(--sign "$INSTALLER_IDENTITY"); fi
-pkgbuild --root "$stage/root" --filter '\._' --identifier com.fleacms.cli --version "$version" --install-location / ${args[@]+"${args[@]}"} "dist/flea-$version-$(uname -m).pkg"
+pkgbuild --root "$stage/root" --filter '\._' --identifier dev.itsykit.cli --version "$version" --install-location / ${args[@]+"${args[@]}"} "dist/itsy-$version-$(uname -m).pkg"
 echo 'Package built, not installed or notarized. Verify signing and notarize before public release.'

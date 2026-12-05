@@ -28,7 +28,7 @@ func testEditor(t *testing.T, options Options) *Handler {
 	if err := os.CopyFS(root, templates.Files); err != nil {
 		t.Fatal(err)
 	}
-	if err := site.SetSiteName(root, "FleaCMS"); err != nil {
+	if err := site.SetSiteName(root, "ItsyKit"); err != nil {
 		t.Fatal(err)
 	}
 	if err := site.IgnoreSessionFiles(root); err != nil {
@@ -71,7 +71,7 @@ func TestOwnerOnboardingDoesNotRevealAccess(t *testing.T) {
 		if w.Header().Get("Referrer-Policy") != "same-origin" {
 			t.Fatal("browser form POST must retain its Origin")
 		}
-		if !strings.Contains(w.Body.String(), "Sign in to FleaCMS") || !strings.Contains(w.Body.String(), "No password needed") || !strings.Contains(w.Body.String(), `class="admin-access"`) {
+		if !strings.Contains(w.Body.String(), "Sign in to ItsyKit") || !strings.Contains(w.Body.String(), "No password needed") || !strings.Contains(w.Body.String(), `class="admin-access"`) {
 			t.Fatal(w.Body.String())
 		}
 		c := cookie(t, w, h.cookieName("login"))

@@ -1,7 +1,7 @@
-# FleaCMS 0.20.1 release verification
+# ItsyKit 0.20.1 release verification
 
 Published November 2, 2026 after the owner requested a public patch release and
-rollout to Kirin and the shared fleacms.com server. Public channel, shared server,
+rollout to Kirin and the shared itsykit.dev server. Public channel, shared server,
 Kirin CLI and Mac CLI report 0.20.1. Deployment protocol remains 28; app protocol
 remains 2. No existing website source was migrated or restyled.
 
@@ -49,7 +49,7 @@ canonical source. Normal Kirin and Mac installations were updated through
 match the public manifest. Kirin's CLI symlink still resolves to its project
 `bin/flea`, shared by its local site workflows. No separate project executable or
 running Flea dev process was found in the Kirin inventory. Local site sources
-were not replaced. The owner confirmed Asahi is decommissioned; it is excluded
+were not replaced. The owner confirmed
 from the active inventory and future rollouts.
 
 ## Shared server and website preservation
@@ -78,8 +78,8 @@ horizontal overflow, missing images or observed console errors.
 ## Retained evidence and limits
 
 Private artifacts, source archive, logs, downloaded binaries and comparison
-evidence are under `/home/sean/fleacms-releases/0.20.1` and the corresponding Mac
-path `/Users/sean/fleacms-releases/0.20.1`. The website backup is in the Linux
+evidence are under `/home/sean/itsykit-releases/0.20.1` and the corresponding Mac
+path `/Users/sean/itsykit-releases/0.20.1`. The website backup is in the Linux
 archive. Remote config/executable backups are in
 `/var/backups/flea-0201.uVhW4aef`; supported upgrade recovery also retains its
 previous executable. Scratch used private disk-backed per-job directories.

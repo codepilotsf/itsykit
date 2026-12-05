@@ -1,4 +1,4 @@
-# FleaCMS 0.18.0 release verification
+# ItsyKit 0.18.0 release verification
 
 Published October 21, 2026. The immutable downloads and public update channel
 are live. Framework and website changes are merged; the website is deployed.
@@ -15,16 +15,15 @@ are live. Framework and website changes are merged; the website is deployed.
   CLI targets are Apple Silicon macOS and x86-64 Linux. Installer, updater, native
   release CI, build guards and release staging enforce that matrix.
 - Both CLIs retain x86-64 and cross-compiled ARM64 Linux servers. Native ARM64
-  server acceptance is a separate check and was not run for this release;
-  Asahi was offline. No ARM64 Linux machine was used to build the server.
+  server acceptance is a separate check and was not run for this release; No ARM64 Linux machine was used to build the server.
 - Deployment protocol remains `FLEA_DEPLOY=26`; app wire protocol remains 2.
 - Carries the global-only Impeccable and starter agent-guidance changes on main.
   Unrelated local Kirin skill-install commits and source checkouts were preserved.
 
 ## Native build and checks
 
-Private archive: `/home/sean/fleacms-releases/0.18.0`; Mac counterpart:
-`/Users/sean/fleacms-releases/0.18.0`. Evidence is private and outside the public
+Private archive: `/home/sean/itsykit-releases/0.18.0`; Mac counterpart:
+`/Users/sean/itsykit-releases/0.18.0`. Evidence is private and outside the public
 website. Exact source archive SHA-256 on both machines:
 `82aed00f6c35705416b0d4b3374923dc368b6989a637dc292be10c01e7c821e6`.
 
@@ -53,7 +52,7 @@ website. Exact source archive SHA-256 on both machines:
 
 ## Published artifacts
 
-The public manifest at `https://fleacms.com/releases/0.18.0/SHA256SUMS` contains
+The public manifest at `https://itsykit.dev/releases/0.18.0/SHA256SUMS` contains
 exactly these two binaries, and anonymous HTTPS downloads match both hashes:
 
 ```text
@@ -71,7 +70,7 @@ Normal user CLI installations were not replaced by these isolated checks.
 
 - Downloads were uploaded to private disk-backed staging, checked for exact
   filenames, checksums, ownership and modes, then moved without overwrite into
-  `/var/lib/flea/downloads/fleacms/0.18.0` under the deployment lock.
+  `/var/lib/flea/downloads/itsykit/0.18.0` under the deployment lock.
 - Host validation passed with `GOMEMLIMIT=320MiB`; the existing 0.17.0 server was
   restarted to load its new download catalogue. The first immediate loopback
   probe raced startup and failed to connect; subsequent readiness and public

@@ -16,6 +16,4 @@ The starter and embedded development diagnostic use these assets. Existing
 customer layouts, logos, icons and content are preserved by executable updates.
 The public website lives in sibling `../../website/`.
 
-The older mascot source, Nunito license, `itsyweb-production.json`, export.py/export.json
-and 16/192/512px raster files remain as historical Flea/ItsyWeb provenance. They do not
-generate the ItsyKit assets; do not run the historical exporter over the current masters.
+Legacy raster exports and font files in this directory are retained only as historical provenance and do not generate the ItsyKit SVG assets.

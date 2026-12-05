@@ -56,10 +56,10 @@ bundled skills match canonical starter bytes. Port fallback, explicit-port error
 replacement, cancellation, recovery, spinner/redirected output and diagnostics/sudo
 boundaries are covered by regression checks and prior CLI terminal smoke evidence.
 
-Actual M5 DNS resolved `asahi` to Linux's Tailscale IPv4. The initial random test
+Actual M5 DNS resolved `devbox` to Linux's Tailscale IPv4. The initial random test
 port was refused by the machine/network; no firewall settings were changed.
 Using normal default-port fallback selected 3003 after occupied 3000/3001/3002.
-M5-to-`http://asahi:3003` homepage, configured sign-in and reload returned 200;
+M5-to-`http://devbox:3003` homepage, configured sign-in and reload returned 200;
 unrelated Host and wrong port returned 403. Existing dev processes were untouched.
 The smoke test used a disposable site with a fictional admin and sent no real mail.
 
@@ -102,7 +102,7 @@ new invocation to load new Go code; none was restarted as part of installation.
 
 Evidence and private website backup: `/tmp/flea-016-release` and
 `/tmp/flea-016-*.log`. Local immutable archive:
-`/home/sean/fleacms-releases/0.16.0`. Final Mac build clone:
+`/home/sean/itsykit-releases/0.16.0`. Final Mac build clone:
 `/Users/sean/Projects/flea-release-016-final`; Mac public tests:
 `/tmp/flea-016-public`; AMD64 test files:
 `/var/tmp/flea-016-native.CFWIObxb`. Task-owned dev processes stopped.

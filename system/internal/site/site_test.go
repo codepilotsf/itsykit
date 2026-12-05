@@ -226,7 +226,7 @@ func TestRawElements(t *testing.T) {
 		t.Fatal(err)
 	}
 	// html/template normalizes this literal to an equivalent JS escape; the
-	// FleaCMS parser must leave both it and subsequent braces untouched.
+	// ItsyKit parser must leave both it and subsequent braces untouched.
 	want := strings.Replace(source, "</scripture>", `\x3C/scripture>`, 1)
 	if string(b) != strings.Replace(want, "<p>{app.site_name}</p>", "<p>Test</p>", 1) {
 		t.Fatalf("raw content changed: %s", b)

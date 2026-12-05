@@ -5,7 +5,7 @@ source and generated starter live in sibling `../system/`. Paths in this
 guide are relative to `website/`; run `itsy` site commands here. Commit changes
 explicitly before deployment because the site is inside a larger repository.
 Preserve both saved branch deployment mappings in `itsy.config.json`; `main`
-targets fleacms.com and `t3/reframe-flea-html-focus` targets itsykit.dev with its existing aliases. This
+targets the legacy redirect destination and `t3/reframe-flea-html-focus` targets itsykit.dev with its existing aliases. This
 repository move does not authorize deploying or changing those mappings.
 
 Read README.md before changing templates. Preserve existing custom layouts,

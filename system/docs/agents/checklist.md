@@ -156,18 +156,18 @@ SHA-256 `1fc05c95c5335d3ff9eeb3810e8a33b864daa25c6b1061bf925d9f75c75a3577`.
 ### Live reset verification, September 28, 2026
 
 With Sean's explicit approval, `flea setup` replaced the existing Bookworm
-installation on root@fleacms.com (Ubuntu 26.04 LTS, x86-64). The previous
+installation on root@itsykit.dev (Ubuntu 26.04 LTS, x86-64). The previous
 installation was moved to `/var/backups/flea.D4DGw28rgk`, mode 0700 root:root.
 It was not permanently deleted. The replacement service is active, its readiness
 check passes, and it reports protocol 22. Configuration has zero sites. Public
 HTTP returns the expected 404 for this empty host. Certificate and lock ownership
-checks passed. Both fleacms.com and bookworm.fleacms.com resolve to the host.
+checks passed. Both itsykit.dev and bookworm.itsykit.dev resolve to the host.
 These were the immediate post-reset results; deployment results follow.
 
 ### Live deployment verification, September 29, 2026
 
 Fresh site `/tmp/flea-live-qa.YOhVfCy1/v1-acceptance` deployed successfully to
-https://bookworm.fleacms.com using protocol 22. Sean authorized test-repository
+https://bookworm.itsykit.dev using protocol 22. Sean authorized test-repository
 commits, certificate terms/contact and reuse of the backed-up mail configuration.
 Framework changes were not committed. First deployment correctly refused the
 unextracted starter collection; running dev and committing extraction resolved it.
@@ -185,7 +185,7 @@ unverified compatibility limitation, not a release-blocking UI change.
 
 ### Live recovery checks, September 29, 2026
 
-Final-workflow follow-up: a live contact submission labelled FleaCMS V1 acceptance
+Final-workflow follow-up: a live contact submission labelled ItsyKit V1 acceptance
 test returned HTTP 303 to /thank-you after the sender accepted it. Inbox receipt,
 rendering and Reply-To still need Sean's confirmation. Fresh backup saved at
 `/tmp/flea-live-qa.YOhVfCy1/before-final-workflow-checks.flea-backup` before further
@@ -232,7 +232,7 @@ renewal remain pending. Successful restart alone does not prove these checks.
 ### Owner text preservation, September 29, 2026
 
 Sean saved the homepage heading as `This is new.` through the live editor while
-the local committed snip still contained `Welcome to FleaCMS.`. Normal deployment
+the local committed snip still contained `Welcome to ItsyKit.`. Normal deployment
 activated `20260929-145335-f17626a5a64018277be12471`; a fresh public HTTPS fetch
 confirmed the edited heading remained. `flea pull --snips-only` then retrieved
 that same edit locally. This verifies live owner text save, deploy preservation

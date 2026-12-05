@@ -4,7 +4,7 @@ Itsy Web is the working name for the existing Flea website system. The audience 
 
 Scope: logo, wordmark, favicon/touch icons and sharing artwork. Preserve the current site layout, copy, navy (#142b43), ice (#a4dbff) and pale ground (#f5f9ff). Make the mark identifiable at browser-tab size and the wordmark readable in the current header. The name is exactly “Itsy Web”. Avoid generic globes, network nodes, shields, rockets, gradients, glossy 3D and a pair of code brackets with no ownable idea.
 
-Three scoped concept previews: One thread (an i/w ligature made from a continuous strand), Itsy the builder (a tiny graphic spider with poised, purposeful legs), The slot (header/body/footer assembled into an abstract i). The first is the recommendation for connecting the web name to a compact, grown-up developer identity. The spider is a more personable alternative; the slot is a more architectural one. Direction approval precedes production integration. Deployment to https://itsy.fleacms.com is explicitly authorized by the user.
+Three scoped concept previews: One thread (an i/w ligature made from a continuous strand), Itsy the builder (a tiny graphic spider with poised, purposeful legs), The slot (header/body/footer assembled into an abstract i). The first is the recommendation for connecting the web name to a compact, grown-up developer identity. The spider is a more personable alternative; the slot is a more architectural one. Direction approval precedes production integration. Deployment to https://itsy.itsykit.dev is explicitly authorized by the user.
 
 Reference inspected: site/css/theme.css, current site/main.layout.html and previous homepage render. These supply palette and display-size constraints; the old Flea mark is not an approved Itsy Web identity.
 
@@ -18,7 +18,7 @@ The user requested three variations on the first mark from round 2: the woven lo
 
 ## Production approval
 
-The user prefers the original woven loop from round 2, not one of the round-3 refinements. Approved source: `.impeccable/mocks/decision/round-2/loop.png`. Preserve its original rounded lettering. Apply this identity throughout the updated site and deploy it to `https://itsy.fleacms.com`. No further direction choice is pending.
+The user prefers the original woven loop from round 2, not one of the round-3 refinements. Approved source: `.impeccable/mocks/decision/round-2/loop.png`. Preserve its original rounded lettering. Apply this identity throughout the updated site and deploy it to `https://itsy.itsykit.dev`. No further direction choice is pending.
 
 ## Joined brand name
 

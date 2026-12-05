@@ -12,7 +12,7 @@ and explicit user choices take precedence; this skill grants no action permissio
 Resolve conflicting historical docs against the installed implementation. Roadmaps
 and `docs/agents/spec.md` include future plans, not just supported behavior.
 
-ItsyWeb was formerly FleaCMS. Use `itsy`, not retired `flea` commands. New sites
+ItsyKit is the current name of the framework. Use `itsy`, not retired `flea` commands. New sites
 use `itsy.config.json`, `itsy/` and `<!-- itsy` page settings. Existing
 `.flea.config.json`, `flea/` and `<!-- flea` settings remain supported. Prefer the
 Itsy config and directory independently when present; otherwise use the legacy

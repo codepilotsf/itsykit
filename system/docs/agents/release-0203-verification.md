@@ -1,7 +1,7 @@
-# FleaCMS 0.20.3 release verification
+# ItsyKit 0.20.3 release verification
 
 Published November 9, 2026 after the owner approved filled mascot concept D and
-requested deployment across the website and FleaCMS, including favicons.
+requested deployment across the website and ItsyKit, including favicons.
 Deployment protocol remains 28; app protocol remains 2.
 
 ## Source and artwork
@@ -50,7 +50,7 @@ upgrade made it available. Old 0.20.2 downloads remain unchanged. All 29 HTTPS
 hostnames retained expected statuses, redirects and indexing headers. Live CMS
 content and host policies match the initial snapshot. A concurrent Cubitalk
 deployment advanced its own code pointer during the rollout; it was preserved.
-Aside from FleaCMS and that independent deployment, site sources are unchanged.
+Aside from ItsyKit and that independent deployment, site sources are unchanged.
 The first website activation encountered a busy lock and made no changes; a
 clean retry succeeded after checking for active operations and recovery journals.
 
@@ -59,7 +59,7 @@ supplied publication evidence; no remote CI success is claimed. No customer
 branding, access settings, systemd/memory/swap policy, TLS or host ownership changed.
 No old downloads, retained releases or media were deleted. Task previews stopped.
 Private logs, checksums, previous CLIs and the website backup are under
-`fleacms-releases/0.20.3` in Sean's home on each machine. The remote executable
+`itsykit-releases/0.20.3` in Sean's home on each machine. The remote executable
 and config backup is `/var/backups/flea-0203.tC2FUbNf`.
 
 Native ARM64 Linux server execution, clean-Mac acceptance, notarization,

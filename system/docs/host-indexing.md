@@ -5,7 +5,7 @@ hostname while serving the same website release on another hostname without that
 restriction. Website templates, app globals and content stay identical. This is
 cooperative search indexing control, not authentication or a private preview.
 
-This feature starts in FleaCMS 0.19.0 and requires matching protocol-27 clients
+This feature starts in ItsyKit 0.19.0 and requires matching protocol-27 clients
 and servers. Releases through 0.18.0 use protocol 26 and do not implement it. Ordinary
 website deployment never installs a server executable. Upgrade and release work
 require separate authorization and the existing release checks.
@@ -125,12 +125,12 @@ Use the same ordering for a future rollout:
    install its matching client and server through the supported release and
    `flea update-server` process, with separate authorization. Keep the website's
    existing `app.prevent_indexing` and conditional robots meta protection.
-2. Inspect `flea server list root@fleacms.com`. Configure only the already
+2. Inspect `flea server list root@example.com`. Configure only the already
    registered staging hostname:
 
    ```sh
-   flea server indexing root@fleacms.com staging.codepilot.com noindex
-   flea server list root@fleacms.com
+   flea server indexing root@example.com staging.codepilot.com noindex
+   flea server list root@example.com
    curl -sSI https://staging.codepilot.com/
    curl -sS -D - https://staging.codepilot.com/robots.txt
    ```

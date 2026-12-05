@@ -1310,7 +1310,7 @@ protocols are required; 0.18.0 and earlier do not include this feature. See
 These commands manage sites already installed on a server. They accept an
 explicit SSH target and do not need a local site, Git repository or saved
 deployment settings. Omit the target to be asked for the server login, for
-example `root@fleacms.com`:
+example `root@example.com`:
 
 ```sh
 itsy server list root@server

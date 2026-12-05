@@ -57,30 +57,30 @@ Embedded Linux servers:
 
 ## Server rollout, public channel and site deployments
 
-- Published `/var/lib/flea/downloads/fleacms/0.23.0/` atomically under
+- Published `/var/lib/flea/downloads/itsykit/0.23.0/` atomically under
   `/etc/flea/deploy.lock`, validated with `GOMEMLIMIT=320MiB`, restarted
   `flea.service`, and verified all four anonymous HTTPS downloads against
   `SHA256SUMS` plus unchanged `0.22.0/SHA256SUMS`.
-- Upgraded `root@fleacms.com` via `itsy update-server` to `ItsyKit 0.23.0`
+- Upgraded `root@itsykit.dev` via `itsy update-server` to `ItsyKit 0.23.0`
   (`FLEA_DEPLOY=30`, SHA-256 `33591feddc046edef9ae4d9275dd732081ad5c16cf2c73dbd93f992d0485d11e`).
   `flea.service` and `flea.socket` are active; no pending recovery journals.
 - Deployed product websites sequentially from `e609b60a`:
-  - `itsy-web` (`itsykit.dev`, `itsyweb.dev`, `itsy.fleacms.com`): `20261205-013751-081007d1eb824b94d944fdff`
-  - `fleacms-website-main` (`fleacms.com`, `www.fleacms.com`): `20261205-013832-31bb8660bddbd5475613580d`
+  - `itsy-web` (`itsykit.dev`, `itsyweb.dev`, `itsy.itsykit.dev`): `20261205-013751-081007d1eb824b94d944fdff`
+  - `itsykit-website-main` (`itsykit.dev`, `www.itsykit.dev`): `20261205-013832-31bb8660bddbd5475613580d`
 - Updated and deployed all 12 clean dev-server sites with vendored Prewind 1.3.1
   (including reconciling the 8 previously un-converted local checkouts against
   their verified 0.22.0 HTML conversions):
   - `batterton` (`preview` -> `preview.battertonbrokerage.com`): `20261205-013933-451aaad25167470a2c06340a`
   - `codepilot-website` (`staging` -> `staging.codepilot.com`): `20261205-014021-9bad917a20294e9232b997f6`
   - `skyline` (`main` -> `skyline.itsykit.dev`): `20261205-014104-a6692edb09033cfb548cf99f`
-  - `sunlux` (`main` -> `sunlux.fleacms.com`): `20261205-014157-02a0cda1ddf829ccbfe757ac`
-  - `atlas` (`main` -> `atlas.fleacms.com`): `20261205-182241-940b9165518eb437287a0a06`
+  - `sunlux` (`main` -> `sunlux.itsykit.dev`): `20261205-014157-02a0cda1ddf829ccbfe757ac`
+  - `atlas` (`main` -> `atlas.itsykit.dev`): `20261205-182241-940b9165518eb437287a0a06`
   - `codepilot-site-1` (`main` -> `site-1.codepilot.com`): `20261205-182324-27c3befc4acddd119f99fec4`
   - `codepilot-site-3` (`main` -> `site-3.codepilot.com`): `20261205-182410-2432bbb24e006d580177f8f7`
   - `codepilot-site-5` (`main` -> `site-5.codepilot.com`): `20261205-182454-56d7576a272d70c8dd498297`
-  - `gestalt-haus` (`main` -> `gh.fleacms.com`): `20261205-182543-42cf2a0abe53ed6beafe435b`
-  - `kent-matheson` (`main` -> `kent.fleacms.com`): `20261205-182633-95627abba3c03c8e6d739fe3`
-  - `naves` (`main` -> `naves.fleacms.com`): `20261205-182715-c418f65d1ef9a0dd169a8a1e`
+  - `gestalt-haus` (`main` -> `gh.itsykit.dev`): `20261205-182543-42cf2a0abe53ed6beafe435b`
+  - `kent-matheson` (`main` -> `kent.itsykit.dev`): `20261205-182633-95627abba3c03c8e6d739fe3`
+  - `naves` (`main` -> `naves.itsykit.dev`): `20261205-182715-c418f65d1ef9a0dd169a8a1e`
   - `t3docs` (`main` -> `t3docs.codepilot.com`): `20261205-182759-9a8ebaa0bb315fbdc27d08af`
 - Public Linux verification passed in an isolated temp HOME: fresh install via
   `https://itsykit.dev/install.sh`, checksum match, `itsy new` + `prewind-1.3.1.css`

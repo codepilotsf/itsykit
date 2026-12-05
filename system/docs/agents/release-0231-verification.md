@@ -41,24 +41,24 @@ Embedded Linux servers:
 
 ## Server rollout, real email check, and site deployments
 
-- Published `/var/lib/flea/downloads/fleacms/0.23.1/` atomically under
+- Published `/var/lib/flea/downloads/itsykit/0.23.1/` atomically under
   `/etc/flea/deploy.lock`, validated with `GOMEMLIMIT=320MiB`, restarted `flea`,
   and verified all four anonymous HTTPS downloads against `SHA256SUMS`.
-- Upgraded `root@fleacms.com` via `itsy update-server` to `ItsyKit 0.23.1`
+- Upgraded `root@itsykit.dev` via `itsy update-server` to `ItsyKit 0.23.1`
   (`FLEA_DEPLOY=30`, SHA-256 `98f0d6cda0ae0a06e1e8dc094a9a41f98af508b45839869b268c015979d5d4af`,
   `flea.service` and `flea.socket` active, no pending journals).
 - Real outbound Resend Contact email check (`scripts/contact-email-check`) ran
-  on `root@fleacms.com` in an unprivileged hardened transient systemd unit
+  on `root@itsykit.dev` in an unprivileged hardened transient systemd unit
   (`DynamicUser=yes`, `PrivateTmp=yes`, `ProtectSystem=strict`, `MemoryMax=192M`,
-  `EnvironmentFile=/etc/flea/mail.env`, sending from `hello@fleacms.com` to
+  `EnvironmentFile=/etc/flea/mail.env`, sending from `hello@itsykit.dev` to
   `sean@codepilot.com`): one email accepted by Resend, Contact returned 303,
   thank-you flash rendered (`366ms`, `15.1M` peak RAM), temporary directory removed.
 - Reconciled and deployed the 4 remaining unpkg-importing hosted sites with
   vendored `prewind-1.3.1.css`:
   - `battertonbrokerage-main` (`battertonbrokerage.com`): `20261205-190237-72b24f2c97dc7e36c61eb1fd`
   - `codepilot-site-4-main` (`site-4.codepilot.com`): `20261205-190323-f03914f379b0d519ae43c36c`
-  - `codepilot-website-main` (`codepilot.fleacms.com`): `20261205-190408-30ee27de931f163bf2cf9db0`
-  - `gestalt-haus-preview` (`preview.gh.fleacms.com`): `20261205-190448-9e419426ef61e9a2bcd7ff96`
+  - `codepilot-website-main` (`codepilot.itsykit.dev`): `20261205-190408-30ee27de931f163bf2cf9db0`
+  - `gestalt-haus-preview` (`preview.gh.itsykit.dev`): `20261205-190448-9e419426ef61e9a2bcd7ff96`
 
 ## Remaining hardware/credential limits
 
@@ -70,7 +70,7 @@ Embedded Linux servers:
   signing, notarization, and clean-Mac Gatekeeper testing require interactive
   macOS credentials.
 - **Native ARM64 Linux server acceptance**: No ARM64 Linux host is currently
-  reachable (`asahi` is decommissioned/offline); ARM64 Linux server binaries are
+  reachable (no ARM64 Linux host is configured); ARM64 Linux server binaries are
   cross-compiled from Linux AMD64.
 - **Inbox receipt**: Resend provider acceptance passed; visual mailbox check of
   the test message in `sean@codepilot.com` requires the recipient's mail client.

@@ -17,7 +17,7 @@ use the current installer at `https://itsyweb.dev/install.sh`.
 The installer puts `itsy` in `~/.local/bin` and retains a relative `flea` symlink
 for the notice/update exception. `ITSY_INSTALL_DIR` selects another install
 directory; existing `FLEA_INSTALL_DIR` remains supported. A narrow read-only
-`.flea-update-* version` candidate probe still returns `FleaCMS <version>` for
+`.flea-update-* version` candidate probe preserves the legacy updater probe string for
 released updaters. This is not a working `flea version` alias.
 
 New sites use `itsy.config.json`, `itsy/` and `<!-- itsy` layout settings. Existing
@@ -33,7 +33,7 @@ Preserve server binary `/usr/local/bin/flea-server`, service/account `flea`,
 cookies and locks. Keep `.flea-install.lock`, development
 locks, `flea-sync` baselines and recovery names; do not rename private state.
 Canonical release URLs use `https://itsyweb.dev/releases/` and `itsy-*` artifacts;
-legacy fleacms.com URLs and `flea-*` artifact aliases remain for released updaters.
+legacy release URLs and `flea-*` artifact aliases remain for released updaters.
 
 The page-CMS removal contract requires ItsyWeb 0.22.0 or newer and protocol 30
 (`FLEA_DEPLOY=30`). Public 0.21.0 uses protocol 29 and does not contain this

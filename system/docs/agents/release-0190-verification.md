@@ -1,4 +1,4 @@
-# FleaCMS 0.19.0 release verification
+# ItsyKit 0.19.0 release verification
 
 Published and rolled out October 24, 2026. The public channel, shared server and
 normal Kirin/Mac CLIs report 0.19.0. Deployment protocol is 27; app protocol is 2.
@@ -53,7 +53,7 @@ above. Existing dev processes were not restarted.
 
 ## Server and preservation
 
-The supported `flea update-server` completed against root@fleacms.com. An initial
+The supported `flea update-server` completed against root@itsykit.dev. An initial
 nonterminal confirmation was refused before executable mutation; the ordinary
 interactive confirmation then completed through a PTY. No recovery was needed.
 Installed Linux server SHA-256:
@@ -92,7 +92,7 @@ noindex/nofollow on the homepage, asset, admin, missing page and robots.txt, plu
 the HTTP redirect. Health retains its ordinary contract. No robots meta fallback
 remains. Homepage content other than that removed meta tag, all four signup URLs
 and robots.txt bytes are unchanged. A spoofed forwarding header cannot add the
-staging policy to fleacms.com. The policy survived both ordinary deployments.
+staging policy to itsykit.dev. The policy survived both ordinary deployments.
 
 The consumer production guard now requires an explicit HTTPS origin and checks
 local signup/crawl configuration plus live headers/meta/robots.txt. Regression
@@ -107,8 +107,8 @@ staging protection as described in [host indexing](../host-indexing.md).
 ## Backups and remaining limits
 
 Private evidence/artifacts are under
-`/home/sean/fleacms-releases/host-indexing-rollout` and the corresponding
-`/Users/sean/fleacms-releases/host-indexing-rollout` on Mac. Site backups for both
+`/home/sean/itsykit-releases/host-indexing-rollout` and the corresponding
+`/Users/sean/itsykit-releases/host-indexing-rollout` on Mac. Site backups for both
 deployed sites are retained there. Prior remote config/executable are retained
 in `/var/backups/flea-host-indexing.D6ChkUu8Kj` (private, root-owned); supported
 upgrade recovery also retains its previous binary. These are private operator

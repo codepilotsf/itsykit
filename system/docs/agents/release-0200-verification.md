@@ -1,4 +1,4 @@
-# FleaCMS 0.20.0 release verification
+# ItsyKit 0.20.0 release verification
 
 Published and deployed October 30, 2026. The public channel, shared server and
 normal Kirin/Mac CLIs report 0.20.0. Deployment protocol is 28; app protocol is 2.
@@ -52,7 +52,7 @@ Existing user dev processes were not restarted.
 
 ## Shared server and preservation
 
-Supported `flea update-server` completed against root@fleacms.com with its normal
+Supported `flea update-server` completed against root@itsykit.dev with its normal
 interactive confirmation. The installed server SHA-256 is
 `138829102b581dc9e70e05338f1a6fa54effabad5401e007c0401eb73b6482f8`.
 No recovery was needed; the service is active with no pending recovery journal.
@@ -85,8 +85,8 @@ The website's RELEASES.md and handoff.md record the publication and activation.
 ## Backups and limits
 
 Private artifacts and evidence are retained under
-`/home/sean/fleacms-releases/0.20.0-candidate2` and the corresponding Mac path
-`/Users/sean/fleacms-releases/0.20.0-candidate2`. The first candidate and website
+`/home/sean/itsykit-releases/0.20.0-candidate2` and the corresponding Mac path
+`/Users/sean/itsykit-releases/0.20.0-candidate2`. The first candidate and website
 backup remain under the adjacent `0.20.0` archive. Previous remote config and
 executable are retained in `/var/backups/flea-0200.XcBnqhIR`; supported upgrade
 recovery also retains its previous executable.

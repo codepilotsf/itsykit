@@ -59,7 +59,7 @@ func TestDomainRedirectAcrossSites(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Distinct site roots matter: fleacms.com and itsykit.dev are separate
+	// Distinct site roots matter: old.example and itsykit.dev are separate
 	// managed deployments, whereas itsyweb.dev is an alias of the new site.
 	oldRoot := filepath.Join(t.TempDir(), "old")
 	if err := os.MkdirAll(filepath.Join(oldRoot, "site"), 0755); err != nil {

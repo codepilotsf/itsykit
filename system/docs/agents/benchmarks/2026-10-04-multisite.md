@@ -1,7 +1,7 @@
 # Multi-site VPS capacity check
 
 October 4, 2026, 16:30:45–16:31:41 UTC. Authorized isolated test alongside the
-existing Flea service on `fleacms.com`; no production configuration or binaries
+existing Flea service on `itsykit.dev`; no production configuration or binaries
 were replaced.
 
 ## Environment

@@ -116,8 +116,8 @@ func TestDevOriginGate(t *testing.T) {
 		if _, _, err := g.Token(r); err != nil {
 			t.Error(err)
 		}
-	}), []string{"192.168.1.2"}, []string{"asahi", "asahi.local"}, 3000)
-	r = httptest.NewRequest("GET", "http://asahi:3000/", nil)
+	}), []string{"192.168.1.2"}, []string{"devbox", "devbox.local"}, 3000)
+	r = httptest.NewRequest("GET", "http://devbox:3000/", nil)
 	r.RemoteAddr = "100.79.67.33:1234"
 	h.ServeHTTP(httptest.NewRecorder(), r)
 	if !called {

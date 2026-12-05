@@ -1,4 +1,4 @@
-# FleaCMS 0.20.5 verification
+# ItsyKit 0.20.5 verification
 
 Published November 9, 2026 after approval of the navy filled flea on a light
 background, including the explicit request to restore the website's light header.
@@ -38,7 +38,7 @@ The compatible production executable remains 0.20.3; protocols remain 28 and 2.
 Live content, host policies and other 19 site trees match the task baseline.
 All 29 HTTPS hosts retain expected responses and indexing. Older downloads and
 existing custom branding are preserved. Task-owned development preview stopped.
-Private source, logs, previous CLIs and provenance are in `fleacms-releases/0.20.5`
+Private source, logs, previous CLIs and provenance are in `itsykit-releases/0.20.5`
 on Kirin and Mac. Tag pipeline 799 was observed pending runners; native manual
 checks supply release evidence. Existing native ARM64 server, clean-Mac/notarization,
 installer packaging and real-email acceptance limits remain.

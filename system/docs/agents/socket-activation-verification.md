@@ -2,7 +2,7 @@
 
 Private rollout on November 14–15, 2026 UTC, explicitly authorized by the owner.
 Runtime source is `9dd6076` on `t3/zero-downtime-itsyweb`. The shared server at
-`root@fleacms.com` now runs `0.22.0-sockets.9dd6076`, deployment protocol 30.
+`root@itsykit.dev` now runs `0.22.0-sockets.9dd6076`, deployment protocol 30.
 This is a private server build. Public releases, tags, downloads, update channels
 and customer site source were not published or changed by this rollout.
 
@@ -52,7 +52,7 @@ every supported Ubuntu release. The temporary container and test image were remo
 
 Preflight found 22 sites, 34 HTTPS hostnames, active swap, sufficient disk and
 memory headroom, and the existing `60-memory.conf` with `GOMEMLIMIT=320MiB`.
-The base unit still had the historical FleaCMS description. The automatic
+The base unit still had the historical ItsyKit description. The automatic
 conversion correctly requires manual review for this host.
 
 Concurrent website deployments changed the initial baseline. The first conversion

@@ -46,7 +46,7 @@ destination. The update validates and preserves existing Flea sites; it does not
 rename server accounts, service paths, credentials, cookies or live content.
 Wire identifiers and locks remain stable. Canonical releases use
 `https://itsyweb.dev/releases/` and `itsy-*` artifact names. The previous
-fleacms.com URLs and `flea-*` aliases remain available to released updaters.
+itsykit.dev URLs and `flea-*` aliases remain available to released updaters.
 Local CLI updates never change remote servers.
 
 Already released Flea binaries cannot display new notices themselves. Their first
@@ -104,7 +104,7 @@ protocol stays 2. CLI and server updates remain separate commands.
 Native Linux AMD64 and Mac ARM64 full tests, race, vet, bundled builds, artifact
 smoke and public install/reinstall/update checks passed. The public channel,
 shared server and normal Kirin/Mac CLIs are 0.20.1. All 24 hosted HTTPS names are
-healthy with live content preserved. Asahi is decommissioned and no longer part
+healthy with live content preserved.
 of the installation inventory. See
 [release verification](agents/release-0201-verification.md) for provenance and limits.
 
@@ -184,10 +184,10 @@ Published HTTPS binaries and manifest:
 The public installer is byte-identical to the canonical
 `dist/public/install.sh` and `website/site/install.sh`
 (`a15fda6a2d3ebabe776b81f088938c82ff402f51ac9e37c6444eb59ee0dcbeed`). Public
-installer checks passed on Mac ARM64, native Asahi ARM64 and native AMD64 as
+installer checks passed on Mac ARM64, native Linux ARM64 and native AMD64 as
 `nobody`: fresh install, reinstall, update from the public 0.16.1 CLI and an
 already-current update. Every installed and updated hash matched the published
-manifest, and the old 0.16.1 manifest still resolves. Normal Mac and Asahi CLIs
+manifest, and the old 0.16.1 manifest still resolves. Normal Mac and Linux ARM64 CLIs
 were updated through `flea update` to 0.17.0 with matching hashes; previous
 binaries were retained privately.
 
@@ -234,7 +234,7 @@ status and remaining acceptance limits.
 Version 0.16.0 was a public test release for Apple Silicon macOS and
 AMD64/ARM64 Linux, published October 13, 2026, and remains the base for 0.16.1.
 The installer and `flea update` now select 0.16.1 from
-`https://fleacms.com/releases/latest.txt`.
+`https://itsykit.dev/releases/latest.txt`.
 
 ## Updating to 0.16.0
 
@@ -255,7 +255,7 @@ Remote server updates are separate. The 0.16.0 CLI requires server protocol 25. 
 upgrading a protocol-23 server, preserve saved theme customizations in source and
 arrange reviewed removal of obsolete host theme mappings; no automatic migration
 is provided. Remove the obsolete Theme control from existing toolbar templates,
-preserving custom layouts. The shared fleacms.com server remains compatible at 0.15.1 / protocol 25.
+preserving custom layouts. The shared itsykit.dev server remains compatible at 0.15.1 / protocol 25.
 
 Native Mac ARM64 and Linux ARM64 full tests, vet, race and bundled builds passed.
 Public install/reinstall, 0.15.1-to-0.16.0 update, already-current and fresh-site
@@ -385,7 +385,7 @@ remain open.
 Install it with:
 
 ```sh
-curl -fsSL https://fleacms.com/install.sh | bash
+curl -fsSL https://itsykit.dev/install.sh | bash
 ```
 
 The installer detects macOS/Linux and processor, downloads over HTTPS, checks
@@ -424,7 +424,7 @@ Both local installation paths use `.flea-install.lock` in the destination.
 After an interruption, confirm no installer/updater is running before removing
 that empty directory. Neither path edits shell profiles or remote servers.
 
-HTTPS delivery from fleacms.com is the release trust boundary. Checksums detect
+HTTPS delivery from itsykit.dev is the release trust boundary. Checksums detect
 corruption, not a compromised publisher; they are not independent signatures.
 Protect publishing credentials and immutable versioned artifacts. Clean-machine
 Mac trust/signing checks and native Linux verification remain release gates.

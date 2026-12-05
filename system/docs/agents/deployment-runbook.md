@@ -1,4 +1,4 @@
-# FleaCMS release and deployment runbook
+# ItsyKit release and deployment runbook
 
 Updated November 2, 2026 for the 0.20.2 release. This is an operator guide,
 not authorization to publish or change a server. Recheck paths, branch mappings,
@@ -10,17 +10,17 @@ and [recovery guide](../recovery.md) first.
 
 - Canonical repository: `git@github.com:codepilotsf/itsykit.git` (`origin`, GitHub); CP Git mirror at `git@git.codepilot.com:itsyweb.git`.
 - Kirin repository: `/home/sean/Projects/itsykit`, branch `main` (`system/` and `website/`).
-- Public release channel: `https://itsykit.dev/releases/` (`latest.txt` and `install.sh`; `itsyweb.dev` and `fleacms.com` redirect to `itsykit.dev`).
+- Public release channel: `https://itsykit.dev/releases/` (`latest.txt` and `install.sh`; legacy domains redirect to `itsykit.dev`).
   Preserve its custom layout and both saved branch mappings. Run framework
   scripts in `system/` and site commands in `website/`. The older paths and
   versions below are historical operator notes; recheck live state before use.
-- Production SSH: `root@fleacms.com`. The shared `flea.service` serves 24
+- Production SSH: `root@itsykit.dev` (configured host target in `itsy.config.json`). The shared `flea.service` serves 24
   configured hostnames; an executable upgrade restarts all hosted sites.
 - Website deployment uses the current branch's saved `.flea.config.json` mapping.
   Confirm it targets the intended host/domain before running anything.
-- Public binaries: `https://fleacms.com/releases/<version>/`.
-- Stable channel: `https://fleacms.com/releases/latest.txt`.
-- Installer: `https://fleacms.com/install.sh`.
+- Public binaries: `https://itsykit.dev/releases/<version>/`.
+- Stable channel: `https://itsykit.dev/releases/latest.txt`.
+- Installer: `https://itsykit.dev/install.sh`.
 
 Active user CLI installations as of November 2, 2026:
 
@@ -48,9 +48,7 @@ all 34 hostname checks passed, and a controlled live restart retained the socket
 while HTTP/HTTPS requests queued for about 11.6 seconds. Restart only flea.service;
 restarting flea.socket closes the ports. Public downloads remain 0.22.0 without
 this feature. See [socket activation verification](socket-activation-verification.md)
-for disposable native systemd checks, recovery evidence and the retained backup.
-
-Asahi was decommissioned. It is excluded from the active inventory and future
+for disposable native systemd checks, recovery evidence and the retained backup. It is excluded from the active inventory and future
 rollouts; older release receipts mention it only as historical test evidence.
 
 ## 1. Scope, version and source
@@ -138,8 +136,8 @@ put temporary build/cache files on verified disk-backed storage and monitor RAM.
 Run read-only checks before any operation:
 
 ```sh
-ssh root@fleacms.com 'systemctl is-active flea; /usr/local/bin/flea-server -version; free -m; swapon --show; df -h / /tmp /var/tmp; systemctl show flea -p Environment -p MemoryHigh -p MemoryMax'
-ssh root@fleacms.com 'ls -l /etc/flea/*pending* 2>/dev/null; ps -eo pid,rss,args | grep -E "[f]lea-server|[f]lea-upgrade"'
+ssh root@itsykit.dev 'systemctl is-active flea; /usr/local/bin/flea-server -version; free -m; swapon --show; df -h / /tmp /var/tmp; systemctl show flea -p Environment -p MemoryHigh -p MemoryMax'
+ssh root@itsykit.dev 'ls -l /etc/flea/*pending* 2>/dev/null; ps -eo pid,rss,args | grep -E "[f]lea-server|[f]lea-upgrade"'
 ```
 
 An absent journal glob may make the second command return nonzero. Inspect the
@@ -229,7 +227,7 @@ authentication, or globally replace SSH. Do not rely on it for unmatched command
 
 From 0.7.0 onward, follow [download hosting](download-hosting.md): stage artifacts
 outside the website, upload and validate a new immutable version directory in
-`/var/lib/flea/downloads/fleacms`, restart to load the catalogue, and verify public
+`/var/lib/flea/downloads/<store>`, restart to load the catalogue, and verify public
 hashes before deploying the small website/channel update. Existing versions stay
 in that store and out of site snapshots. Do not copy dist/public/releases version
 directories into website Git. The store is backed up separately from site backups.
@@ -274,7 +272,7 @@ evidence. Do not keep retrying while the same memory pressure remains.
   `flea update-server --recover` from the website using the wrapper.
 - For interrupted site activation, use the documented server-side recovery,
   after confirming no other admin operation is running:
-  `ssh root@fleacms.com 'env GOMEMLIMIT=320MiB /usr/local/bin/flea-server -recover'`.
+  `ssh root@itsykit.dev 'env GOMEMLIMIT=320MiB /usr/local/bin/flea-server -recover'`.
   Do not confuse site activation recovery with executable upgrade recovery.
 - Never delete recovery journals or locks to unblock deployment, manually swap
   executables, reset the host, or overwrite live configuration/content.
@@ -327,7 +325,7 @@ temporarily disabled Contact while retaining its routing and live content.
 Bookworm (`v1-acceptance-main`) was then unregistered through explicitly approved
 one-time protocol-22 maintenance, with all 20 releases and other files retained.
 Config backup: `/var/backups/flea/server.json.before-bookworm-removal-20261005-162928`.
-Five verified site backups remain locally in `/Users/sean/fleacms-backups`.
+Five verified site backups remain locally in `/Users/sean/itsykit-backups`.
 
 Supported `update-server` succeeded, followed by Atlas `b2f768a`, activation
 `20261005-163105-49d3e6e8f1cdb06b0ee73e86`, and website `7ef4e6e`, activation
@@ -363,7 +361,7 @@ Framework `1199747`, tag `v0.7.0`; website `a41a758`, activation
 `20261003-141847-a863aaed91fd5f4c8fa761b8`. All seven version directories were
 copied to the separate store and every public manifest/binary hash verified.
 The website then removed its duplicate version directories and deployed latest.txt
-and docs as 0.7.0. Local binaries are preserved in /Users/sean/fleacms-releases.
+and docs as 0.7.0. Local binaries are preserved in /Users/sean/itsykit-releases.
 Upload size was 575 KB. Tests, race, vet and Mac/Linux public installer/update
 checks passed. Native Linux full build/suite and clean Mac/notarization remain open.
 See the website RELEASES.md and docs/agents/download-hosting.md for evidence and procedure.

@@ -1,4 +1,4 @@
-# FleaCMS 0.20.2 release verification
+# ItsyKit 0.20.2 release verification
 
 Published November 2, 2026 after the owner approved the Nunito logo with adjusted
 spacing and requested project-wide deployment and a release. Public downloads,
@@ -43,7 +43,7 @@ Both supported native platforms passed anonymous public fresh installation,
 reinstallation, 0.20.1-to-0.20.2 update and already-current behavior, including
 paths containing spaces. Installed normal CLI hashes match the public manifest.
 Kirin's symlink still resolves to its existing project `bin/flea`. A pre-existing
-Dropr preview was left running without interruption. Asahi is decommissioned and
+Dropr preview was left running without interruption.
 was not contacted.
 
 Tag pipeline 709 was pending native runner availability. Publication used the
@@ -72,8 +72,8 @@ executable upgrade. After website deployment, all live CMS content and the other
 17 sites' source trees matched the baseline. All 24 HTTPS hostnames retained
 expected statuses, redirects and indexing headers. The update channel is 0.20.2.
 
-Private evidence and previous CLIs are under `/home/sean/fleacms-releases/0.20.2`
-and `/Users/sean/fleacms-releases/0.20.2`. The website backup is in the Linux
+Private evidence and previous CLIs are under `/home/sean/itsykit-releases/0.20.2`
+and `/Users/sean/itsykit-releases/0.20.2`. The website backup is in the Linux
 archive; the remote config/executable backup is `/var/backups/flea-0202.BArcPnY2`.
 Only task-owned scratch/previews are cleaned up. Existing 320 MiB Go memory target,
 1 GiB swap, quotas, mounts, cleanup policies, TLS and host ownership are unchanged.

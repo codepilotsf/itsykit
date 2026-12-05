@@ -9,8 +9,8 @@ hostnames to a clean absolute directory. Configure all aliases of a site equally
 ```json
 {
   "downloads": {
-    "fleacms.com": "/var/lib/flea/downloads/fleacms",
-    "www.fleacms.com": "/var/lib/flea/downloads/fleacms"
+    "itsykit.dev": "/var/lib/flea/downloads/itsykit",
+    "www.itsykit.dev": "/var/lib/flea/downloads/itsykit"
   }
 }
 ```

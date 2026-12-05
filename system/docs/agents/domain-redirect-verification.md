@@ -10,7 +10,7 @@ and navigation changes.
 Policy is declared in `website/itsy.config.json`, under each branch's
 `domain_redirects` deployment setting:
 
-- `main`: `fleacms.com` and `www.fleacms.com` redirect to `itsykit.dev`.
+- `main`: `itsykit.dev` and `www.itsykit.dev` redirect to `itsykit.dev`.
 - `t3/reframe-flea-html-focus`: `itsyweb.dev` redirects to `itsykit.dev`.
 
 The pinned candidate CLI completed the normal `itsy update-server` transaction,
@@ -47,7 +47,7 @@ covered all 35 live hostnames before installation. After activation:
   requested path and query.
 - Nine followed metadata requests across the source domains matched the canonical
   installer, latest-version pointer and 0.22.0 manifest bytes.
-- A complete Linux CLI download through HTTP on `fleacms.com` followed to HTTPS
+- A complete Linux CLI download through HTTP on `itsykit.dev` followed to HTTPS
   on `itsykit.dev`. All 29,270,178 bytes matched the published SHA-256:
   `16411183735071699ea5575d0e0990836fc55559d8b5de35f5b114c43a5351d9`.
 - The canonical homepage returned 200. No public release artifacts were published

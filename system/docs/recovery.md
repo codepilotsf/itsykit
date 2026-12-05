@@ -15,7 +15,7 @@ itsy update-server --recover
 
 Server-wide site administration needs no local site or saved deployment settings.
 It accepts an explicit SSH target (otherwise it asks for the server login, for
-example `root@fleacms.com`):
+example `root@example.com`):
 
 ```sh
 itsy server list [ssh-target]

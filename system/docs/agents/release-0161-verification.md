@@ -1,4 +1,4 @@
-# FleaCMS 0.16.1 release verification
+# ItsyKit 0.16.1 release verification
 
 October 18, 2026. Sean authorized committing and releasing the literal-brace fix,
 updating the Mac installation and the shared server. The original checkout at
@@ -41,18 +41,18 @@ from 0.5 to 0.8 (padding 10px to 16px), and durable discard cleanup. Temporary
 helper/dev processes stopped. Impeccable and site design remain unchanged.
 
 Public HTTPS downloads and manifest match the immutable local archive at
-`/Users/sean/fleacms-releases/0.16.1`. Fresh installation, reinstallation,
+`/Users/sean/itsykit-releases/0.16.1`. Fresh installation, reinstallation,
 0.16.0-to-0.16.1 updates and already-current checks passed on all three platforms.
 Normal Mac `/Users/sean/.local/bin/flea` and Linux `/home/sean/.local/bin/flea`
 were updated using the public updater, with version and hash verified.
 
-Supported `flea update-server` updated root@fleacms.com's shared server from
+Supported `flea update-server` updated root@itsykit.dev's shared server from
 0.15.1 to 0.16.1 / protocol 25. Service active, no recovery journal. The existing
 320 MiB admin/service memory target and swap policy were preserved. All 18
 configured HTTPS hosts return 200. Content hashes, TLS and downloads mappings
 match baseline; only Flea marketing site's release roots changed on deployment.
 Private pre-update website backup:
-`/Users/sean/fleacms-backups/fleacms-before-0.16.1-20261018.tar.gz`.
+`/Users/sean/itsykit-backups/itsykit-before-0.16.1-20261018.tar.gz`.
 
 Website source `d59d74e`, activation
 `20261018-174259-d8975e4a784b2f5837ed6ef4`; homepage/docs/latest.txt/download

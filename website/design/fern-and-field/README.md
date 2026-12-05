@@ -1,7 +1,7 @@
 # Fern & Field example
 
 A fictional neighborhood nursery, built in HTML and captured inside the real
-FleaCMS 0.5.0 editor. This source is kept outside the public site so it can be
+ItsyKit 0.5.0 editor. This source is kept outside the public site so it can be
 reused for the planned overview video.
 
 ## Recreate the example

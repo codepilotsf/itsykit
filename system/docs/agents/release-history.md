@@ -57,7 +57,7 @@ checks, downloaded-artifact smoke, public install/reinstall/update and
 desktop/mobile branding verification passed. All 24 HTTPS names remain healthy;
 live CMS content and the other 17 sites are preserved. See
 [release verification](release-0202-verification.md). Protocols remain 28 and 2.
-Customer logos and active development jobs were not replaced. Asahi stays retired.
+Customer logos and active development jobs were not replaced.
 Existing native ARM64, clean-Mac/notarization, installer and real-email limits
 remain open.
 
@@ -67,8 +67,7 @@ Public 0.20.1, the shared server and normal Kirin/Mac CLIs are updated, retainin
 protocol 28 and app protocol 2. Native Linux AMD64 and Mac ARM64 full tests,
 race, vet, bundled builds, artifact smoke and public install/reinstall/update
 checks passed. All 24 HTTPS hosts are healthy; all live content and the other
-17 sites' source hashes are preserved. See [release verification](release-0201-verification.md).
-Asahi is decommissioned and excluded from future rollouts. Native ARM64 server execution, clean-Mac/notarization,
+17 sites' source hashes are preserved. See [release verification](release-0201-verification.md). Native ARM64 server execution, clean-Mac/notarization,
 native installer packaging and real email acceptance remain unverified.
 
 ## Previous release status (October 30, 2026)
@@ -138,11 +137,11 @@ activation `20261018-195731-803d4f4dc7db80fad2a5fd8a`.
 
 The public installer is byte-identical to canonical and passed fresh install,
 reinstall, update from public 0.16.1 and already-current checks on Mac ARM64,
-native Asahi ARM64 and native AMD64 as `nobody`. All installed hashes match the
+native Linux ARM64 and native AMD64 as `nobody`. All installed hashes match the
 published manifest. The shared server completed supported `update-server` to
 0.17.0 / protocol 26; all 18 HTTPS hosts return 200 and routing, editable content
 and deployed source hashes are unchanged. Memory target, swap and recovery state
-are clear. Normal Mac and Asahi CLIs report 0.17.0 with matching hashes.
+are clear. Normal Mac and Linux ARM64 CLIs report 0.17.0 with matching hashes.
 
 The sample app ran under a private transient TLS namespace with production
 hardening using the exact artifact; this is not a claim that a customer custom
@@ -175,7 +174,7 @@ preserved. No source merge into main is implied by the release branch/tag.
   and server-update progress. Host/port, peer, Origin, CSRF and session checks
   remain intact. Native Mac/ARM64 Linux full tests, vet, race and bundled builds,
   relevant named-host/preview browser race checks and public install/update
-  checks passed. Actual M5-to-asahi access and wrong Host/port rejection passed.
+  checks passed. Actual M5-to-`devbox` access and wrong Host/port rejection passed.
   All 12 HTTPS domains are healthy, content/media/CSS and the latest unrelated
   deployments are preserved. Server stays 0.15.1 / protocol 25; recovery is clear.
   Native AMD64 build/full-suite, clean-Mac/notarization and a pre-existing

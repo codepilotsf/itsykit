@@ -1,4 +1,4 @@
-# FleaCMS 0.17.0 release verification
+# ItsyKit 0.17.0 release verification
 
 Published October 18, 2026. Public release: built, tagged, published, installed
 and deployed. This record separates the earlier local candidate checks from the
@@ -71,7 +71,7 @@ Exit 0. `internal/editor`: `TestExternalEditorBrowser`,
 
 ## Canonical build and native checks
 
-Local archive `/Users/sean/fleacms-releases/0.17.0`; private evidence under
+Local archive `/Users/sean/itsykit-releases/0.17.0`; private evidence under
 `evidence/`. Recorded against the `fe15b89` source:
 
 - macOS ARM64 canonical `scripts/build.sh` (Go 1.27.1, `CGO_ENABLED=0`), the two
@@ -98,7 +98,7 @@ Local archive `/Users/sean/fleacms-releases/0.17.0`; private evidence under
 ## Published artifacts
 
 Final artifacts match the public immutable directory
-`https://fleacms.com/releases/0.17.0/` for all three hashes:
+`https://itsykit.dev/releases/0.17.0/` for all three hashes:
 
 ```text
 5f9cb8d9bda64d6f00f52eb43e1d38b82cb9d28832f30df5e3b4bbc71973dec5  flea-darwin-arm64
@@ -115,11 +115,11 @@ The downloaded public `install.sh` is byte-identical to the canonical
 `dist/public/install.sh` and `website/site/install.sh`
 (`a15fda6a2d3ebabe776b81f088938c82ff402f51ac9e37c6444eb59ee0dcbeed`).
 
-All checks below passed on macOS ARM64 (local), native Asahi Linux ARM64 and
+All checks below passed on macOS ARM64 (local), native Linux ARM64 and
 native Linux AMD64 as `nobody` in a disposable isolated directory with an
 explicit absolute `FLEA_INSTALL_DIR`:
 
-- fresh install reported `FleaCMS 0.17.0` and the installed hash matched the
+- fresh install reported `ItsyKit 0.17.0` and the installed hash matched the
   public manifest;
 - reinstall of the same version kept the version and hash;
 - the public `0.16.1` CLI was installed in a second isolated directory, matched
@@ -129,7 +129,7 @@ explicit absolute `FLEA_INSTALL_DIR`:
 - the fresh CLI ran `new --skip-git` and `status` once on each native platform;
 - macOS ad-hoc `codesign --verify` passed.
 
-Per-platform hashes matched `5f9cb8d9…dec5` (Mac), `8c0ac734…b09d` (Asahi ARM64)
+Per-platform hashes matched `5f9cb8d9…dec5` (Mac), `8c0ac734…b09d` (Linux ARM64)
 and `919ed61f…cad4` (AMD64). Evidence and redacted logs:
 `evidence/public-installers/`.
 
@@ -148,7 +148,7 @@ and `919ed61f…cad4` (AMD64). Evidence and redacted logs:
   website sources, routing, commits, TLS, downloads, site branches and redirect
   policy were unchanged. Public docs, custom-app availability and every new
   download link were checked in a browser.
-- Normal Mac `/Users/sean/.local/bin/flea` and Asahi
+- Normal Mac `/Users/sean/.local/bin/flea` and Linux ARM64
   `/home/sean/.local/bin/flea` were updated through the public updater and report
   0.17.0 with matching hashes (`5f9cb8d9…dec5` and `8c0ac734…b09d`). Previous
   binaries were retained privately.
@@ -159,11 +159,11 @@ and `919ed61f…cad4` (AMD64). Evidence and redacted logs:
   and dirty checkout status were preserved. The previous binary is retained at
   `/home/sean/flea-before-0170.r31CJ6/flea`. Fresh `new --skip-git` and `status`
   passed; no active Flea service or dev preview required a restart.
-- Two Asahi previews were gracefully replaced preserving cwd and flags:
+- Two Linux ARM64 previews were gracefully replaced preserving cwd and flags:
   `codepilot-website-ink-html` `dev --lan -port 3207` (PID 3053469) and
   `codepilot-website` `dev --lan --port 3001` (PID 3053476). Their
   `/proc/<pid>/exe` hashes match `8c0ac734…b09d`, the old PIDs are gone, both
-  return HTTP 200, and config/index/snips source hashes are unchanged. The Asahi
+  return HTTP 200, and config/index/snips source hashes are unchanged. The Linux ARM64
   dirty framework checkout was left untouched. No Mac dev process was running.
 
 ## Custom app acceptance
@@ -191,11 +191,11 @@ customer custom app is deployed in production.
   processes and copying redacted evidence. All real runtime, snapshots, download
   versions and the previous server binary were retained. No native fixture work
   is pending. The completed isolated public-installer directories on AMD64
-  and Asahi were also removed after their logs were archived.
-- Asahi intentionally retained its native build stage, the private previous CLI
+  and Linux ARM64 were also removed after their logs were archived.
+- Linux ARM64 intentionally retained its native build stage, the private previous CLI
   and the live previews. The current CodePilot Mac website4 checkout is clean
   after independent favicon/guidance commits `42ad6d0` by other work; it was not
-  edited or deployed here, so only the Asahi preview's tracked files and live
+  edited or deployed here, so only the Linux ARM64 preview's tracked files and live
   remote content are claimed unchanged, not the Mac website4 source hash.
 
 ## Remaining limits
@@ -217,7 +217,7 @@ Do not claim any of the following until separately recorded:
    target and 1 GB swap, then verified anonymous download hashes.
 5. Deployed the website to advance `latest.txt` and the current documentation.
 6. Passed the public installer/update matrix, updated the installed CLIs and
-   gracefully replaced the two existing Asahi previews.
+   gracefully replaced the two existing Linux ARM64 previews.
 7. Verified hosted-site health, content/source preservation, recovery state and
    optional Chrome checks, then recorded the receipts and remaining limits.
 
@@ -227,7 +227,7 @@ Do not claim any of the following until separately recorded:
   `flea update-server --recover`; never delete journals or swap executables by
   hand.
 - Interrupted site activation: run
-  `ssh root@fleacms.com 'env GOMEMLIMIT=320MiB /usr/local/bin/flea-server -recover'`
+  `ssh root@itsykit.dev 'env GOMEMLIMIT=320MiB /usr/local/bin/flea-server -recover'`
   after confirming no other admin operation is running.
 - Custom app failure: one app failing should affect only its own routes; other
   pages stay up. Check the app's stable runtime storage before restarting.
@@ -248,7 +248,7 @@ Do not claim any of the following until separately recorded:
 
 ## Evidence
 
-Private release evidence lives under `/Users/sean/fleacms-releases/0.17.0/`
+Private release evidence lives under `/Users/sean/itsykit-releases/0.17.0/`
 (`evidence/mac`, `evidence/native`, `evidence/native-amd64-*`,
 `evidence/public-installers` and host snapshots). Source-check logs also remain in
 the runner task directory (`/tmp/deepseek-task.GFVMwd/logs/`). Evidence is not

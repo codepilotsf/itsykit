@@ -62,7 +62,7 @@ No real email, new interactive production editor or new Ubuntu/systemd setup was
 tested; existing manual QA answers are preserved.
 
 Evidence/website backup: `/tmp/flea-0151-release`, private directory. Local immutable
-artifact archive: `/home/sean/fleacms-releases/0.15.1`. Mac public test directory:
+artifact archive: `/home/sean/itsykit-releases/0.15.1`. Mac public test directory:
 `/tmp/flea-0151-public`; native AMD64 test directory:
 `/var/tmp/flea-0151-native.T0IR9yVs`. Clean-Mac/notarization, native AMD64 full-suite
 and native CI runner acceptance remain open. This is a public test release.

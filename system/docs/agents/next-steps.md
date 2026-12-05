@@ -54,8 +54,8 @@ and real client workloads still need their own capacity checks.
 - Include the agreed local email-preview addition: new sites preview outgoing
   mail in an email-style browser window without first-run Resend prompts.
 - Source stays private. Binaries are free to download and use for now, with no
-  account or license key. Do not describe FleaCMS as open source.
-- Primary installation is one copy-and-paste shell command from fleacms.com,
+  account or license key. Source is public on GitHub under the MIT license.
+- Primary installation is one copy-and-paste shell command from itsykit.dev,
   ideally without sudo. Homebrew and native installer packages are deferred.
 - CLI release targets: Apple Silicon macOS and AMD64/ARM64 Linux, all with
   verified public downloads. Intel Mac remains deferred.
@@ -65,7 +65,7 @@ and real client workloads still need their own capacity checks.
   Rename `flea upgrade` to `flea update-server`, including
   `flea update-server --recover`, with no old-command alias.
   Local updates only remind about server updates; never trigger one automatically.
-- Build and run fleacms.com on FleaCMS. Use Mobbin references and the requested
+- Build and run itsykit.dev on ItsyKit. Use Mobbin references and the requested
   design skill to develop a professional, intentional visual design.
 - Include a developer quickstart and a short illustrated owner guide.
 - Test with a newly generated site. Sean has a disposable Ubuntu server and
@@ -219,7 +219,7 @@ workflow defects. Record remaining limitations explicitly rather than marking
 untested checks as passed. Sean owns real-device acceptance; the agent records
 automated and accessible browser evidence.
 
-### 5. Design and build fleacms.com
+### 5. Design and build itsykit.dev
 
 Agreed structure: exactly two public content pages, homepage and `/docs`, using
 zjax.dev's concise example-led structure with a fresh, bright visual style.
@@ -265,7 +265,7 @@ published instructions without private repository access or undocumented help.
 - [ ] Prepare the V1 version and dated release notes after acceptance passes.
 - [ ] Verify immutable public downloads, checksums, installer and update metadata,
   without exposing private source, tokens or credentials.
-- [ ] Deploy fleacms.com on FleaCMS with HTTPS; verify the actual public website
+- [ ] Deploy itsykit.dev on ItsyKit with HTTPS; verify the actual public website
   and downloaded artifacts, not only the local build.
 - [ ] Run the public quickstart once more using the downloaded release.
 - [ ] Record the support/reporting route, backup procedure and certificate/host
@@ -321,15 +321,15 @@ Ask one question at a time; these need not delay independent work.
 
 - Confirm public release storage and clean test access for both required platforms.
   Implemented default: ~/.local/bin, printed PATH instructions without profile
-  edits; installer URL https://fleacms.com/install.sh and /releases/ metadata.
+  edits; installer URL https://itsykit.dev/install.sh and /releases/ metadata.
 - Disposable server address/SSH user, test domain and mail credentials.
-  SSH verified at root@fleacms.com. Authorized reset completed with the previous
+  SSH verified at root@itsykit.dev. Authorized reset completed with the previous
   installation retained in a root-only backup; current protocol 22 service is
-  healthy. Fresh acceptance site is deployed at bookworm.fleacms.com with verified
+  healthy. Fresh acceptance site is deployed at bookworm.itsykit.dev with verified
   public HTTPS. Approved contact: sean@codepilot.com; saved mail settings restored
   without exposing credentials. Baseline backup passed. See checklist.md for
   exact evidence; real delivery and the remaining recovery tests are still pending.
-- Final fleacms.com hosting destination and DNS access. Do not assume it is the
+- Final itsykit.dev hosting destination and DNS access. Do not assume it is the
   disposable server.
 - Availability/name of the requested design skill and the chosen visual direction.
 - Binary distribution terms and third-party notices for a free, private-source

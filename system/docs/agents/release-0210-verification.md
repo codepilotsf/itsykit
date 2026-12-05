@@ -74,7 +74,7 @@ Actual `flea status` prints the notice and stops with status 2. Actual
 `flea update` prints the strong rename notice and handles the already-current
 0.21.0 CLI successfully.
 
-The supported `itsy update-server` flow upgraded `root@fleacms.com` from
+The supported `itsy update-server` flow upgraded `root@itsykit.dev` from
 0.20.3/protocol 28 to 0.21.0/protocol 29. The installed server hash matches the
 native AMD64 artifact above. It validated all existing sites before the swap,
 retained the prior executable, restarted successfully and left no pending journal.
@@ -111,7 +111,7 @@ CubiTalk publication was preserved:
 | `codepilot-website-staging` | `69619b9d` |
 | `cubitalk-website` | `d879987a` |
 | `dropr-preview` | `493d727c` |
-| `fleacms-website-main` | `6affc545` |
+| `itsykit-website-main` | `6affc545` |
 | `gestalt-haus-main` | `8035f173` |
 | `gestalt-haus-preview` | `247e4d51` |
 | `itsy-web` | `6affc545` |
@@ -144,18 +144,18 @@ files differed only in naming identifiers, and the four rendered homepages
 matched the prior published HTML after normalizing visitor CSRF tokens. The
 unpublished designs in the original checkouts were preserved.
 
-Atlas now deploys through its existing `atlas.fleacms.com` alias, as explicitly
+Atlas now deploys through its existing `atlas.itsykit.dev` alias, as explicitly
 selected by the owner. Its other host aliases and all public DNS were preserved.
 No DNS records were changed.
 
 The immutable download directory was uploaded and verified before channel
 activation. Under the deployment lock, a backed-up, validated host config added
-`itsyweb.dev` and `itsy.fleacms.com` to the existing download store. The initial
+`itsyweb.dev` and `itsy.itsykit.dev` to the existing download store. The initial
 readiness probe ran before catalogue startup finished; the prior configuration
 was restored. A retry waited for the exact new revision, then passed the native
 server readiness check. The server is healthy and no pending journal remains.
 
-Both website branches then activated 0.21.0. Fleacms.com’s approved branding/copy
+Both website branches then activated 0.21.0. Itsykit.dev’s approved branding/copy
 was published explicitly with `--with-snips` after pulling and reviewing its
 baseline; customer sites used ordinary deployment. Customer content hashes,
 runtime/session checks, TLS names, branch ownership, redirects and indexing

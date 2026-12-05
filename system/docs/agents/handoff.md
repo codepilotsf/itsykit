@@ -38,7 +38,7 @@ All three trees were clean immediately before creating this handoff.
   administration and sets source version 0.9.0-rc.1; `7b3dc6d` records rollout.
 - Atlas `/Users/sean/Projects/atlas`: `e9dd946` interim Contact disable;
   `b2f768a` final Contact app conversion, deployed.
-- Website `/Users/sean/fleacms-website`: `7ef4e6e` Contact pages, previously
+- Website `/Users/sean/itsykit-website`: `7ef4e6e` Contact pages, previously
   pushed and now deployed; `9eea991` rollout handoff/docs only, not deployed.
 
 New framework/Atlas/website-doc commits have not been pushed. This handoff is
@@ -47,7 +47,7 @@ also uncommitted. Inspect status and remotes before any future Git action.
 ## Completed live rollout
 
 Verified by the rollout worker October 5; refresh read-only state before a new
-operation. Host `root@fleacms.com` runs **0.9.0-rc.1 / protocol 23**. Public
+operation. Host `root@itsykit.dev` runs **0.9.0-rc.1 / protocol 23**. Public
 downloads, latest.txt and Sean's installed CLI remain **0.8.1**. No RC artifacts
 or tag were published. Use framework `bin/flea` for current server commands;
 `/Users/sean/.local/bin/flea` embeds the old protocol-22 server.
@@ -58,8 +58,8 @@ Bookworm's actual registration was `v1-acceptance-main`, not `bookworm-main`.
 It is now unregistered; all 20 releases, content, media and certificates retained.
 Do not rerun the temporary protocol-22 maintenance script or unregister Atlas.
 
-Active sites: Atlas, FleaCMS, Kent and Naves. All healthy; www redirects to apex.
-Atlas and FleaCMS Contact use `/contact` and `/contact/thank-you`. Live CSRF 403,
+Active sites: Atlas, ItsyKit, Kent and Naves. All healthy; www redirects to apex.
+Atlas and ItsyKit Contact use `/contact` and `/contact/thank-you`. Live CSRF 403,
 invalid-email 422 with feedback, and honeypot 303 checks passed without sending
 email. Real delivery was not tested in this rollout. Two Contact children run.
 Content/themes matched backups, except Atlas's intentional thank-you route move
@@ -70,7 +70,7 @@ Activation IDs and build hash are recorded in `docs/agents/deployment-runbook.md
 website `RELEASES.md`/`handoff.md`. The full worker evidence is
 `/tmp/flea-rc-rollout.LKpchI/live-report.md` (temporary, may disappear).
 
-Five verified private site backups: `/Users/sean/fleacms-backups`.
+Five verified private site backups: `/Users/sean/itsykit-backups`.
 Remote pre-removal config:
 `/var/backups/flea/server.json.before-bookworm-removal-20261005-162928`.
 Never publish backups or print private configuration/credentials.

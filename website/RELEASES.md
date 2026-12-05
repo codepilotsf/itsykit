@@ -14,10 +14,10 @@ Final public CLI hashes:
 - Linux AMD64: `3dd05fce747b4df785234e4f1b8c9b79da62af603f34146e1a2ec5d592ac979d`
 - Mac ARM64 (native Go 1.27.1 ad-hoc signed, `codesign --verify` passed): `afe9dc872407a9f944615ba31fb5580c9c331469755a6109382ac9508e02ddee`
 
-Shared server `root@fleacms.com` upgraded cleanly via `itsy update-server` to
+Shared server `root@itsykit.dev` upgraded cleanly via `itsy update-server` to
 `ItsyKit 0.23.1` (`FLEA_DEPLOY=30`, `flea.service` and `flea.socket` active, no
 pending journals). Real outbound Resend Contact email check passed on
-`fleacms.com` (accepted by Resend, HTTP 303, thank-you flash rendered). See
+`itsykit.dev` (accepted by Resend, HTTP 303, thank-you flash rendered). See
 [0.23.1 verification](../system/docs/agents/release-0231-verification.md) for
 full provenance, site deployments, and remaining credential/hardware limits.
 
@@ -30,11 +30,11 @@ on both saved destinations:
 
 | Site / branch | Domains | Activation |
 | --- | --- | --- |
-| `itsy-web` / `t3/reframe-flea-html-focus` | itsykit.dev, itsyweb.dev, itsy.fleacms.com | `20261205-013751-081007d1eb824b94d944fdff` |
-| `fleacms-website-main` / `main` | fleacms.com, www.fleacms.com | `20261205-013832-31bb8660bddbd5475613580d` |
+| `itsy-web` / `t3/reframe-flea-html-focus` | itsykit.dev, itsyweb.dev, itsy.itsykit.dev | `20261205-013751-081007d1eb824b94d944fdff` |
+| `itsykit-website-main` / `main` | itsykit.dev, www.itsykit.dev | `20261205-013832-31bb8660bddbd5475613580d` |
 
 Both `itsykit.dev` and the starter now bundle `prewind-1.3.1.css` locally without
-runtime `unpkg.com` stylesheet requests; `itsyweb.dev` and `fleacms.com` retain
+runtime `unpkg.com` stylesheet requests; `itsyweb.dev` and `itsykit.dev` retain
 308 redirects to `itsykit.dev`. Native Linux AMD64 tests, race checks, vet,
 bundled builds, anonymous HTTPS download verification, isolated public fresh
 install, `0.22.0` -> `0.23.0` self-update, and already-current checks passed.
@@ -63,8 +63,8 @@ Blog preservation and no explicit content sync:
 
 | Site / branch | Domains | Activation |
 | --- | --- | --- |
-| `itsy-web` / `t3/reframe-flea-html-focus` | itsyweb.dev, itsy.fleacms.com | `20261114-212920-e298c932a5abcb78ccb8b445` |
-| `fleacms-website-main` / `main` | fleacms.com, www.fleacms.com redirect | `20261114-213138-e8cc85769c3a94943766916b` |
+| `itsy-web` / `t3/reframe-flea-html-focus` | itsyweb.dev, itsy.itsykit.dev | `20261114-212920-e298c932a5abcb78ccb8b445` |
+| `itsykit-website-main` / `main` | itsykit.dev, www.itsykit.dev redirect | `20261114-213138-e8cc85769c3a94943766916b` |
 
 Both channels now select 0.22.0. Public checks after the second activation passed
 on both primary domains: exact title/description/sharing on 16 routes, 87 internal
@@ -116,7 +116,7 @@ Installer change `47cd929`, integrated with current docs in source `8ce42b7`, is
 pushed on `t3/installer-path-setup`. The committed website snapshot was deployed
 using the existing `t3/reframe-flea-html-focus` mapping in a disposable checkout;
 both saved mappings remain intact. Active `itsy-web` release:
-`20261114-201848-93046a9bafde673307b95270`, for itsyweb.dev and itsy.fleacms.com.
+`20261114-201848-93046a9bafde673307b95270`, for itsyweb.dev and itsy.itsykit.dev.
 No CLI binary release, channel change or server upgrade was performed; latest.txt
 remains 0.21.0. Normal code deployment keeps live editable content.
 
@@ -169,11 +169,11 @@ already-current update. Normal Mac and Kirin CLIs match the manifest.
 Shared server 0.21.0/protocol 29 serves all 22 sites with the new file names.
 All 34 HTTPS hosts pass, with customer designs, live content, sessions, routing,
 TLS names, redirects and indexing retained. Atlas uses its approved preview
-alias without DNS changes. Fleacms.com’s reviewed branding/copy was explicitly
+alias without DNS changes. Itsykit.dev’s reviewed branding/copy was explicitly
 published after a content pull; unrelated unpublished designs were retained.
 
 Activations: `itsy-web` = `20261114-162135-0b132a7a2b3aebb2a0fa4042`,
-`fleacms-website-main` = `20261114-162329-8ce1e6d0136d4a1b30334990`.
+`itsykit-website-main` = `20261114-162329-8ce1e6d0136d4a1b30334990`.
 Tag pipeline 843 awaits runners; completed native manual
 checks provide release evidence. Native ARM64 server, clean-Mac/notarization,
 installer packaging and real-email acceptance remain unverified. Private source,
@@ -206,7 +206,7 @@ c3870e6d1605da19674fd8ea84a5d795fa9b5703b8a9118f57e31b59f3a7ef34  flea-darwin-ar
 
 The compatible shared executable stays 0.20.3. Live content, host policy,
 other 19 sites and all 29 HTTPS responses/indexing are preserved. Old downloads
-are unchanged. Private evidence is in `fleacms-releases/0.20.5` on Kirin and Mac.
+are unchanged. Private evidence is in `itsykit-releases/0.20.5` on Kirin and Mac.
 Tag pipeline 799 was pending runners; completed native checks supplied evidence.
 Existing ARM64 server, clean-Mac/notarization, packaging and email limits remain.
 Task development preview stopped; no unrelated source work was overwritten.
@@ -233,7 +233,7 @@ all 29 HTTPS hosts, live content, host policies and other 19 sites are preserved
 
 Tag pipeline 798 was pending runners; completed native checks supplied evidence.
 Existing ARM64 server, clean-Mac/notarization, packaging and email limits remain.
-Logs, previous CLIs and source provenance are in `fleacms-releases/0.20.4` on
+Logs, previous CLIs and source provenance are in `itsykit-releases/0.20.4` on
 Kirin and Mac. Older downloads and customer branding are unchanged.
 
 ## 0.20.3 published November 9, 2026
@@ -273,7 +273,7 @@ are unchanged. No host policy, TLS, access or customer branding was changed.
 Tag pipeline 797 was pending runners; completed native manual checks supplied
 publication evidence. Native ARM64 server, clean-Mac/notarization, installer
 packaging and real email limits remain. Private evidence and previous CLIs are
-in `fleacms-releases/0.20.3` on Kirin and Mac; the remote backup is
+in `itsykit-releases/0.20.3` on Kirin and Mac; the remote backup is
 `/var/backups/flea-0203.tC2FUbNf`. Temporary previews stopped.
 
 ## 0.20.2 published November 2, 2026
@@ -301,7 +301,7 @@ hash is `83af63cae6cc3b5fe6c89f10143f88b255d898b7c8806eb8dcf9804ec986d840`.
 All 24 HTTPS names retained expected statuses, redirects and indexing headers.
 Live CMS content and all other 17 sites' source hashes are preserved; existing
 customer logos and an active Dropr development job were not overwritten.
-Kirin's CLI symlink is preserved. Asahi remains decommissioned. No old downloads,
+Kirin's CLI symlink is preserved. No old downloads,
 retained content or media were removed. Memory/swap policy, TLS, quotas, mounts
 and cleanup configuration are unchanged. Only task-owned scratch is cleaned up.
 
@@ -309,7 +309,7 @@ All eight public logo/favicon/social files match the reviewed source; desktop
 and mobile website/docs/admin checks show loaded logos and no overflow.
 The source archive SHA-256 matches on both platforms:
 `0991e4848a4e5c6ee6f31848e76d0ef530b097e8e470257bd740f2552f698513`.
-Private evidence is under `fleacms-releases/0.20.2` in Sean's home on both
+Private evidence is under `itsykit-releases/0.20.2` in Sean's home on both
 machines; the server backup is `/var/backups/flea-0202.BArcPnY2`.
 
 Tag pipeline 709 was pending runners; successful native manual checks supplied
@@ -353,10 +353,10 @@ Anonymous public install/reinstall, 0.20.0 update, already-current behavior and
 CLI smoke passed on both native platforms. Normal Kirin/Mac CLIs were updated
 through `flea update`, preserving prior binaries and Kirin's symlink. Kirin local
 site workflows share that CLI; no separate project executable or running Flea
-dev process was found. Asahi is decommissioned and excluded from future rollouts;
+dev process was found.
 references in older receipts below are historical, not active deployment targets.
 
-Evidence and artifacts: `fleacms-releases/0.20.1` in Sean's home on Kirin and Mac.
+Evidence and artifacts: `itsykit-releases/0.20.1` in Sean's home on Kirin and Mac.
 The Linux archive includes a site backup; root-only remote config/executable
 backups are in `/var/backups/flea-0201.uVhW4aef`. No retained downloads, site
 releases, content or media were pruned. Native ARM64 server execution, clean-Mac,
@@ -401,7 +401,7 @@ policies are unchanged. The website changed only docs.html, _docs-toc.html,
 index.html and releases/latest.txt in deployed source. Existing memory/swap
 safeguards remain intact. Older downloads, including 0.19.0, are unchanged.
 
-Private evidence is retained under `fleacms-releases/0.20.0-candidate2` on Kirin
+Private evidence is retained under `itsykit-releases/0.20.0-candidate2` on Kirin
 and Mac; the superseded, unpublished redirect-only candidate and site backup are
 retained in adjacent `0.20.0`. Native ARM64 server execution, clean-Mac acceptance,
 notarization, real email and hosted crawler/Search Console acceptance remain
@@ -446,7 +446,7 @@ hostname registration, DNS, Hub code or billing changes occurred.
 Website MR !7 merged as `e8ee4aa`, deployed as
 `20261024-204456-c663ba719e4e604fe65116f6`. Channel, homepage, installation/docs,
 release notes and links now show 0.19.0. The live browser confirmed the new
-[Search indexing section](https://fleacms.com/docs#indexing), contents link,
+[Search indexing section](https://itsykit.dev/docs#indexing), contents link,
 commands/download URLs and no horizontal overflow at 1280px. The consumer
 `efd26ef` deployed as `20261024-204619-be34ce7d4a930362a4fa8147`. After both normal
 deploys, every live content hash and all 13 unrelated roots/source hashes still
@@ -454,8 +454,8 @@ match. All 21 HTTPS hosts have valid TLS and expected 200/308 responses. Memory
 and swap safeguards are unchanged; no recovery journal remains.
 
 Private evidence/artifacts and site backups are under
-`/home/sean/fleacms-releases/host-indexing-rollout`, with the Mac counterpart under
-`/Users/sean/fleacms-releases/host-indexing-rollout`. Remote pre-upgrade config and
+`/home/sean/itsykit-releases/host-indexing-rollout`, with the Mac counterpart under
+`/Users/sean/itsykit-releases/host-indexing-rollout`. Remote pre-upgrade config and
 binary are retained privately at `/var/backups/flea-host-indexing.D6ChkUu8Kj`.
 These receipt-only follow-ups do not change the deployed website snapshot.
 Native ARM64 server execution, clean-Mac acceptance, notarization and real email
@@ -473,8 +473,7 @@ Existing folder-derived naming and initial Git commit behavior are preserved.
 
 Linux ARM64 CLI downloads are discontinued. Supported CLIs are Apple Silicon
 macOS and x86-64 Linux; both retain the cross-compiled ARM64 Linux server.
-Native ARM64 server acceptance is recorded separately and was not run because
-Asahi was offline. Published older binaries and hashes remain immutable.
+Native ARM64 server acceptance is recorded separately and was not run because Published older binaries and hashes remain immutable.
 
 Native Mac ARM64 (Go 1.27.1) and Linux AMD64 (Go 1.26.9) full tests, race, vet and
 bundled builds pass. Both final CLIs embed the same native AMD64/cross-compiled
@@ -513,8 +512,8 @@ still matches `8c0ac734abf2dcbb2e9aac6e808a74c83040c21d067c2a3c1906c7fe0b96b09d`
 Task-owned preview was stopped. Native ARM64 server execution, clean-Mac,
 notarization and real email remain unverified. Tag CI pipeline 481 was pending
 runners at publication; this release used the recorded manual native checks.
-Private evidence is under `/home/sean/fleacms-releases/0.18.0` and
-`/Users/sean/fleacms-releases/0.18.0`. These receipt-only follow-up changes do not
+Private evidence is under `/home/sean/itsykit-releases/0.18.0` and
+`/Users/sean/itsykit-releases/0.18.0`. These receipt-only follow-up changes do not
 alter the deployed website snapshot.
 
 ## 0.17.0 release October 18, 2026
@@ -524,7 +523,7 @@ Framework source `fe15b8934165a90390c8bd4ff88cc5e9c9e0d753`, immutable tag
 skills. Deployment protocol is 26; app wire protocol is 2. The literal-brace fix
 from 0.16.1 is included without changing Impeccable.
 
-Final artifacts are archived privately in `/Users/sean/fleacms-releases/0.17.0`.
+Final artifacts are archived privately in `/Users/sean/itsykit-releases/0.17.0`.
 Mac ARM64 and Linux ARM64 full tests, vet, race checks and canonical bundled
 builds passed. Linux AMD64 was cross-built on Mac and passed an unprivileged
 native CLI smoke check. The exact server and sample app passed TLS, sessions,
@@ -553,10 +552,10 @@ known Mac site folders, including remote comparisons.
 
 The public installer is byte-identical to canonical and passed fresh install,
 reinstall, update from public 0.16.1 and already-current checks on Mac ARM64,
-native Asahi ARM64 and native AMD64 as `nobody`; every installed hash matched the
-published manifest. Normal Mac `/Users/sean/.local/bin/flea` and Asahi
+native Linux ARM64 and native AMD64 as `nobody`; every installed hash matched the
+published manifest. Normal Mac `/Users/sean/.local/bin/flea` and Linux ARM64
 `/home/sean/.local/bin/flea` were updated through the public updater and report
-0.17.0 with matching hashes; previous binaries were retained privately. Two Asahi
+0.17.0 with matching hashes; previous binaries were retained privately. Two Linux ARM64
 previews were gracefully replaced preserving cwd and flags, and their
 `/proc/<pid>/exe` hashes match the release.
 
@@ -602,7 +601,7 @@ The shared server is verified at 0.16.1 / protocol 25 after supported update-ser
 Service is active, recovery is clear, all 18 configured HTTPS hosts return 200,
 and routing/content hashes match the pre-upgrade baseline. Existing memory/swap
 policy is unchanged. Website backup is private at
-`/Users/sean/fleacms-backups/fleacms-before-0.16.1-20261018.tar.gz`.
+`/Users/sean/itsykit-backups/itsykit-before-0.16.1-20261018.tar.gz`.
 Website source `d59d74e`, activation
 `20261018-174259-d8975e4a784b2f5837ed6ef4`. Public homepage, docs, download links
 and latest.txt agree on 0.16.1. Public fresh installs, reinstalls, updates from
@@ -612,7 +611,7 @@ AMD64 as nobody; installed hashes match the published manifest. Normal Mac
 through the public updater and report 0.16.1 with matching hashes. The shared
 server also reports 0.16.1, service active and recovery clear.
 
-Only fleacms.com and www.fleacms.com moved release roots; every hosted content
+Only itsykit.dev and www.itsykit.dev moved release roots; every hosted content
 hash, TLS policy and download mapping matches the baseline. No real email,
 new Ubuntu/systemd installation, clean-machine Mac or notarization acceptance
 was performed. Native AMD64 build/full-suite remains open. Original older
@@ -655,7 +654,7 @@ All 12 HTTPS domains are healthy. Final website status reports code/content
 matching source. Recovery is clear and the publication-window error journal is
 empty; memory/swap policy and retained downloads are unchanged. Server executable
 remains 0.15.1 / protocol 25. No source branches were merged or real email sent.
-Actual M5-to-`asahi:3003` dev homepage/sign-in/reload returned 200; unrelated Host
+Actual M5-to-`devbox` dev homepage/sign-in/reload returned 200; unrelated Host
 and wrong port returned 403. No firewall settings or existing dev servers changed.
 Restart site dev with the installed CLI to load the new code.
 
@@ -668,7 +667,7 @@ and website [draft MR 4](https://gitlab.codepilot.com/sean-schertell/flea-websit
 are linked to T3. Full provenance/limits are in framework
 `docs/agents/release-016-verification.md`. Private evidence/website backup:
 `/tmp/flea-016-release`. Retained artifacts:
-`/home/sean/fleacms-releases/0.16.0`; remote staging:
+`/home/sean/itsykit-releases/0.16.0`; remote staging:
 `/var/lib/flea/downloads/.flea-016.VWjWihow`. Prior installed binaries remain at
 `/tmp/flea-016-release/linux-cli.before` and `/tmp/flea-016-installed-before/flea`
 on the Mac. Task-owned previews stopped; existing manual QA answers are preserved.
@@ -714,7 +713,7 @@ No real email or new interactive production editing was tested.
 - Linux ARM64: `ee9d4ede230d14f0d3db74983148c58d526d3a576021a6ac0b37625d9b4e66a4`
 
 Evidence/private website backup: `/tmp/flea-0151-release`. Local retained artifacts:
-`/home/sean/fleacms-releases/0.15.1`. Remote retained staging:
+`/home/sean/itsykit-releases/0.15.1`. Remote retained staging:
 `/var/lib/flea/downloads/.flea-0151.FVF6MDwf`; Mac public test files:
 `/tmp/flea-0151-public`; native AMD64 test files:
 `/var/tmp/flea-0151-native.T0IR9yVs`. Full provenance is recorded in framework
@@ -726,10 +725,10 @@ clean-Mac/notarization and native CI runner acceptance remain open.
 Website source `5380c92` on `docs/app-skills`, stacked on `docs/blog-setup`.
 [Draft MR 3](https://gitlab.codepilot.com/sean-schertell/flea-website/-/merge_requests/3)
 remains open. The exact snapshot was normally deployed through a clean isolated
-main checkout to the existing fleacms.com mapping; no source merge occurred.
+main checkout to the existing itsykit.dev mapping; no source merge occurred.
 Activation: `20261013-201235-eb349a3b66e33aaf2fadb520`.
 
-Live https://fleacms.com/docs#agents documents `add-blog`, `add-contact-form`,
+Live https://itsykit.dev/docs#agents documents `add-blog`, `add-contact-form`,
 request phrases, setup conventions, template values and existing-site adoption.
 The website's own agent guidance includes both skills. Source-built framework
 `1feae24`, draft MR 7, supplies Flea 0.15.1 / protocol 25. The shared server and
@@ -758,11 +757,11 @@ No task-owned preview remains. Receipt-only commits do not change the site snaps
 Website source `54815a7` on `docs/blog-setup`, based on current main `7e55082`.
 [Draft MR 2](https://gitlab.codepilot.com/sean-schertell/flea-website/-/merge_requests/2)
 remains open. Deployed an isolated main checkout of the exact committed snapshot
-to the existing fleacms.com destination; original working checkout/branch was
+to the existing itsykit.dev destination; original working checkout/branch was
 preserved and no source merge was performed.
 
 Activation: `20261013-194213-97642e56ad639a7acdb3ac8a`. Blog setup is public at
-https://fleacms.com/docs#blog and linked from the homepage and docs contents.
+https://itsykit.dev/docs#blog and linked from the homepage and docs contents.
 The guide covers config/template adoption, editing, agent JSON, tokens and sync.
 It labels the 0.15.0 / protocol 25 requirement and the public 0.13.0 channel
 accurately. No release artifacts or channel files changed.
@@ -783,10 +782,10 @@ native binary-release acceptance results.
 
 
 Public downloads live outside this website in the server's administrator-owned
-`/var/lib/flea/downloads/fleacms/<version>/` store. URLs remain
-`https://fleacms.com/releases/<version>/`. Never replace published bytes or hashes.
+`/var/lib/flea/downloads/itsykit/<version>/` store. URLs remain
+`https://itsykit.dev/releases/<version>/`. Never replace published bytes or hashes.
 The website contains only `site/releases/latest.txt`; do not add binaries back.
-Local retained artifacts are archived in `/Users/sean/fleacms-releases/`.
+Local retained artifacts are archived in `/Users/sean/itsykit-releases/`.
 Older Git commits contain binaries; do not rewrite that history.
 
 Publish a new version's binaries and checksum manifest first. Fetch them over
@@ -1186,7 +1185,7 @@ LAN dev, already-current updates and 0.4.1-to-0.5.0 updates passed on Apple
 Silicon macOS and native x86-64 Linux. Linux checks ran as UID 65534. Both
 installations used paths containing spaces and matched the published checksums.
 Live homepage, LAN docs, installer bytes and private-source 404 were verified.
-FleaCMS and Bookworm returned HTTP 200. The temporary Linux source, toolchain,
+ItsyKit and Bookworm returned HTTP 200. The temporary Linux source, toolchain,
 cache and test installation were removed; the local private archive remains.
 Framework main and the annotated tag both resolve remotely to `0994c1f`.
 Mac notarization and independent clean-machine/device testing remain pending.

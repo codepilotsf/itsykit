@@ -28,7 +28,7 @@ release and public installation checks passed; see [the rollout receipt](release
 Development builds produce `bin/itsy` and a retired `bin/flea` link. Canonical
 public artifacts are `itsy-darwin-arm64` and `itsy-linux-amd64`, hosted at
 `https://itsykit.dev/releases/`. Stage byte-identical `flea-*` aliases alongside
-them so released Flea updaters can still upgrade from fleacms.com. The host
+them so released Flea updaters can still upgrade from the legacy release alias. The host
 catalogue accepts both names; retained versions and bytes stay immutable.
 
 Invoke downloaded artifacts through an `itsy` name for CLI smoke checks. The
@@ -98,7 +98,7 @@ Remote updates use `itsy update-server` (including `--recover`), without an alia
 The public website source is the sibling `../website/`. Its
 [RELEASES.md](../../../website/RELEASES.md) records build provenance and
 actual public installer/update checks. Versioned binaries, SHA256SUMS,
-latest.txt and install.sh are live on fleacms.com. Public installation, reinstall,
+latest.txt and install.sh are live on itsykit.dev. Public installation, reinstall,
 update and already-current checks pass on both currently supported platforms. The
 Mac binary is ad-hoc signed; clean-machine Mac testing and notarization remain
 unverified, so do not describe this as a completed V1 release.
@@ -199,7 +199,7 @@ GitLab package API: https://docs.gitlab.com/user/packages/generic_packages/
    scripts/bundle.sh, test extraction and build CLIs with the same version.
 5. Review the artifacts, then run the manual publish-stage job. Despite its
    stage name, it only prepares downloadable `dist/public/` CI artifacts.
-   It does not upload to fleacms.com or advance the public update channel.
+   It does not upload to the production host or advance the public update channel.
    Upload to the selected public host only after approval and verification.
 6. Test the downloaded Mac CLI on a clean Mac and setup on a disposable Ubuntu
    machine for x86-64 before announcing the release or updating a tap. Record
