@@ -23,11 +23,11 @@
       "main": {
         "target": "root@itsykit.dev",
         "domain": "itsykit.dev,itsyweb.dev",
-        "name": "itsykit-website",
+        "name": "itsy-web",
         "https": true,
         "email": "sean@codepilot.com",
         "agree_tos": true,
-        "www_redirect": true,
+        "www_redirect": false,
         "domain_redirects": {
           "itsyweb.dev": "itsykit.dev"
         }
