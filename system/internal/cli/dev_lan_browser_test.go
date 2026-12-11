@@ -25,16 +25,16 @@ import (
 // Real HTTP LAN origin, real login/session, real editor bootstrap and page save.
 // The isolated test mailbox contains only synthetic test mail, never real codes.
 func TestLANBrowserEditing(t *testing.T) {
-	browser := os.Getenv("FLEA_TEST_BROWSER")
+	browser := os.Getenv("ITSY_TEST_BROWSER")
 	if browser == "" {
-		t.Skip("set FLEA_TEST_BROWSER to a Chromium executable")
+		t.Skip("set ITSY_TEST_BROWSER to a Chromium executable")
 	}
 	addresses, err := devLANAddresses()
 	if err != nil {
 		t.Skip(err)
 	}
 	t.Setenv("RESEND_API_KEY", "")
-	t.Setenv("FLEA_EMAIL_FROM", "")
+	t.Setenv("ITSY_EMAIL_FROM", "")
 	root := filepath.Join(t.TempDir(), "site")
 	if err := Create(root); err != nil {
 		t.Fatal(err)

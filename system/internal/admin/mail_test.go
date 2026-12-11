@@ -23,7 +23,7 @@ func TestMailConfigurationIsPrivateAndNotInServerJSON(t *testing.T) {
 		t.Fatal("settings not ready")
 	}
 	data, err := os.ReadFile(filepath.Join(filepath.Dir(m.ConfigPath), "mail.env"))
-	if err != nil || !strings.Contains(string(data), `FLEA_EMAIL_NAME="MySite Support"`) {
+	if err != nil || !strings.Contains(string(data), `ITSY_EMAIL_NAME="MySite Support"`) {
 		t.Fatal("sender name was not saved", err)
 	}
 	info, err := os.Stat(filepath.Join(filepath.Dir(m.ConfigPath), "mail.env"))

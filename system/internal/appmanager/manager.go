@@ -1,20 +1,16 @@
-// Package appmanager supervises private local app processes. Loading/validating
-// a Project never calls it; only actual dev/host startup may launch an app.
+// Package appmanager executes local one-shot app binaries and manages external
+// HTTP app clients. Loading/validating a Project never calls it; only actual
+// dev/host startup may prepare or invoke an app.
 package appmanager
 
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
-	"crypto/subtle"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log"
-	"net"
-	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -23,39 +19,44 @@ import (
 
 	"itsy/internal/appapi"
 	"itsy/internal/appbundle"
-	"itsy/internal/appruntime"
 	"itsy/internal/sitefiles"
 )
 
-// A single verified executable inode is shared by every site in this process.
+// A single verified Contact executable inode is shared by every site in this process.
 var bundles struct {
 	sync.Mutex
 	dir, path string
 	refs      int
 }
 
-// Spec describes one managed local app. Bundle selects the embedded Contact
-// executable; otherwise Executable is an already-confined absolute path whose
-// validated content identity (Hash, Size) is re-checked when it is frozen for
-// launch. RuntimeRoot is the trusted per-site runtime anchor; Storage is the
-// app-owned private directory beneath it that is handed to the child.
+// Spec describes one configured app.
+//
+// When URL is empty, the app is a local one-shot binary: Bundle selects the
+// embedded Contact executable; otherwise Executable is an already-confined
+// absolute path whose validated content identity (Hash, Size) is re-checked
+// when it is frozen for execution. RuntimeRoot is the trusted per-site runtime
+// anchor; Storage is the app-owned private directory beneath it passed to the
+// binary in each stdin request.
+//
+// When URL is non-empty, the app is an external HTTP service authenticated with
+// Token and verified via GET /_itsy/handshake.
 type Spec struct {
 	Name        string
 	Executable  string
 	Bundle      bool
 	RuntimeRoot string
 	Storage     string
-	Capability  http.Handler
 	Hash        [32]byte
 	Size        int64
-	Version     string // manifest version; empty skips the handshake version check
+	URL         string
+	Token       string
 }
 
 func acquire(ctx context.Context) (string, func(), error) {
 	bundles.Lock()
 	defer bundles.Unlock()
 	if bundles.refs == 0 {
-		dir, err := os.MkdirTemp("", "flea-contact-")
+		dir, err := os.MkdirTemp("", "itsy-contact-")
 		if err != nil {
 			return "", nil, err
 		}
@@ -82,13 +83,13 @@ func acquire(ctx context.Context) (string, func(), error) {
 // executableFor returns the confined executable for a spec and a release func.
 // A custom executable is re-opened through a confined root, verified against the
 // identity recorded at load time, and copied to a private 0500 file; only the
-// frozen copy is ever launched, so a parent-directory or file swap after
+// frozen copy is ever executed, so a parent-directory or file swap after
 // validation cannot change what runs.
 func executableFor(ctx context.Context, spec Spec) (string, func(), error) {
 	if spec.Bundle {
 		return acquire(ctx)
 	}
-	dir, err := os.MkdirTemp("", "flea-app-")
+	dir, err := os.MkdirTemp("", "itsy-app-")
 	if err != nil {
 		return "", nil, err
 	}
@@ -159,7 +160,7 @@ func prepareStorage(spec Spec) error {
 	}
 	anchor := filepath.Dir(filepath.Dir(spec.RuntimeRoot))
 	container := filepath.Base(filepath.Dir(spec.RuntimeRoot))
-	if (container != "itsy" && container != "flea") || filepath.Clean(spec.RuntimeRoot) != filepath.Join(anchor, container, "runtime") {
+	if container != "itsy" || filepath.Clean(spec.RuntimeRoot) != filepath.Join(anchor, container, "runtime") {
 		return fmt.Errorf("%s storage path is not the managed runtime", spec.Name)
 	}
 	if filepath.Clean(spec.Storage) != filepath.Join(spec.RuntimeRoot, "apps", spec.Name) {
@@ -174,9 +175,9 @@ func prepareStorage(spec Spec) error {
 		return fmt.Errorf("%s storage is unavailable", spec.Name)
 	}
 	defer root.Close()
-	// flea is the administrator-owned container; runtime, apps and the app leaf
-	// must be private and owned by this service user. Each component is checked
-	// through the confined root, which never follows a link outside the anchor.
+	// container is the administrator-owned container; runtime, apps and the app
+	// leaf must be private and owned by this service user. Each component is
+	// checked through the confined root, which never follows a link outside.
 	parts := []struct {
 		name    string
 		private bool
@@ -218,191 +219,230 @@ func prepareStorage(spec Spec) error {
 	return nil
 }
 
+// Manager runs either a local one-shot binary or an external HTTP app client.
 type Manager struct {
-	mu     sync.RWMutex
-	client *appapi.Client
-	cancel context.CancelFunc
-	done   chan struct{}
+	mu         sync.RWMutex
+	closed     bool
+	ctx        context.Context
+	cancel     context.CancelFunc
+	wg         sync.WaitGroup
+	name       string
+	executable string
+	storage    string
+	allowEmail bool
+	slots      chan struct{}
+	timeout    time.Duration
+	release    func()
+	client     *appapi.Client
 }
 
-func token() (string, error) {
-	var b [32]byte
-	_, err := rand.Read(b[:])
-	return hex.EncodeToString(b[:]), err
-}
-
+// Start prepares a local binary (without launching any idle process) or
+// initializes an external HTTP client.
 func Start(ctx context.Context, spec Spec, logger *log.Logger) (*Manager, error) {
 	if !appapi.ValidName(spec.Name) {
 		return nil, fmt.Errorf("invalid app name")
 	}
+	runCtx, cancel := context.WithCancel(ctx)
+	if spec.URL != "" {
+		client, err := appapi.New(spec.URL, spec.Name, spec.Token)
+		if err != nil {
+			cancel()
+			return nil, err
+		}
+		m := &Manager{
+			ctx:    runCtx,
+			cancel: cancel,
+			name:   spec.Name,
+			client: client,
+		}
+		// Warm the handshake asynchronously so startup never blocks on an
+		// external service that starts after ItsyKit.
+		m.wg.Add(1)
+		go func() {
+			defer m.wg.Done()
+			if err := client.EnsureReady(runCtx); err != nil && runCtx.Err() == nil && logger != nil {
+				logger.Printf("%s is not reachable yet; ItsyKit will verify it on request.", spec.Name)
+			}
+		}()
+		return m, nil
+	}
 	if err := prepareStorage(spec); err != nil {
+		cancel()
 		return nil, err
 	}
 	executable, release, err := executableFor(ctx, spec)
 	if err != nil {
+		cancel()
 		return nil, err
 	}
-	ctx, cancel := context.WithCancel(ctx)
-	m := &Manager{cancel: cancel, done: make(chan struct{})}
-	go func() { defer close(m.done); defer release(); m.run(ctx, spec, executable, logger) }()
-	return m, nil
+	return &Manager{
+		ctx:        runCtx,
+		cancel:     cancel,
+		name:       spec.Name,
+		executable: executable,
+		storage:    spec.Storage,
+		allowEmail: spec.Bundle,
+		slots:      make(chan struct{}, 4),
+		timeout:    15 * time.Second,
+		release:    release,
+	}, nil
 }
 
-func (m *Manager) Client() *appapi.Client { m.mu.RLock(); defer m.mu.RUnlock(); return m.client }
-func (m *Manager) Close()                 { m.cancel(); <-m.done }
-
-func (m *Manager) logf(logger *log.Logger, name, format string, args ...any) {
-	if logger != nil {
-		logger.Printf("%s "+format, append([]any{name}, args...)...)
+// Ready reports whether the manager is active (and, for external HTTP apps, has
+// completed a handshake).
+func (m *Manager) Ready() bool {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	if m.closed || m.ctx.Err() != nil {
+		return false
 	}
+	if m.client != nil {
+		return m.client.Ready()
+	}
+	return m.executable != ""
 }
 
-func (m *Manager) run(ctx context.Context, spec Spec, executable string, logger *log.Logger) {
-	for attempt := 0; attempt < 5 && ctx.Err() == nil; attempt++ {
-		if attempt > 0 {
-			m.logf(logger, spec.Name, "stopped. Restarting its private service.")
-			timer := time.NewTimer(time.Duration(1<<(attempt-1)) * time.Second)
-			select {
-			case <-timer.C:
-			case <-ctx.Done():
-				timer.Stop()
-				return
-			}
-		}
-		_ = m.once(ctx, spec, executable, logger)
-	}
-	if ctx.Err() == nil && logger != nil {
-		m.logf(logger, spec.Name, "could not stay running. Other pages remain available; restart ItsyKit after checking the app.")
-	}
-}
-
-func (m *Manager) once(ctx context.Context, spec Spec, executable string, logger *log.Logger) error {
-	credential, err := token()
-	if err != nil {
-		return err
-	}
-	capToken, err := token()
-	if err != nil {
-		return err
-	}
-	listener, err := net.Listen("tcp4", "127.0.0.1:0")
-	if err != nil {
-		return err
-	}
-	defer listener.Close()
-	inherited, err := listener.(*net.TCPListener).File()
-	if err != nil {
-		return err
-	}
-	defer inherited.Close()
-	var callback net.Listener
-	var capabilityURL string
-	if spec.Capability != nil {
-		callback, err = net.Listen("tcp4", "127.0.0.1:0")
-		if err != nil {
-			return err
-		}
-		defer callback.Close()
-		capabilityURL = "http://" + callback.Addr().String()
-		server := &http.Server{ReadHeaderTimeout: 2 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 15 * time.Second, MaxHeaderBytes: 16 << 10, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path != appruntime.CapabilityPath || r.URL.RawPath != "" || r.URL.RawQuery != "" {
-				http.NotFound(w, r)
-				return
-			}
-			if len(r.Header.Values("Authorization")) != 1 || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+capToken)) != 1 {
-				http.Error(w, "Unauthorized", 401)
-				return
-			}
-			spec.Capability.ServeHTTP(w, r)
-		})}
-		go server.Serve(callback)
-		defer server.Close()
-	}
-	configRead, configWrite, err := os.Pipe()
-	if err != nil {
-		return err
-	}
-	defer configRead.Close()
-	defer configWrite.Close()
-	aliveRead, aliveWrite, err := os.Pipe()
-	if err != nil {
-		return err
-	}
-	defer aliveRead.Close()
-	defer aliveWrite.Close()
-	cmd := exec.Command(executable)
-	cmd.Env = []string{"LANG=C"}
-	cmd.Dir = filepath.Dir(executable)
-	cmd.ExtraFiles = []*os.File{inherited, configRead, aliveRead}
-	// Child output is discarded, never forwarding potentially private payloads.
-	cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
-	if err := cmd.Start(); err != nil {
-		return fmt.Errorf("%s could not start", spec.Name)
-	}
-	configRead.Close()
-	aliveRead.Close()
-	inherited.Close()
-	listener.Close()
-	wait := make(chan error, 1)
-	go func() { wait <- cmd.Wait() }()
-	stopped := false
-	defer func() {
-		m.mu.Lock()
-		client := m.client
-		m.client = nil
-		m.mu.Unlock()
-		if client != nil {
-			client.Close()
-		}
-		aliveWrite.Close()
-		if !stopped {
-			select {
-			case <-wait:
-			case <-time.After(3 * time.Second):
-				cmd.Process.Kill()
-				<-wait
-			}
-		}
-	}()
-	if err := json.NewEncoder(configWrite).Encode(struct {
-		Name, Token, Storage, CapabilityURL, CapabilityToken string
-	}{spec.Name, credential, spec.Storage, capabilityURL, capToken}); err != nil {
-		return err
-	}
-	configWrite.Close()
-	client, err := appapi.New("http://"+listener.Addr().String(), spec.Name, credential)
-	if err != nil {
-		return err
-	}
-	defer client.Close()
-	ready, stop := context.WithTimeout(ctx, 5*time.Second)
-	defer stop()
-	for {
-		if identity, handshakeErr := client.HandshakeIdentity(ready); handshakeErr == nil {
-			// The running service must match the package manifest it was
-			// launched from, not merely the name and protocol.
-			if spec.Version != "" && identity.Version != spec.Version {
-				return fmt.Errorf("%s version mismatch", spec.Name)
-			}
-			break
-		}
-		select {
-		case <-ready.Done():
-			return fmt.Errorf("%s handshake failed", spec.Name)
-		case <-time.After(50 * time.Millisecond):
-		case err := <-wait:
-			stopped = true
-			return err
-		}
-	}
+// Close cancels in-flight work, waits for active executions to exit, and cleans
+// up any frozen executable or idle HTTP connections.
+func (m *Manager) Close() {
 	m.mu.Lock()
-	m.client = client
-	m.mu.Unlock()
-	select {
-	case <-ctx.Done():
-		return nil
-	case err := <-wait:
-		stopped = true
-		return err
+	if m.closed {
+		m.mu.Unlock()
+		return
 	}
+	m.closed = true
+	client := m.client
+	release := m.release
+	m.release = nil
+	m.mu.Unlock()
+	m.cancel()
+	if client != nil {
+		client.Close()
+	}
+	m.wg.Wait()
+	if release != nil {
+		release()
+	}
+}
+
+// Request invokes either the external HTTP service or the local one-shot binary
+// and returns a strictly validated response envelope.
+func (m *Manager) Request(ctx context.Context, mount appapi.Mount, method, publicPath, query string, fields map[string]any, sessionToken string) (appapi.Envelope, int, *appapi.EmailIntent, error) {
+	var empty appapi.Envelope
+	m.mu.RLock()
+	if m.closed || m.ctx.Err() != nil {
+		m.mu.RUnlock()
+		return empty, 503, nil, appapi.ErrUnavailable
+	}
+	m.wg.Add(1)
+	m.mu.RUnlock()
+	defer m.wg.Done()
+
+	callCtx, stop := mergeContext(ctx, m.ctx)
+	defer stop()
+
+	if m.client != nil {
+		if err := m.client.EnsureReady(callCtx); err != nil {
+			return empty, 503, nil, appapi.ErrUnavailable
+		}
+		env, status, err := m.client.RequestWithSession(callCtx, mount, method, publicPath, query, fields, sessionToken)
+		return env, status, nil, err
+	}
+	return m.execBinary(callCtx, mount, method, publicPath, query, fields, sessionToken)
+}
+
+func (m *Manager) execBinary(ctx context.Context, mount appapi.Mount, method, publicPath, query string, fields map[string]any, sessionToken string) (appapi.Envelope, int, *appapi.EmailIntent, error) {
+	var empty appapi.Envelope
+	if !appapi.ValidSessionToken(sessionToken) {
+		sessionToken = ""
+	}
+	if mount.Name != m.name || len(query) > appapi.FormLimit || (method != "GET" && method != "POST") {
+		return empty, 503, nil, appapi.ErrUnavailable
+	}
+	route, err := mount.ServicePath(publicPath)
+	if err != nil {
+		return empty, 503, nil, appapi.ErrUnavailable
+	}
+	var cleanFields map[string]any
+	if method == "POST" {
+		if _, err := appapi.MarshalFields(fields); err != nil {
+			return empty, 503, nil, appapi.ErrUnavailable
+		}
+		if fields == nil {
+			cleanFields = map[string]any{}
+		} else {
+			cleanFields = fields
+		}
+	} else if fields != nil {
+		return empty, 503, nil, appapi.ErrUnavailable
+	}
+	reqBytes, err := json.Marshal(appapi.BinaryRequest{
+		Name:    m.name,
+		Method:  method,
+		Path:    route,
+		Query:   query,
+		Fields:  cleanFields,
+		Session: sessionToken,
+		Storage: m.storage,
+	})
+	if err != nil || len(reqBytes) > appapi.RequestLimit {
+		return empty, 503, nil, appapi.ErrUnavailable
+	}
+	select {
+	case m.slots <- struct{}{}:
+		defer func() { <-m.slots }()
+	default:
+		return empty, 503, nil, appapi.ErrUnavailable
+	}
+	releaseGlobal, ok := appapi.AcquireGlobalSlot()
+	if !ok {
+		return empty, 503, nil, appapi.ErrUnavailable
+	}
+	defer releaseGlobal()
+
+	execCtx, cancel := context.WithTimeout(ctx, m.timeout)
+	defer cancel()
+	out := &limitedBuffer{limit: appapi.ResponseLimit, cancel: cancel}
+	cmd := exec.CommandContext(execCtx, m.executable)
+	prepareCommand(cmd)
+	cmd.Env = []string{"LANG=C"}
+	cmd.Dir = filepath.Dir(m.executable)
+	cmd.Stdin = bytes.NewReader(reqBytes)
+	cmd.Stdout = out
+	// Discard child stderr so private payloads are never written to logs.
+	cmd.Stderr = io.Discard
+	if err := cmd.Run(); err != nil || out.overflow {
+		return empty, 503, nil, appapi.ErrUnavailable
+	}
+	return appapi.DecodeBinaryResponse(out.buf.Bytes(), mount, method, m.allowEmail)
+}
+
+func mergeContext(reqCtx, mgrCtx context.Context) (context.Context, context.CancelFunc) {
+	ctx, cancel := context.WithCancel(reqCtx)
+	stop := context.AfterFunc(mgrCtx, cancel)
+	return ctx, func() {
+		stop()
+		cancel()
+	}
+}
+
+type limitedBuffer struct {
+	buf      bytes.Buffer
+	limit    int
+	overflow bool
+	cancel   context.CancelFunc
+}
+
+func (l *limitedBuffer) Write(p []byte) (int, error) {
+	if l.overflow {
+		return 0, io.ErrShortWrite
+	}
+	if l.buf.Len()+len(p) > l.limit {
+		l.overflow = true
+		if l.cancel != nil {
+			l.cancel()
+		}
+		return 0, io.ErrShortWrite
+	}
+	return l.buf.Write(p)
 }

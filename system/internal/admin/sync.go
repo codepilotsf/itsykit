@@ -57,7 +57,7 @@ func (m Manager) snapshot(c host.Config, name, branch string) (syncstate.Snapsho
 			mediaRoot = site.ManagedMediaRoot(c.Content[domain])
 			runtimeRoot = site.ManagedRuntimeRoot(c.Content[domain])
 		}
-		p, e := site.LoadWithMedia(root, content, mediaRoot, runtimeRoot)
+		p, e := site.LoadWithMediaAndEnv(root, content, mediaRoot, runtimeRoot, c.EnvForSite(name))
 		if e != nil {
 			return s, e
 		}

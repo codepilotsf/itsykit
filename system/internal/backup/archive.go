@@ -15,7 +15,7 @@ import (
 	"itsy/internal/release"
 )
 
-const magic = "FLEA-BACKUP-1\n"
+const magic = "ITSY-BACKUP-1\n"
 const MaxArchive int64 = 270 << 20
 
 type Manifest struct {
@@ -38,7 +38,7 @@ func (m Manifest) validate() error {
 }
 
 func Write(root string, m Manifest, out io.Writer) error {
-	f, err := os.CreateTemp("", "flea-backup-payload-*")
+	f, err := os.CreateTemp("", "itsy-backup-payload-*")
 	if err != nil {
 		return err
 	}

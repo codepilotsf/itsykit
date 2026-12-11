@@ -27,7 +27,7 @@ func TestVisitorBinding(t *testing.T) {
 	if err != nil || cookie == nil {
 		t.Fatal(err)
 	}
-	if !cookie.HttpOnly || !cookie.Secure || cookie.Domain != "" || cookie.Path != "/" || cookie.SameSite != http.SameSiteLaxMode || cookie.Name != "__Host-flea-form" {
+	if !cookie.HttpOnly || !cookie.Secure || cookie.Domain != "" || cookie.Path != "/" || cookie.SameSite != http.SameSiteLaxMode || cookie.Name != "__Host-itsy-form" {
 		t.Fatal("unsafe cookie attributes")
 	}
 	r, fields := post(cookie, token)

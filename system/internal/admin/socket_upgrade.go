@@ -44,11 +44,11 @@ func (s *socketUpgrade) read(name string) (string, error) {
 }
 
 func (s *socketUpgrade) prepare(ctx context.Context, config host.Config) (bool, error) {
-	service, err := s.read("flea.service")
+	service, err := s.read("itsy.service")
 	if err != nil {
 		return false, err
 	}
-	socket, socketErr := s.read("flea.socket")
+	socket, socketErr := s.read("itsy.socket")
 	if socketErr != nil && !os.IsNotExist(socketErr) {
 		return false, socketErr
 	}
@@ -63,25 +63,25 @@ func (s *socketUpgrade) prepare(ctx context.Context, config host.Config) (bool, 
 		return false, fmt.Errorf("socket activation requires listen :80; review the custom listener before updating the server")
 	}
 	for _, property := range []string{"FragmentPath", "DropInPaths", "NeedDaemonReload"} {
-		value, err := s.run(ctx, "show", "flea.service", "--property="+property, "--value")
+		value, err := s.run(ctx, "show", "itsy.service", "--property="+property, "--value")
 		if err != nil {
 			return false, err
 		}
-		if (property == "FragmentPath" && value != filepath.Join(s.dir, "flea.service")) || (property == "DropInPaths" && value != "") || (property == "NeedDaemonReload" && value != "no") {
+		if (property == "FragmentPath" && value != filepath.Join(s.dir, "itsy.service")) || (property == "DropInPaths" && value != "") || (property == "NeedDaemonReload" && value != "no") {
 			return false, fmt.Errorf("systemd service has overrides or pending changes; review socket activation manually before updating the server")
 		}
 	}
 	// Refuse a socket unit from another systemd search path or any drop-in,
 	// including ones that would apply only after installing the new unit.
-	value, err := s.run(ctx, "show", "flea.socket", "--property=LoadState", "--value")
+	value, err := s.run(ctx, "show", "itsy.socket", "--property=LoadState", "--value")
 	if err != nil {
 		return false, err
 	}
 	if value != "not-found" {
-		return false, fmt.Errorf("a systemd flea.socket unit already exists; review it before updating the server")
+		return false, fmt.Errorf("a systemd itsy.socket unit already exists; review it before updating the server")
 	}
 	for _, directory := range []string{s.dir, "/run/systemd/system", "/usr/local/lib/systemd/system", "/usr/lib/systemd/system", "/lib/systemd/system"} {
-		for _, unit := range []string{"flea.service", "flea.socket"} {
+		for _, unit := range []string{"itsy.service", "itsy.socket"} {
 			if _, err := os.Lstat(filepath.Join(directory, unit+".d")); !os.IsNotExist(err) {
 				return false, fmt.Errorf("systemd unit drop-ins require manual review before socket activation")
 			}
@@ -91,20 +91,20 @@ func (s *socketUpgrade) prepare(ctx context.Context, config host.Config) (bool, 
 }
 
 func (s *socketUpgrade) apply(ctx context.Context) error {
-	service, err := s.read("flea.service")
+	service, err := s.read("itsy.service")
 	if err != nil {
 		return err
 	}
 	if service != serverunit.DirectService {
 		return fmt.Errorf("service unit changed before socket activation; conversion stopped")
 	}
-	if _, err := os.Lstat(filepath.Join(s.dir, "flea.socket")); !os.IsNotExist(err) {
+	if _, err := os.Lstat(filepath.Join(s.dir, "itsy.socket")); !os.IsNotExist(err) {
 		return fmt.Errorf("socket unit appeared before socket activation; conversion stopped")
 	}
-	if _, err := s.run(ctx, "stop", "flea.service"); err != nil {
+	if _, err := s.run(ctx, "stop", "itsy.service"); err != nil {
 		return err
 	}
-	for name, data := range map[string]string{"flea.service": serverunit.Service, "flea.socket": serverunit.Socket} {
+	for name, data := range map[string]string{"itsy.service": serverunit.Service, "itsy.socket": serverunit.Socket} {
 		if err := atomicWrite(filepath.Join(s.dir, name), []byte(data), 0644); err != nil {
 			return err
 		}
@@ -112,39 +112,39 @@ func (s *socketUpgrade) apply(ctx context.Context) error {
 	if _, err := s.run(ctx, "daemon-reload"); err != nil {
 		return err
 	}
-	_, err = s.run(ctx, "enable", "--now", "flea.socket")
+	_, err = s.run(ctx, "enable", "--now", "itsy.socket")
 	return err
 }
 
 func (s *socketUpgrade) restore(ctx context.Context) error {
 	// Validate both files before stopping anything. A pending journal never
 	// authorizes overwriting independent administrator changes.
-	service, err := s.read("flea.service")
+	service, err := s.read("itsy.service")
 	if err != nil {
 		return err
 	}
 	if service != serverunit.Service && service != serverunit.DirectService {
 		return fmt.Errorf("service unit changed independently; socket activation recovery stopped")
 	}
-	socket, socketErr := s.read("flea.socket")
+	socket, socketErr := s.read("itsy.socket")
 	if socketErr != nil && !os.IsNotExist(socketErr) {
 		return socketErr
 	}
 	if socketErr == nil && socket != serverunit.Socket {
 		return fmt.Errorf("socket unit changed independently; socket activation recovery stopped")
 	}
-	if _, err := s.run(ctx, "stop", "flea.service"); err != nil {
+	if _, err := s.run(ctx, "stop", "itsy.service"); err != nil {
 		return err
 	}
 	if socketErr == nil {
-		if _, err := s.run(ctx, "disable", "--now", "flea.socket"); err != nil {
+		if _, err := s.run(ctx, "disable", "--now", "itsy.socket"); err != nil {
 			return err
 		}
-		if err := os.Remove(filepath.Join(s.dir, "flea.socket")); err != nil {
+		if err := os.Remove(filepath.Join(s.dir, "itsy.socket")); err != nil {
 			return err
 		}
 	}
-	if err := atomicWrite(filepath.Join(s.dir, "flea.service"), []byte(serverunit.DirectService), 0644); err != nil {
+	if err := atomicWrite(filepath.Join(s.dir, "itsy.service"), []byte(serverunit.DirectService), 0644); err != nil {
 		return err
 	}
 	_, err = s.run(ctx, "daemon-reload")

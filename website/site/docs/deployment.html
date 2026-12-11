@@ -37,6 +37,27 @@ itsy deploy</code></pre><p>The first deployment asks for the server, domain, and
   <h2>Keep live content</h2>
 <p>Normal deployment updates templates, assets, page metadata, and CSS while preserving live Blog posts and cover photos. To bring Blog content into your local project, use <a href="/docs/blog#blog-deployment">Blog content sync</a>.</p>
 </section>
+
+<section id="basic-auth">
+  <h2>Password-protect an environment</h2>
+<p>To require HTTP Basic Auth on a staging or preview site without locking down production, add a top-level <code>basic_auth</code> object in <code>itsy.config.json</code> keyed by environment name:</p><pre tabindex="0" aria-label="Per-environment basic authentication"><code class="language-json">{
+  "basic_auth": {
+    "staging": {
+      "username": "preview",
+      "password": "change-me"
+    }
+  },
+  "deploy": {
+    "branches": {
+      "staging": {
+        "env": "staging",
+        "target": "root@example.com",
+        "domain": "staging.example.com"
+      }
+    }
+  }
+}</code></pre><p><code>itsy dev</code> uses the <code>"dev"</code> environment; deployed sites use <code>deploy.branches.&lt;branch&gt;.env</code> (defaulting to <code>"production"</code>). Any environment omitted from <code>basic_auth</code> stays public. When enabled, Basic Auth protects pages, assets, mounted apps, and <code>/admin</code> while leaving <code>/_itsy/health</code> and Let's Encrypt certificate checks accessible.</p>
+</section>
     <nav class="guide-next" aria-label="Next guide"><a href="/docs/email">Continue to Email and contact forms</a></nav>
   </article>
 </div>

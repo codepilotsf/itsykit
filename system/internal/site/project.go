@@ -25,9 +25,12 @@ type Project struct {
 	pageSettings   map[string]pageConfig
 	adminTemplates map[string]*template.Template
 	Admin          AdminAccess
+	BasicAuth      map[string]BasicAuthCredentials
 	Dev            DevSettings
 	Apps           map[string]MiniApp
 	appPackages    map[string]appPackage
+	appURLs        map[string]string
+	Env            string
 	Content        *snips.Store
 	Root           string
 	// RuntimeRoot is the stable, private per-site runtime directory. Production
@@ -58,15 +61,24 @@ type Project struct {
 }
 
 func Load(root string) (*Project, error) {
-	return LoadWithContent(root, nil)
+	return LoadEnv(root, "dev")
+}
+
+// LoadEnv loads a site for a specific environment name (for example "dev",
+// "staging", "qa", or "production").
+func LoadEnv(root, env string) (*Project, error) {
+	return loadProject(root, nil, "", "", env)
 }
 
 // LoadWithContent loads a code release with a separately managed content snapshot.
 func LoadWithContent(root string, content *snips.Store) (*Project, error) {
-	return loadProject(root, content, "", "")
+	return loadProject(root, content, "", "", "dev")
 }
 
-func loadProject(root string, content *snips.Store, mediaRoot, runtimeRoot string) (*Project, error) {
+func loadProject(root string, content *snips.Store, mediaRoot, runtimeRoot, env string) (*Project, error) {
+	if env == "" {
+		env = "dev"
+	}
 	root, err := filepath.Abs(root)
 	if err != nil {
 		return nil, err
@@ -79,7 +91,7 @@ func loadProject(root string, content *snips.Store, mediaRoot, runtimeRoot strin
 	if runtimeRoot == "" {
 		runtimeRoot = sitefiles.Path(root, filepath.Join("itsy", "runtime"))
 	}
-	p := &Project{Root: root, RuntimeRoot: runtimeRoot, Data: map[string]map[string]any{}, Partials: map[string]string{}, Pages: map[string]*template.Template{}, Assets: map[string]string{}, Errors: map[int]*template.Template{}, files: map[string]string{}}
+	p := &Project{Root: root, RuntimeRoot: runtimeRoot, Env: env, Data: map[string]map[string]any{}, Partials: map[string]string{}, Pages: map[string]*template.Template{}, Assets: map[string]string{}, Errors: map[int]*template.Template{}, files: map[string]string{}}
 	loaded := false
 	defer func() {
 		if !loaded {
@@ -96,6 +108,7 @@ func loadProject(root string, content *snips.Store, mediaRoot, runtimeRoot strin
 		Dev       DevSettings     `json:"dev"`
 		App       map[string]any  `json:"app"`
 		Admin     AdminAccess     `json:"admin"`
+		BasicAuth json.RawMessage `json:"basic_auth"`
 		Contact   json.RawMessage `json:"contact"`
 		Apps      json.RawMessage `json:"apps"`
 		Redirects json.RawMessage `json:"redirects"`
@@ -141,6 +154,10 @@ func loadProject(root string, content *snips.Store, mediaRoot, runtimeRoot strin
 		return nil, err
 	}
 	p.Admin = config.Admin
+	p.BasicAuth, err = decodeBasicAuth(config.BasicAuth)
+	if err != nil {
+		return nil, fmt.Errorf("itsy.config.json: %w", err)
+	}
 	p.Dev = config.Dev
 	if config.Contact != nil {
 		return nil, fmt.Errorf("contact settings now belong in apps.contact; see the Contact app documentation")
@@ -438,7 +455,7 @@ func (p *Project) renderRequest(t *template.Template, route string, admin map[st
 		err := t.Execute(&out, data)
 		return out.Bytes(), err
 	}
-	if cfg, ok := p.Apps["blog"]; ok && (route == cfg.Mount || strings.HasPrefix(route, cfg.Mount+"/")) {
+	if cfg, ok := p.Apps["blog"]; ok && (route == cfg.Path || strings.HasPrefix(route, cfg.Path+"/")) {
 		var out appRenderBuffer
 		err := t.Execute(&out, data)
 		return out.Bytes(), err

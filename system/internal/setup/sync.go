@@ -34,7 +34,7 @@ func destination(s DeploySettings) string {
 	return s.Target + "\n" + s.Name + "\n" + s.Domain + "\n" + s.Branch
 }
 func baselinePath(ctx context.Context, root string, s DeploySettings) (string, error) {
-	path, e := git(ctx, root, "rev-parse", "--path-format=absolute", "--git-path", "flea-sync")
+	path, e := git(ctx, root, "rev-parse", "--path-format=absolute", "--git-path", "itsy-sync")
 	if e != nil {
 		return "", e
 	}
@@ -113,7 +113,7 @@ func resolveSync(ctx context.Context, in io.Reader, out io.Writer) syncstate.Res
 
 func fetchState(ctx context.Context, s DeploySettings, ssh func(context.Context, string, bool, io.Writer) error, isRoot bool) (syncstate.Snapshot, error) {
 	var remote syncstate.Snapshot
-	command := "/usr/local/bin/flea-server -export-state -name " + shellQuote(s.Name) + " -branch " + shellQuote(s.Branch)
+	command := "/usr/local/bin/itsy-server -export-state -name " + shellQuote(s.Name) + " -branch " + shellQuote(s.Branch)
 	out, e := captureAdmin(ctx, command, ssh, isRoot)
 	if e != nil {
 		return remote, e
@@ -146,11 +146,11 @@ func streamAdmin(ctx context.Context, command string, ssh func(context.Context, 
 		// Keep password prompts on the terminal and JSON on a separate channel.
 		// The SSH user owns this private temporary file, not a public endpoint.
 		var path bytes.Buffer
-		if e := ssh(ctx, "umask 077; mktemp /tmp/flea-state.XXXXXXXXXX", false, &path); e != nil {
+		if e := ssh(ctx, "umask 077; mktemp /tmp/itsy-state.XXXXXXXXXX", false, &path); e != nil {
 			return e
 		}
 		stage := strings.TrimSpace(path.String())
-		if !regexp.MustCompile(`^/tmp/flea-state\.[A-Za-z0-9]{10}$`).MatchString(stage) {
+		if !regexp.MustCompile(`^/tmp/itsy-state\.[A-Za-z0-9]{10}$`).MatchString(stage) {
 			return fmt.Errorf("unexpected state staging path")
 		}
 		defer func() {
@@ -236,7 +236,7 @@ func pull(ctx context.Context, root string, in io.Reader, out, errOut io.Writer,
 	if e != nil {
 		return e
 	}
-	temp, e := os.MkdirTemp("", "flea-pull-")
+	temp, e := os.MkdirTemp("", "itsy-pull-")
 	if e != nil {
 		return e
 	}
@@ -259,7 +259,7 @@ func pull(ctx context.Context, root string, in io.Reader, out, errOut io.Writer,
 		return run(ctx, command{name: "ssh", args: args, in: in, out: w, errOut: errOut})
 	}
 	var probeOut bytes.Buffer
-	if e = ssh(ctx, "/usr/local/bin/flea-server -protocol", false, &probeOut); e != nil {
+	if e = ssh(ctx, "/usr/local/bin/itsy-server -protocol", false, &probeOut); e != nil {
 		return e
 	}
 	if strings.TrimSpace(probeOut.String()) != release.Protocol {

@@ -54,13 +54,13 @@ func TestDeploySSHWorkflow(t *testing.T) {
 				}
 				stage := ""
 				switch {
-				case strings.Contains(args, "FLEA_SYSTEM"):
+				case strings.Contains(args, "ITSY_SYSTEM"):
 					stage = "connect"
-					fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:x86_64:1000\nFLEA_DEPLOY=30")
+					fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:x86_64:1000\nITSY_DEPLOY=30")
 				case strings.Contains(args, "-check-dns"):
 					stage = "dns"
 				case strings.Contains(args, "mktemp"):
-					fmt.Fprintln(c.out, "/tmp/flea-deploy.ABCDE12345")
+					fmt.Fprintln(c.out, "/tmp/itsy-deploy.ABCDE12345")
 					return nil
 				case c.name == "scp":
 					stage = "upload"
@@ -122,8 +122,8 @@ func TestHTTPSCommandAndInvalidInput(t *testing.T) {
 	var progress bytes.Buffer
 	runner := func(_ context.Context, c command) error {
 		text := strings.Join(c.args, " ")
-		if strings.Contains(text, "FLEA_SYSTEM") {
-			fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:x86_64:0\nFLEA_DEPLOY=30")
+		if strings.Contains(text, "ITSY_SYSTEM") {
+			fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:x86_64:0\nITSY_DEPLOY=30")
 			return nil
 		}
 		if strings.Contains(text, "-O exit") {
@@ -158,8 +158,8 @@ func TestDirtyDuringDNSStopsUpload(t *testing.T) {
 		switch {
 		case strings.Contains(text, "-O exit"):
 			return nil
-		case strings.Contains(text, "FLEA_SYSTEM"):
-			fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:x86_64:0\nFLEA_DEPLOY=30")
+		case strings.Contains(text, "ITSY_SYSTEM"):
+			fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:x86_64:0\nITSY_DEPLOY=30")
 			return nil
 		case strings.Contains(text, "-check-dns"):
 			return os.WriteFile(filepath.Join(root, "new-file"), []byte("changed during preflight"), 0644)

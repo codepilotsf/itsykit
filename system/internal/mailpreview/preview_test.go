@@ -214,9 +214,9 @@ func TestPreviewRequiresLoopback(t *testing.T) {
 
 // Opt in to real browser rendering without launching a user's regular profile.
 func TestPreviewBrowser(t *testing.T) {
-	browser := os.Getenv("FLEA_TEST_BROWSER")
+	browser := os.Getenv("ITSY_TEST_BROWSER")
 	if browser == "" {
-		t.Skip("set FLEA_TEST_BROWSER")
+		t.Skip("set ITSY_TEST_BROWSER")
 	}
 	s := httptest.NewUnstartedServer(nil)
 	p, err := New("http://"+s.Listener.Addr().String(), "Juniper Studio", "hello@juniper.example", nil)
@@ -236,10 +236,10 @@ func TestPreviewBrowser(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	args := []string{"--headless", "--disable-gpu", "--disable-background-networking", "--disable-component-update", "--no-first-run", "--no-default-browser-check", "--user-data-dir=" + t.TempDir(), "--window-size=1100,1000", "--dump-dom", "--virtual-time-budget=1500"}
-	if size := os.Getenv("FLEA_PREVIEW_WINDOW_SIZE"); size != "" {
+	if size := os.Getenv("ITSY_PREVIEW_WINDOW_SIZE"); size != "" {
 		args = append(args, "--window-size="+size)
 	}
-	if screenshot := os.Getenv("FLEA_PREVIEW_SCREENSHOT"); screenshot != "" {
+	if screenshot := os.Getenv("ITSY_PREVIEW_SCREENSHOT"); screenshot != "" {
 		args = append(args, "--screenshot="+filepath.Clean(screenshot))
 	}
 	cmd := exec.CommandContext(ctx, browser, append(args, address)...)

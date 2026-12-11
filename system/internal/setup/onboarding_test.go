@@ -64,24 +64,24 @@ func TestDeployOffersSetupOnlyForMissingServer(t *testing.T) {
 				switch {
 				case strings.Contains(args, "-O exit") || strings.Contains(args, "rm -f --"):
 					return nil
-				case strings.Contains(args, "FLEA_SYSTEM"):
+				case strings.Contains(args, "ITSY_SYSTEM"):
 					if mode == "auth-failed" {
 						return errors.New("exit status 255")
 					}
-					fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:x86_64:0")
+					fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:x86_64:0")
 					if installed {
-						fmt.Fprintln(c.out, "FLEA_DEPLOY=30")
+						fmt.Fprintln(c.out, "ITSY_DEPLOY=30")
 					} else if mode == "outdated" {
-						fmt.Fprintln(c.out, "FLEA_DEPLOY=1")
+						fmt.Fprintln(c.out, "ITSY_DEPLOY=1")
 					} else {
-						fmt.Fprintln(c.out, "FLEA_MISSING=1")
+						fmt.Fprintln(c.out, "ITSY_MISSING=1")
 					}
 					return nil
 				case strings.Contains(args, "-check-dns"):
 					dns = true
 					return nil
 				case strings.Contains(args, "mktemp"):
-					fmt.Fprintln(c.out, "/tmp/flea-deploy.ABCDE12345")
+					fmt.Fprintln(c.out, "/tmp/itsy-deploy.ABCDE12345")
 					return nil
 				case c.name == "scp":
 					return nil

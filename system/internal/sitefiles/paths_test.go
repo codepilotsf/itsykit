@@ -3,7 +3,7 @@ package sitefiles
 import "testing"
 
 func TestProjectBoundaries(t *testing.T) {
-	for _, name := range []string{"site", "site/index.html", "site/css/theme.css", "flea", "itsy/snips.json", "itsy/media/photo.jpg", "itsy/media/clip.mp4", "itsy/icons/cache.svg", "itsy/data/team.json"} {
+	for _, name := range []string{"site", "site/index.html", "site/css/theme.css", "itsy", "itsy/snips.json", "itsy/media/photo.jpg", "itsy/media/clip.mp4", "itsy/icons/cache.svg", "itsy/data/team.json"} {
 		if !Included(name) {
 			t.Errorf("runtime path excluded: %s", name)
 		}
@@ -24,7 +24,7 @@ func TestConfigurationFilename(t *testing.T) {
 	if !Included("itsy.config.json") {
 		t.Fatal("site configuration excluded")
 	}
-	if Included("itsy/flea.config") {
+	if Included("itsy/site.config") {
 		t.Fatal("superseded configuration included")
 	}
 }

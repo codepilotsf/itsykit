@@ -24,7 +24,7 @@ Built with Go 1.26.9 (`CGO_ENABLED=0`, `-trimpath`) on Kirin (`linux/amd64`):
 
 - Native Linux AMD64 (`scripts/release.sh server amd64` and
   `scripts/release.sh client amd64`): full `go test ./...`, `go test -race ./...`,
-  `go vet ./...`, `FLEA_REQUIRE_APP_BUNDLE=1`, `FLEA_REQUIRE_BUNDLE=1`, and
+  `go vet ./...`, `ITSY_REQUIRE_APP_BUNDLE=1`, `ITSY_REQUIRE_BUNDLE=1`, and
   fresh-site `new`/`status` smoke checks passed.
 - macOS ARM64 (`itsy-darwin-arm64`): cross-compiled on Kirin (`GOOS=darwin
   GOARCH=arm64`) with matching `darwin-arm64` Contact bundle and identical
@@ -46,8 +46,8 @@ Published immutable download hashes (`https://itsykit.dev/releases/0.23.0/SHA256
 ```text
 5ba9ce192d40c5b72e6875cb1c654aaa7d7e96d8c9121397d1640b54d6087b0b  itsy-darwin-arm64
 4dec45aae1c9af064950a59b0e45a46bfdac798bb2d845650cba089b6768c6ec  itsy-linux-amd64
-5ba9ce192d40c5b72e6875cb1c654aaa7d7e96d8c9121397d1640b54d6087b0b  flea-darwin-arm64
-4dec45aae1c9af064950a59b0e45a46bfdac798bb2d845650cba089b6768c6ec  flea-linux-amd64
+5ba9ce192d40c5b72e6875cb1c654aaa7d7e96d8c9121397d1640b54d6087b0b  itsy-darwin-arm64
+4dec45aae1c9af064950a59b0e45a46bfdac798bb2d845650cba089b6768c6ec  itsy-linux-amd64
 ```
 
 Embedded Linux servers:
@@ -57,13 +57,13 @@ Embedded Linux servers:
 
 ## Server rollout, public channel and site deployments
 
-- Published `/var/lib/flea/downloads/itsykit/0.23.0/` atomically under
-  `/etc/flea/deploy.lock`, validated with `GOMEMLIMIT=320MiB`, restarted
-  `flea.service`, and verified all four anonymous HTTPS downloads against
+- Published `/var/lib/itsy/downloads/itsykit/0.23.0/` atomically under
+  `/etc/itsy/deploy.lock`, validated with `GOMEMLIMIT=320MiB`, restarted
+  `itsy.service`, and verified all four anonymous HTTPS downloads against
   `SHA256SUMS` plus unchanged `0.22.0/SHA256SUMS`.
 - Upgraded `root@itsykit.dev` via `itsy update-server` to `ItsyKit 0.23.0`
-  (`FLEA_DEPLOY=30`, SHA-256 `33591feddc046edef9ae4d9275dd732081ad5c16cf2c73dbd93f992d0485d11e`).
-  `flea.service` and `flea.socket` are active; no pending recovery journals.
+  (`ITSY_DEPLOY=30`, SHA-256 `33591feddc046edef9ae4d9275dd732081ad5c16cf2c73dbd93f992d0485d11e`).
+  `itsy.service` and `itsy.socket` are active; no pending recovery journals.
 - Deployed product websites sequentially from `e609b60a`:
   - `itsy-web` (`itsykit.dev`, `itsyweb.dev`, `itsy.itsykit.dev`): `20261205-013751-081007d1eb824b94d944fdff`
   - `itsykit-website-main` (`itsykit.dev`, `www.itsykit.dev`): `20261205-013832-31bb8660bddbd5475613580d`

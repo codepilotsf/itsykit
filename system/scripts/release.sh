@@ -16,7 +16,7 @@ fi
 export GOARCH="$arch"
 unset GOOS
 bash scripts/bundle-app.sh "$(go env GOHOSTOS)" "$arch"
-export FLEA_REQUIRE_APP_BUNDLE=1
+export ITSY_REQUIRE_APP_BUNDLE=1
 go test ./...
 go test -race ./...
 go vet ./...
@@ -35,7 +35,7 @@ elif [[ "$kind" == client ]]; then
   system=$(go env GOHOSTOS)
   [[ "$system" == darwin || "$system" == linux ]] || exit 1
   bash scripts/bundle.sh dist
-  FLEA_REQUIRE_BUNDLE=1 go test ./internal/serverbundle -count=1
+  ITSY_REQUIRE_BUNDLE=1 go test ./internal/serverbundle -count=1
   file="dist/itsy-$system-$arch"
   CGO_ENABLED=0 go build -trimpath -ldflags "$flags" -o "$file" ./cmd/itsy
   smoke=$(mktemp -d)

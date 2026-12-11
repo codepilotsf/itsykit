@@ -29,7 +29,7 @@ func (s *contactSender) Send(_ context.Context, m mailer.Message) error {
 }
 func TestContactSiteIsolation(t *testing.T) {
 	if !appbundle.Available() {
-		if os.Getenv("FLEA_REQUIRE_APP_BUNDLE") == "1" {
+		if os.Getenv("ITSY_REQUIRE_APP_BUNDLE") == "1" {
 			t.Fatal("Contact bundle missing")
 		}
 		t.Skip("requires scripts/build.sh")
@@ -53,7 +53,7 @@ func TestContactSiteIsolation(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		for path, body := range map[string]string{"site/index.html": "Hello", "site/contact/index.html": `<form>{csrf}</form>{contact.error}`, "site/contact/thank-you.html": "Thanks", "itsy.config.json": `{"app":{"site_name":"test"},"apps":{"contact":{"mount":"/contact","email":{"to":"` + name + `@example.test"}}}}`} {
+		for path, body := range map[string]string{"site/index.html": "Hello", "site/contact/index.html": `<form>{csrf}</form>{contact.error}`, "site/contact/thank-you.html": "Thanks", "itsy.config.json": `{"app":{"site_name":"test"},"apps":{"contact":{"path":"/contact","email":{"to":"` + name + `@example.test"}}}}`} {
 			if err := os.WriteFile(filepath.Join(root, path), []byte(body), 0644); err != nil {
 				t.Fatal(err)
 			}

@@ -1,4 +1,4 @@
-# Flea handoff: October 5, 2026
+# ItsyKit handoff: October 5, 2026
 
 Start here in a fresh conversation. Read AGENTS.md and the relevant subsystem
 guides before acting. This handoff records completed work, not authorization for
@@ -7,8 +7,8 @@ new production changes. Do not repeat the completed rollout.
 ## Public release 0.10.0 (October 5, 2026)
 
 Framework tag `v0.10.0` (`d6a7f7c`), website `b95eabb`, activation
-`20261005-203837-d9261af00e49e2d96f2fd52f`. Renames `flea server sites` to
-`flea server list` and prompts for the server login when the SSH target is
+`20261005-203837-d9261af00e49e2d96f2fd52f`. Renames `itsy server sites` to
+`itsy server list` and prompts for the server login when the SSH target is
 omitted. Fresh install, reinstall, 0.9.0-to-0.10.0 update and already-current
 checks passed on Mac ARM64 and native unprivileged Linux AMD64 with installed
 hashes matching the public manifest. The shared server executable and the live
@@ -34,7 +34,7 @@ PyYAML is missing. No workers or rollout commands were left running.
 
 All three trees were clean immediately before creating this handoff.
 
-- Framework `/Users/sean/Projects/flea`: `3447cb7` implements server site
+- Framework `/Users/sean/Projects/itsy`: `3447cb7` implements server site
   administration and sets source version 0.9.0-rc.1; `7b3dc6d` records rollout.
 - Atlas `/Users/sean/Projects/atlas`: `e9dd946` interim Contact disable;
   `b2f768a` final Contact app conversion, deployed.
@@ -49,8 +49,8 @@ also uncommitted. Inspect status and remotes before any future Git action.
 Verified by the rollout worker October 5; refresh read-only state before a new
 operation. Host `root@itsykit.dev` runs **0.9.0-rc.1 / protocol 23**. Public
 downloads, latest.txt and Sean's installed CLI remain **0.8.1**. No RC artifacts
-or tag were published. Use framework `bin/flea` for current server commands;
-`/Users/sean/.local/bin/flea` embeds the old protocol-22 server.
+or tag were published. Use framework `bin/itsy` for current server commands;
+`/Users/sean/.local/bin/itsy` embeds the old protocol-22 server.
 
 Sequence completed: interim Atlas deployment, authorized one-time Bookworm
 routing removal, supported update-server, final Atlas deployment, website deploy.
@@ -68,18 +68,18 @@ no pending journals remained. Memory/swap policy unchanged (320MiB Go target).
 
 Activation IDs and build hash are recorded in `docs/agents/deployment-runbook.md` and
 website `RELEASES.md`/`handoff.md`. The full worker evidence is
-`/tmp/flea-rc-rollout.LKpchI/live-report.md` (temporary, may disappear).
+`/tmp/itsy-rc-rollout.LKpchI/live-report.md` (temporary, may disappear).
 
 Five verified private site backups: `/Users/sean/itsykit-backups`.
 Remote pre-removal config:
-`/var/backups/flea/server.json.before-bookworm-removal-20261005-162928`.
+`/var/backups/itsy/server.json.before-bookworm-removal-20261005-162928`.
 Never publish backups or print private configuration/credentials.
 
 ## What remains
 
 - No new implementation task is selected. Ask Sean what to tackle next.
 - Push new commits only with authorization. 0.10.0 is now the public release.
-- `flea server sites` passed live inventory. The new `server remove` command
+- `itsy server sites` passed live inventory. The new `server remove` command
   still needs disposable-host live QA; Bookworm used the one-time old-protocol
   script, not that command. Removal retains files but does not automatically
   reconnect retained content on redeploy.

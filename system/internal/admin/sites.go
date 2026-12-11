@@ -110,7 +110,7 @@ func (m Manager) RemoveSite(ctx context.Context, name, expected string) error {
 	}
 	defer unlock()
 	if _, err = os.Lstat(m.pending()); !os.IsNotExist(err) {
-		return fmt.Errorf("unfinished deployment or removal; run sudo flea-server -recover first")
+		return fmt.Errorf("unfinished deployment or removal; run sudo itsy-server -recover first")
 	}
 	old, err := os.ReadFile(m.ConfigPath)
 	if err != nil {
@@ -173,7 +173,7 @@ func (m Manager) publishHostConfig(ctx context.Context, c host.Config, old []byt
 		recovery, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 		defer cancel()
 		if restoreErr := m.restore(recovery); restoreErr != nil {
-			return fmt.Errorf("host configuration change failed: %w; recovery also failed: %v; run sudo flea-server -recover", err, restoreErr)
+			return fmt.Errorf("host configuration change failed: %w; recovery also failed: %v; run sudo itsy-server -recover", err, restoreErr)
 		}
 		return fmt.Errorf("host configuration change failed; previous configuration restored: %w", err)
 	}
@@ -223,6 +223,7 @@ func removeSiteEntries(c *host.Config, g siteGroup) error {
 		}
 	}
 	delete(c.SiteBranches, g.name)
+	delete(c.SiteEnvs, g.name)
 	delete(c.Commits, g.name)
 	return nil
 }

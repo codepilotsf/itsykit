@@ -19,10 +19,10 @@ import (
 // identifier so sites sharing a loopback host never collide.
 func (s *Server) sessionCookieName(app string) string {
 	if s.production {
-		return "__Host-flea-session-" + app
+		return "__Host-itsy-session-" + app
 	}
 	id := sha256.Sum256([]byte(s.forms.SiteID()))
-	return fmt.Sprintf("flea_dev_session_%x_%s", id[:8], app)
+	return fmt.Sprintf("itsy_dev_session_%x_%s", id[:8], app)
 }
 
 // sessionToken returns the browser's opaque token only when exactly one

@@ -50,7 +50,7 @@ func (s Settings) Validate() error {
 // Env is for the production process: systemd loads the root-only EnvironmentFile.
 // Local development reads the site's .env through LocalSettings instead.
 func Env() Sender {
-	s := Settings{APIKey: os.Getenv("RESEND_API_KEY"), From: os.Getenv("FLEA_EMAIL_FROM"), Name: os.Getenv("FLEA_EMAIL_NAME")}
+	s := Settings{APIKey: os.Getenv("RESEND_API_KEY"), From: os.Getenv("ITSY_EMAIL_FROM"), Name: os.Getenv("ITSY_EMAIL_NAME")}
 	if s.Validate() != nil {
 		return nil
 	}

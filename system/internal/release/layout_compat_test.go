@@ -7,14 +7,14 @@ import (
 	"testing"
 )
 
-func TestArchivePreservesLegacyLayoutAndExcludesPrivateState(t *testing.T) {
+func TestArchivePreservesCanonicalLayoutAndExcludesPrivateState(t *testing.T) {
 	root := t.TempDir()
 	files := map[string]string{
-		".flea.config.json":          `{"app":{"site_name":"Legacy"},"deploy":{"branches":{"main":{"target":"private-host"}}}}`,
-		"site/index.html":            "Legacy site",
-		"flea/snips.json":            `{}`,
-		"flea/runtime/sessions.json": "private session",
-		"flea/skills/private.md":     "private guidance",
+		"itsy.config.json":           `{"app":{"site_name":"Canonical"},"deploy":{"branches":{"main":{"target":"private-host"}}}}`,
+		"site/index.html":            "Canonical site",
+		"itsy/snips.json":            `{}`,
+		"itsy/runtime/sessions.json": "private session",
+		"itsy/skills/private.md":     "private guidance",
 	}
 	for name, data := range files {
 		path := filepath.Join(root, name)
@@ -33,14 +33,14 @@ func TestArchivePreservesLegacyLayoutAndExcludesPrivateState(t *testing.T) {
 	if err := Extract(&archive, dest); err != nil {
 		t.Fatal(err)
 	}
-	config, err := os.ReadFile(filepath.Join(dest, ".flea.config.json"))
+	config, err := os.ReadFile(filepath.Join(dest, "itsy.config.json"))
 	if err != nil || bytes.Contains(config, []byte("private-host")) || bytes.Contains(config, []byte(`"deploy"`)) {
-		t.Fatal("legacy deployment config not stripped", string(config), err)
+		t.Fatal("deployment config not stripped", string(config), err)
 	}
-	if _, err := os.Stat(filepath.Join(dest, "flea", "snips.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(dest, "itsy", "snips.json")); err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"itsy.config.json", "itsy", "flea/runtime", "flea/skills"} {
+	for _, name := range []string{"itsy/runtime", "itsy/skills"} {
 		if _, err := os.Stat(filepath.Join(dest, name)); !os.IsNotExist(err) {
 			t.Fatal("unexpected archive entry", name, err)
 		}

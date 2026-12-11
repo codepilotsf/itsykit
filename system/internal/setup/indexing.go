@@ -58,7 +58,7 @@ func serverIndexing(ctx context.Context, target, domain, mode string, in io.Read
 		if answer != domain {
 			return fmt.Errorf("cancelled; nothing changed")
 		}
-		command := "/usr/local/bin/flea-server -set-indexing " + shellQuote(domain) + " -indexing-mode " + shellQuote(mode) + " -expected-state " + shellQuote(info.State)
+		command := "/usr/local/bin/itsy-server -set-indexing " + shellQuote(domain) + " -indexing-mode " + shellQuote(mode) + " -expected-state " + shellQuote(info.State)
 		if !r.root {
 			command = "sudo -- " + command
 		}

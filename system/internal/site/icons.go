@@ -44,19 +44,28 @@ func (e *missingIconError) Error() string {
 // LoadDev resolves missing icons before publishing a project. Load (used by
 // status) stays read-only. Downloads never happen in an HTTP request handler.
 func LoadDev(ctx context.Context, root string) (*Project, error) {
+	return LoadDevEnv(ctx, root, "dev")
+}
+
+// LoadDevEnv resolves missing icons and validates the site for env.
+func LoadDevEnv(ctx context.Context, root, env string) (*Project, error) {
 	client := &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
 		return errors.New("icon source redirects are not allowed")
 	}}
-	return loadWithIcons(ctx, root, func(ctx context.Context, name string) error {
+	return loadWithIconsEnv(ctx, root, env, func(ctx context.Context, name string) error {
 		return downloadIcon(ctx, root, name, client)
 	})
 }
 
 func loadWithIcons(ctx context.Context, root string, fetch func(context.Context, string) error) (*Project, error) {
+	return loadWithIconsEnv(ctx, root, "dev", fetch)
+}
+
+func loadWithIconsEnv(ctx context.Context, root, env string, fetch func(context.Context, string) error) (*Project, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	p, err := Load(root)
+	p, err := LoadEnv(root, env)
 	if err != nil || len(p.missingIcons) == 0 {
 		return p, err
 	}
@@ -85,7 +94,7 @@ func loadWithIcons(ctx context.Context, root string, fetch func(context.Context,
 			failures[name] = err.Error()
 		}
 	}
-	p, err = Load(root)
+	p, err = LoadEnv(root, env)
 	if err != nil {
 		return nil, err
 	}

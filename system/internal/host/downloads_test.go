@@ -27,27 +27,27 @@ func downloadFixture(t *testing.T) string {
 		t.Fatal(err)
 	}
 	body := []byte("0123456789")
-	if err := os.WriteFile(filepath.Join(dir, "flea-linux-amd64"), body, 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "itsy-linux-amd64"), body, 0644); err != nil {
 		t.Fatal(err)
 	}
-	manifest := fmt.Sprintf("%x  flea-linux-amd64\n", sha256.Sum256(body))
+	manifest := fmt.Sprintf("%x  itsy-linux-amd64\n", sha256.Sum256(body))
 	if err := os.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte(manifest), 0644); err != nil {
 		t.Fatal(err)
 	}
 	return root
 }
 
-func TestCanonicalAndLegacyDownloadNamesShareVerifiedBytes(t *testing.T) {
+func TestCanonicalDownloadNamesServeVerifiedBytes(t *testing.T) {
 	root := downloadFixture(t)
 	version := filepath.Join(root, "0.7.0")
-	body, err := os.ReadFile(filepath.Join(version, "flea-linux-amd64"))
+	body, err := os.ReadFile(filepath.Join(version, "itsy-linux-amd64"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(version, "itsy-linux-amd64"), body, 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(version, "itsy-darwin-arm64"), body, 0644); err != nil {
 		t.Fatal(err)
 	}
-	manifest := fmt.Sprintf("%x  flea-linux-amd64\n%x  itsy-linux-amd64\n", sha256.Sum256(body), sha256.Sum256(body))
+	manifest := fmt.Sprintf("%x  itsy-linux-amd64\n%x  itsy-darwin-arm64\n", sha256.Sum256(body), sha256.Sum256(body))
 	if err := os.WriteFile(filepath.Join(version, "SHA256SUMS"), []byte(manifest), 0644); err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +55,7 @@ func TestCanonicalAndLegacyDownloadNamesShareVerifiedBytes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"itsy-linux-amd64", "flea-linux-amd64"} {
+	for _, name := range []string{"itsy-linux-amd64", "itsy-darwin-arm64"} {
 		w := httptest.NewRecorder()
 		d.ServeHTTP(w, httptest.NewRequest("GET", "http://example.test/releases/0.7.0/"+name, nil))
 		if w.Code != 200 || w.Body.String() != string(body) {
@@ -74,14 +74,14 @@ func TestDownloadsRangeAndConfinement(t *testing.T) {
 		status                   int
 		body                     string
 	}{
-		{"GET", "/releases/0.7.0/flea-linux-amd64", "", 200, "0123456789"},
-		{"HEAD", "/releases/0.7.0/flea-linux-amd64", "", 200, ""},
-		{"GET", "/releases/0.7.0/flea-linux-amd64", "bytes=2-4", 206, "234"},
-		{"POST", "/releases/0.7.0/flea-linux-amd64", "", 405, ""},
+		{"GET", "/releases/0.7.0/itsy-linux-amd64", "", 200, "0123456789"},
+		{"HEAD", "/releases/0.7.0/itsy-linux-amd64", "", 200, ""},
+		{"GET", "/releases/0.7.0/itsy-linux-amd64", "bytes=2-4", 206, "234"},
+		{"POST", "/releases/0.7.0/itsy-linux-amd64", "", 405, ""},
 		{"GET", "/releases/0.7.0/", "", 404, "404 page not found\n"},
 		{"GET", "/releases/0.7.0/../SHA256SUMS", "", 404, "404 page not found\n"},
 		{"GET", "/releases/.env", "", 404, "404 page not found\n"},
-		{"GET", "/releases/0.7.0/flea-linux-amd64/extra", "", 404, "404 page not found\n"},
+		{"GET", "/releases/0.7.0/itsy-linux-amd64/extra", "", 404, "404 page not found\n"},
 	} {
 		r := httptest.NewRequest(tc.method, tc.path, nil)
 		r.Header.Set("Range", tc.rangeValue)
@@ -96,7 +96,7 @@ func TestDownloadsRangeAndConfinement(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			r := httptest.NewRequest("GET", "/releases/0.7.0/flea-linux-amd64", nil)
+			r := httptest.NewRequest("GET", "/releases/0.7.0/itsy-linux-amd64", nil)
 			r.Header.Set("Range", "bytes=4-6")
 			w := httptest.NewRecorder()
 			d.ServeHTTP(w, r)
@@ -112,7 +112,7 @@ func TestDownloadsRejectInvalidCatalogue(t *testing.T) {
 	for _, kind := range []string{"checksum", "symlink", "hardlink", "manifest-link", "version-link", "unlisted", "writable", "oversize", "duplicate", "traversal"} {
 		t.Run(kind, func(t *testing.T) {
 			root := downloadFixture(t)
-			binary := filepath.Join(root, "0.7.0", "flea-linux-amd64")
+			binary := filepath.Join(root, "0.7.0", "itsy-linux-amd64")
 			manifest := filepath.Join(root, "0.7.0", "SHA256SUMS")
 			var err error
 			switch kind {
@@ -165,7 +165,7 @@ func TestDownloadSnapshotMutation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	file := filepath.Join(root, "0.7.0", "flea-linux-amd64")
+	file := filepath.Join(root, "0.7.0", "itsy-linux-amd64")
 	if err = os.Rename(file, file+".old"); err != nil {
 		t.Fatal(err)
 	}
@@ -173,7 +173,7 @@ func TestDownloadSnapshotMutation(t *testing.T) {
 		t.Fatal(err)
 	}
 	w := httptest.NewRecorder()
-	d.ServeHTTP(w, httptest.NewRequest("GET", "/releases/0.7.0/flea-linux-amd64", nil))
+	d.ServeHTTP(w, httptest.NewRequest("GET", "/releases/0.7.0/itsy-linux-amd64", nil))
 	if w.Body.String() != "0123456789" {
 		t.Fatal("snapshot followed replaced path")
 	}
@@ -181,7 +181,7 @@ func TestDownloadSnapshotMutation(t *testing.T) {
 		t.Fatal(err)
 	}
 	w = httptest.NewRecorder()
-	d.ServeHTTP(w, httptest.NewRequest("GET", "/releases/0.7.0/flea-linux-amd64", nil))
+	d.ServeHTTP(w, httptest.NewRequest("GET", "/releases/0.7.0/itsy-linux-amd64", nil))
 	if w.Code != 503 {
 		t.Fatal(w.Code)
 	}
@@ -225,8 +225,8 @@ func TestHostDownloadsIsolationAndLatest(t *testing.T) {
 		status     int
 		body       string
 	}{
-		{"example.test", "/releases/0.7.0/flea-linux-amd64", 200, "0123456789"},
-		{"other.test", "/releases/0.7.0/flea-linux-amd64", 404, "404 page not found\n"},
+		{"example.test", "/releases/0.7.0/itsy-linux-amd64", 200, "0123456789"},
+		{"other.test", "/releases/0.7.0/itsy-linux-amd64", 404, "404 page not found\n"},
 		{"example.test", "/releases/latest.txt", 200, "0.7.0\n"},
 	} {
 		r := httptest.NewRequest("GET", tc.path, nil)

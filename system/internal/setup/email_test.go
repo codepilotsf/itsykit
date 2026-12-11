@@ -51,7 +51,7 @@ func TestEmailWizard(t *testing.T) {
 		if fail && len(values) != 0 {
 			t.Fatal("saved despite failed check")
 		}
-		if !fail && (values["FLEA_EMAIL_NAME"] != "MySite Support" || !strings.Contains(out.String(), ".env updated.")) {
+		if !fail && (values["ITSY_EMAIL_NAME"] != "MySite Support" || !strings.Contains(out.String(), ".env updated.")) {
 			t.Fatal(out.String())
 		}
 	}

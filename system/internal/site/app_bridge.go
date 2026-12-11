@@ -6,13 +6,14 @@ import (
 
 	contactapp "itsy/apps/contact"
 	"itsy/internal/appapi"
+	"itsy/internal/appmanager"
 	"itsy/internal/contact"
 )
 
 func (s *Server) serveInstalledApp(w http.ResponseWriter, r *http.Request, mount appapi.Mount) {
-	// Contact's read-only pages are fixed in ItsyWeb and never call the child, and
-	// only the mount itself accepts a POST. A custom managed app may read on GET
-	// so it can authenticate the session.
+	// Contact's read-only pages are fixed in ItsyKit and never invoke the binary,
+	// and only the mount itself accepts a POST. Custom local and external HTTP
+	// apps may read on GET so they can render state or authenticate sessions.
 	readonly := false
 	if mount.Name == "contact" {
 		readonly = r.Method == "GET" || r.Method == "HEAD"
@@ -43,6 +44,7 @@ func (s *Server) serveApp(w http.ResponseWriter, r *http.Request, mount appapi.M
 	// Resolve the running config against the same immutable snapshot rendered
 	// below. A reload between dispatch and this point cannot use an old recipient.
 	var delivery *contact.Delivery
+	var manager *appmanager.Manager
 	if installed {
 		current, running, ok := s.appFor(p, r.URL.Path)
 		if !ok || current != mount {
@@ -51,9 +53,7 @@ func (s *Server) serveApp(w http.ResponseWriter, r *http.Request, mount appapi.M
 		}
 		if running != nil {
 			delivery = running.delivery
-			if running.manager != nil {
-				client = running.manager.Client()
-			}
+			manager = running.manager
 		}
 	}
 	if _, err := mount.ServicePath(r.URL.Path); err != nil || r.URL.RawPath != "" {
@@ -110,18 +110,30 @@ func (s *Server) serveApp(w http.ResponseWriter, r *http.Request, mount appapi.M
 	}
 	if !readonly && !limited {
 		var err error
+		var emailIntent *appapi.EmailIntent
 		method := r.Method
 		if method == "HEAD" {
 			method = "GET"
 		}
-		if client == nil {
-			err = appapi.ErrUnavailable
+		sessionToken := s.sessionToken(r, mount.Name)
+		if manager != nil {
+			envelope, status, emailIntent, err = manager.Request(r.Context(), mount, method, r.URL.Path, r.URL.RawQuery, fields, sessionToken)
+		} else if client != nil {
+			envelope, status, err = client.RequestWithSession(r.Context(), mount, method, r.URL.Path, r.URL.RawQuery, fields, sessionToken)
 		} else {
-			envelope, status, err = client.RequestWithSession(r.Context(), mount, method, r.URL.Path, r.URL.RawQuery, fields, s.sessionToken(r, mount.Name))
+			err = appapi.ErrUnavailable
 		}
 		if err != nil {
 			envelope = appapi.Envelope{Error: appapi.ErrUnavailable.Error()}
 			status = 503
+		} else if emailIntent != nil {
+			if mount.Name != "contact" || delivery == nil {
+				envelope = appapi.Envelope{Error: appapi.ErrUnavailable.Error()}
+				status = 503
+			} else if err := delivery.Deliver(contactapp.Submission{Name: emailIntent.Name, Email: emailIntent.Email, Message: emailIntent.Message}); err != nil {
+				envelope = appapi.Envelope{Error: contact.DeliveryFailurePrompt}
+				status = 503
+			}
 		}
 	}
 	// The app's session directive was validated before it reached here. Emit the

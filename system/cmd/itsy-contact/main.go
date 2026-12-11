@@ -1,18 +1,13 @@
 package main
 
 import (
-	"context"
 	"os"
-	"os/signal"
-	"syscall"
 
 	"itsy/internal/appruntime"
 )
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	if appruntime.RunContact(ctx) != nil {
+	if appruntime.RunContact(os.Stdin, os.Stdout) != nil {
 		os.Exit(1)
 	}
 }

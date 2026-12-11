@@ -132,6 +132,10 @@
         {
           "id": "live-content",
           "title": "Keep live content"
+        },
+        {
+          "id": "basic-auth",
+          "title": "Password-protect an environment"
         }
       ]
     },
@@ -233,7 +237,7 @@
     },
     {
       "url": "/docs/apps",
-      "title": "Managed apps",
+      "title": "Apps",
       "first": false,
       "chapters": [
         {
@@ -241,16 +245,16 @@
           "title": "How apps fit"
         },
         {
-          "id": "custom-apps",
-          "title": "Register an app"
+          "id": "local-binaries",
+          "title": "Local one-shot binaries"
+        },
+        {
+          "id": "external-services",
+          "title": "External HTTP services"
         },
         {
           "id": "app-requests",
           "title": "Requests and template data"
-        },
-        {
-          "id": "launch",
-          "title": "Launch and handshake"
         },
         {
           "id": "custom-app-sessions",
@@ -293,10 +297,6 @@
         {
           "id": "server-updates",
           "title": "Update Itsy Server"
-        },
-        {
-          "id": "from-flea",
-          "title": "Moving from Flea"
         }
       ]
     },

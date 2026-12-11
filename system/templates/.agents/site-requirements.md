@@ -34,8 +34,7 @@ layout: /custom.layout.html
 
 Each value is single-line plain text, without surrounding quotation marks. Split
 at the first colon; later colons and braces stay literal. `layout` is optional and
-must name an existing site-relative private `*.layout.html` file. The existing
-`<!-- flea` spelling is also supported. Unknown and duplicate settings fail
+must name an existing site-relative private `*.layout.html` file. Unknown and duplicate settings fail
 validation, including duplicate empty values. This is not YAML.
 
 `{page.title}` and `{page.description}` render with contextual escaping, for

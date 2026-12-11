@@ -29,86 +29,86 @@ type appPackage struct {
 // header and any fat architecture table.
 const headerBytes = 4 << 10
 
-// loadAppPackage reads and validates itsy/apps/<name>. It never follows a
-// symlink and keeps every declared executable confined to the package directory.
-// The executable for the running platform is selected here; a package without
-// one is rejected with the required platform named.
-func loadAppPackage(root *os.Root, siteRoot, runtimeRoot, name string) (appPackage, error) {
+// loadAppPackage reads and validates itsy/apps/<pkgName> for the configured app
+// appName. It never follows a symlink and keeps every declared executable
+// confined to the package directory. Runtime storage is always scoped by
+// appName so two mounts of the same package keep independent storage.
+func loadAppPackage(root *os.Root, siteRoot, runtimeRoot, pkgName, appName string) (appPackage, error) {
 	var pkg appPackage
-	if name != filepath.Base(name) || !appapi.ValidName(name) {
+	if pkgName != filepath.Base(pkgName) || !appapi.ValidPackageName(pkgName) || !appapi.ValidName(appName) {
 		return pkg, fmt.Errorf("invalid app name")
 	}
-	base := sitefiles.Resolve(root, "itsy/apps/"+name)
+	base := sitefiles.Resolve(root, "itsy/apps/"+pkgName)
 	raw, err := readFileBounded(root, base+"/app.json", sitefiles.MaxManifestBytes)
 	if err != nil {
-		return pkg, fmt.Errorf("app %q needs a package at itsy/apps/%s with app.json and an executable", name, name)
+		return pkg, fmt.Errorf("app %q needs a package at itsy/apps/%s with app.json and an executable", appName, pkgName)
 	}
 	manifest, err := sitefiles.DecodeAppManifest(raw)
 	if err != nil {
-		return pkg, fmt.Errorf("itsy/apps/%s/app.json %w", name, err)
+		return pkg, fmt.Errorf("itsy/apps/%s/app.json %w", pkgName, err)
 	}
-	executables, err := sitefiles.ValidateAppManifest(manifest, name, appapi.Version)
+	executables, err := sitefiles.ValidateAppManifest(manifest, pkgName, appapi.Version)
 	if err != nil {
 		return pkg, err
 	}
 	if err := scanPackage(root, base); err != nil {
-		return pkg, fmt.Errorf("app %q package is unsafe: %w", name, err)
+		return pkg, fmt.Errorf("app %q package is unsafe: %w", pkgName, err)
 	}
 	// The manifest and every declared artifact must be single-link regular files
 	// so a non-selected hardlink cannot smuggle private bytes into a release and
 	// a swapped file cannot be reused after validation.
 	manifestInfo, err := root.Lstat(base + "/app.json")
 	if err != nil || !manifestInfo.Mode().IsRegular() || sitefiles.Hardlinked(manifestInfo) {
-		return pkg, fmt.Errorf("app %q app.json must be a single-link regular file", name)
+		return pkg, fmt.Errorf("app %q app.json must be a single-link regular file", pkgName)
 	}
 	for file := range executables {
 		info, err := root.Lstat(base + "/" + file)
 		if err != nil || !info.Mode().IsRegular() || sitefiles.Hardlinked(info) {
-			return pkg, fmt.Errorf("app %q executable %q is missing or unsafe", name, file)
+			return pkg, fmt.Errorf("app %q executable %q is missing or unsafe", pkgName, file)
 		}
 	}
 	platform := runtime.GOOS + "-" + runtime.GOARCH
 	selected, ok := manifest.Executable[platform]
 	if !ok {
-		return pkg, fmt.Errorf("app %q does not provide a %s executable; declare it in app.json", name, platform)
+		return pkg, fmt.Errorf("app %q does not provide a %s executable; declare it in app.json", pkgName, platform)
 	}
 	f, err := openSiteFile(root, base+"/"+selected, sitefiles.MaxAppExecutable)
 	if err != nil {
-		return pkg, fmt.Errorf("app %q executable is missing or unsafe", name)
+		return pkg, fmt.Errorf("app %q executable is missing or unsafe", pkgName)
 	}
 	info, err := f.Stat()
 	if err != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0o111 == 0 || sitefiles.Hardlinked(info) {
 		f.Close()
-		return pkg, fmt.Errorf("app %q executable must be a runnable regular file with a single link", name)
+		return pkg, fmt.Errorf("app %q executable must be a runnable regular file with a single link", pkgName)
 	}
 	header := make([]byte, headerBytes)
 	n, readErr := io.ReadFull(f, header)
 	if readErr != nil && readErr != io.ErrUnexpectedEOF && readErr != io.EOF {
 		f.Close()
-		return pkg, fmt.Errorf("app %q executable could not be read", name)
+		return pkg, fmt.Errorf("app %q executable could not be read", pkgName)
 	}
 	if err := sitefiles.CheckNativeExecutable(header[:n], runtime.GOOS, runtime.GOARCH); err != nil {
 		f.Close()
-		return pkg, fmt.Errorf("app %q executable %q is not a %s binary: %w", name, selected, platform, err)
+		return pkg, fmt.Errorf("app %q executable %q is not a %s binary: %w", pkgName, selected, platform, err)
 	}
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		f.Close()
-		return pkg, fmt.Errorf("app %q executable could not be read", name)
+		return pkg, fmt.Errorf("app %q executable could not be read", pkgName)
 	}
 	h := sha256.New()
 	size, err := io.Copy(h, io.LimitReader(f, sitefiles.MaxAppExecutable+1))
 	f.Close()
 	if err != nil || size > sitefiles.MaxAppExecutable {
-		return pkg, fmt.Errorf("app %q executable could not be read", name)
+		return pkg, fmt.Errorf("app %q executable could not be read", pkgName)
 	}
 	var sum [32]byte
 	copy(sum[:], h.Sum(nil))
 	return appPackage{
-		Name:       name,
+		Name:       appName,
 		Version:    manifest.Version,
-		Executable: sitefiles.Path(siteRoot, filepath.Join("itsy", "apps", name, selected)),
-		Dir:        sitefiles.Path(siteRoot, filepath.Join("itsy", "apps", name)),
-		Storage:    filepath.Join(runtimeRoot, "apps", name),
+		Executable: sitefiles.Path(siteRoot, filepath.Join("itsy", "apps", pkgName, selected)),
+		Dir:        sitefiles.Path(siteRoot, filepath.Join("itsy", "apps", pkgName)),
+		Storage:    filepath.Join(runtimeRoot, "apps", appName),
 		Hash:       sum,
 		Size:       size,
 	}, nil

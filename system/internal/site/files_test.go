@@ -61,7 +61,7 @@ func TestConfinedWritesAndReads(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, entry := range entries {
-		if strings.HasPrefix(entry.Name(), ".flea-") {
+		if strings.HasPrefix(entry.Name(), ".itsy-") {
 			t.Fatal("temporary file retained")
 		}
 	}

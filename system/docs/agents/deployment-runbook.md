@@ -14,9 +14,9 @@ and [recovery guide](../recovery.md) first.
   Preserve its custom layout and both saved branch mappings. Run framework
   scripts in `system/` and site commands in `website/`. The older paths and
   versions below are historical operator notes; recheck live state before use.
-- Production SSH: `root@itsykit.dev` (configured host target in `itsy.config.json`). The shared `flea.service` serves 24
+- Production SSH: `root@itsykit.dev` (configured host target in `itsy.config.json`). The shared `itsy.service` serves 24
   configured hostnames; an executable upgrade restarts all hosted sites.
-- Website deployment uses the current branch's saved `.flea.config.json` mapping.
+- Website deployment uses the current branch's saved `itsy.config.json` mapping.
   Confirm it targets the intended host/domain before running anything.
 - Public binaries: `https://itsykit.dev/releases/<version>/`.
 - Stable channel: `https://itsykit.dev/releases/latest.txt`.
@@ -24,9 +24,9 @@ and [recovery guide](../recovery.md) first.
 
 Active user CLI installations as of November 2, 2026:
 
-- This Mac: `/Users/sean/.local/bin/flea`.
-- Kirin (`sean@kirin`): `/home/sean/.local/bin/flea`, a symlink to
-  `/home/sean/Projects/flea/bin/flea`. Preserve the dirty source checkout and
+- This Mac: `/Users/sean/.local/bin/itsy`.
+- Kirin (`sean@kirin`): `/home/sean/.local/bin/itsy`, a symlink to
+  `/home/sean/Projects/itsy/bin/itsy`. Preserve the dirty source checkout and
   retain the old executable before updating. Do not pull or reset source just
   to update this CLI.
 
@@ -45,8 +45,8 @@ Socket activation was privately deployed from `9dd6076` on November 14, 2026,
 as `0.22.0-sockets.9dd6076` / protocol 30. The reviewed one-time conversion
 preserved the shared host's GOMEMLIMIT drop-in. Both units are active/enabled,
 all 34 hostname checks passed, and a controlled live restart retained the sockets
-while HTTP/HTTPS requests queued for about 11.6 seconds. Restart only flea.service;
-restarting flea.socket closes the ports. Public downloads remain 0.22.0 without
+while HTTP/HTTPS requests queued for about 11.6 seconds. Restart only itsy.service;
+restarting itsy.socket closes the ports. Public downloads remain 0.22.0 without
 this feature. See [socket activation verification](socket-activation-verification.md)
 for disposable native systemd checks, recovery evidence and the retained backup. It is excluded from the active inventory and future
 rollouts; older release receipts mention it only as historical test evidence.
@@ -87,7 +87,7 @@ Use Go 1.26 or newer. On Sean's Mac, from the framework repository:
 /usr/local/go/bin/go vet ./...
 /usr/local/go/bin/go test -race ./...
 GO_BINARY=/usr/local/go/bin/go bash scripts/build.sh
-./bin/flea version
+./bin/itsy version
 ```
 
 Race checks are required for concurrency, reload and shared-state changes.
@@ -109,16 +109,16 @@ then native Mac ARM64 and Linux AMD64 CLI builds embedding both servers.
 An ARM64 Linux runner is optional for native server acceptance; record any gap.
 See releasing.md for prerequisites. Run
 `CI_COMMIT_TAG=v<version> bash scripts/stage-release.sh` only with verified
-`dist/flea-darwin-arm64` and `dist/flea-linux-amd64` artifacts. It stages files;
+`dist/itsy-darwin-arm64` and `dist/itsy-linux-amd64` artifacts. It stages files;
 it does not upload them. Use a fresh staging directory rather than overwriting one.
 
 For 0.6.1, Linux AMD64 was cross-compiled on the Mac after refreshing bundles:
 
 ```sh
-GOCACHE=/tmp/flea-go-cache CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+GOCACHE=/tmp/itsy-go-cache CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   /usr/local/go/bin/go build -trimpath \
-  -ldflags '-s -w -X flea/internal/buildinfo.Version=0.6.1' \
-  -o /tmp/flea-061-linux-amd64 ./cmd/flea
+  -ldflags '-s -w -X itsy/internal/buildinfo.Version=0.6.1' \
+  -o /tmp/itsy-061-linux-amd64 ./cmd/itsy
 ```
 
 That exact binary passed native unprivileged Linux smoke checks. This was not a
@@ -136,13 +136,13 @@ put temporary build/cache files on verified disk-backed storage and monitor RAM.
 Run read-only checks before any operation:
 
 ```sh
-ssh root@itsykit.dev 'systemctl is-active flea; /usr/local/bin/flea-server -version; free -m; swapon --show; df -h / /tmp /var/tmp; systemctl show flea -p Environment -p MemoryHigh -p MemoryMax'
-ssh root@itsykit.dev 'ls -l /etc/flea/*pending* 2>/dev/null; ps -eo pid,rss,args | grep -E "[f]lea-server|[f]lea-upgrade"'
+ssh root@itsykit.dev 'systemctl is-active itsy; /usr/local/bin/itsy-server -version; free -m; swapon --show; df -h / /tmp /var/tmp; systemctl show itsy -p Environment -p MemoryHigh -p MemoryMax'
+ssh root@itsykit.dev 'ls -l /etc/itsy/*pending* 2>/dev/null; ps -eo pid,rss,args | grep -E "[f]lea-server|[f]lea-upgrade"'
 ```
 
 An absent journal glob may make the second command return nonzero. Inspect the
 actual output. Never print server configuration, credentials or session files.
-Take an authorized `flea backup` to a new private path outside the website before
+Take an authorized `itsy backup` to a new private path outside the website before
 risky changes. It is a site backup, not a whole-host backup.
 
 ### Safeguards approved for this host
@@ -151,7 +151,7 @@ The 0.6.1 host had about 956 MiB usable RAM. Loading retained release downloads
 and running an admin process alongside the service exhausted it. The service
 alone being healthy did not establish enough headroom for an upgrade.
 
-The existing `/etc/systemd/system/flea.service.d/60-memory.conf` contains:
+The existing `/etc/systemd/system/itsy.service.d/60-memory.conf` contains:
 
 ```ini
 [Service]
@@ -169,7 +169,7 @@ Sean also approved a 1 GB `/swapfile`, root-owned, mode 0600. It is enabled with
 /swapfile none swap sw 0 0
 ```
 
-The pre-change fstab was retained at `/etc/fstab.before-flea-swap-20261002`.
+The pre-change fstab was retained at `/etc/fstab.before-itsy-swap-20261002`.
 Check that swap is active, not merely present on disk. Do not recreate, truncate
 or run `mkswap` on an existing swap file. Repairing or resizing swap, or changing
 service policy, needs explicit approval and filesystem checks. Do not duplicate
@@ -191,7 +191,7 @@ forward it to the remote command.
 
 For 0.6.1, a temporary local SSH wrapper supplied the remote environment while
 preserving all original SSH arguments. To reproduce it, create a new private
-directory with `mktemp -d /tmp/flea-memory-ssh.XXXXXX`, save the following as its
+directory with `mktemp -d /tmp/itsy-memory-ssh.XXXXXX`, save the following as its
 `ssh` file, and make it executable. Do not assume an old /tmp wrapper still exists.
 Review against current CLI command construction if that code has changed.
 
@@ -200,8 +200,8 @@ Review against current CLI command construction if that code has changed.
 args=("$@")
 last=$((${#args[@]} - 1))
 if [[ $last -ge 0 ]] && {
-  [[ "${args[$last]}" == *flea-server* && "${args[$last]}" == *" -deploy "* ]] ||
-  [[ "${args[$last]}" == *flea-upgrade.* && (
+  [[ "${args[$last]}" == *itsy-server* && "${args[$last]}" == *" -deploy "* ]] ||
+  [[ "${args[$last]}" == *itsy-upgrade.* && (
     "${args[$last]}" == *" -upgrade "* ||
     "${args[$last]}" == *" -recover-upgrade"*
   ) ]]
@@ -214,8 +214,8 @@ exec /usr/bin/ssh "${args[@]}"
 Use the chosen directory as `task_ssh_dir`, scoped to each invocation:
 
 ```sh
-PATH="$task_ssh_dir:$PATH" /Users/sean/Projects/flea/bin/flea update-server
-PATH="$task_ssh_dir:$PATH" /Users/sean/Projects/flea/bin/flea deploy
+PATH="$task_ssh_dir:$PATH" /Users/sean/Projects/itsy/bin/itsy update-server
+PATH="$task_ssh_dir:$PATH" /Users/sean/Projects/itsy/bin/itsy deploy
 ```
 
 Run these from the website repository, sequentially, not concurrently. This
@@ -227,7 +227,7 @@ authentication, or globally replace SSH. Do not rely on it for unmatched command
 
 From 0.7.0 onward, follow [download hosting](download-hosting.md): stage artifacts
 outside the website, upload and validate a new immutable version directory in
-`/var/lib/flea/downloads/<store>`, restart to load the catalogue, and verify public
+`/var/lib/itsy/downloads/<store>`, restart to load the catalogue, and verify public
 hashes before deploying the small website/channel update. Existing versions stay
 in that store and out of site snapshots. Do not copy dist/public/releases version
 directories into website Git. The store is backed up separately from site backups.
@@ -237,7 +237,7 @@ the old channel until all checks pass. Preserve approved memory and swap setting
 ### Historical procedure through 0.6.2 (not the current workflow)
 
 1. Put only the new immutable version directory in the website:
-   `site/releases/<version>/flea-darwin-arm64`, `flea-linux-amd64`, `SHA256SUMS`.
+   `site/releases/<version>/itsy-darwin-arm64`, `itsy-linux-amd64`, `SHA256SUMS`.
    Hash the exact final bytes after any signing. Preserve all old directories.
 2. Keep `latest.txt` and current public install links on the previous release.
    Commit the artifact-only change with permission, then deploy using the wrapper.
@@ -247,18 +247,18 @@ the old channel until all checks pass. Preserve approved memory and swap setting
    temporary directory. Verify hashes (`shasum -a 256 -c SHA256SUMS` on Mac or
    `sha256sum -c SHA256SUMS` on Linux), version and native execution. Do not just
    compare local staging files. Validate the Mac signature separately.
-4. Upgrade the shared server using the new CLI's `flea update-server`, with the
+4. Upgrade the shared server using the new CLI's `itsy update-server`, with the
    wrapper and confirmation. It validates and journals the executable swap.
    Verify the remote version, service health and every affected site.
 5. Update `site/releases/latest.txt`, homepage/docs download links and release
    notes to the new version. Check installer references and social metadata/assets.
-   Commit the website changes, then run the final normal `flea deploy` with the
+   Commit the website changes, then run the final normal `itsy deploy` with the
    wrapper. Normal deployment preserves live snips and theme. Do not use explicit
    sync merely to publish binaries or docs.
 6. Record both activation IDs and source commits. Push authorized source and
    website commits. A deploy does not push Git, and a Git push does not deploy.
 
-Monitor `free -m`, `swapon --show`, process RSS and `journalctl -u flea` while
+Monitor `free -m`, `swapon --show`, process RSS and `journalctl -u itsy` while
 activating. Keep the user informed. Never overlap deploy, upgrade or recovery.
 
 ## 5. If activation or upgrade fails
@@ -269,10 +269,10 @@ evidence. Do not keep retrying while the same memory pressure remains.
 
 - Allow automatic rollback to finish. It may need separate verification time.
 - For a pending executable upgrade, after the previous operation exits, run
-  `flea update-server --recover` from the website using the wrapper.
+  `itsy update-server --recover` from the website using the wrapper.
 - For interrupted site activation, use the documented server-side recovery,
   after confirming no other admin operation is running:
-  `ssh root@itsykit.dev 'env GOMEMLIMIT=320MiB /usr/local/bin/flea-server -recover'`.
+  `ssh root@itsykit.dev 'env GOMEMLIMIT=320MiB /usr/local/bin/itsy-server -recover'`.
   Do not confuse site activation recovery with executable upgrade recovery.
 - Never delete recovery journals or locks to unblock deployment, manually swap
   executables, reset the host, or overwrite live configuration/content.
@@ -293,14 +293,14 @@ Verify both public HTTPS status and relevant body contents, not status alone.
 On Mac ARM64 and native Linux AMD64:
 
 1. Download the public installer and install into a fresh absolute directory using
-   `FLEA_INSTALL_DIR`. Keep this separate from the user's normal installation.
+   `ITSY_INSTALL_DIR`. Keep this separate from the user's normal installation.
 2. Verify installed version and hash against the public manifest.
 3. Put the previous public CLI in a second isolated directory and run its
-   `flea update`. Verify the resulting version/hash, plus already-current behavior.
+   `itsy update`. Verify the resulting version/hash, plus already-current behavior.
 4. Run site creation/status and relevant feature smoke tests. Run Linux checks
    unprivileged, not as root; stop any test dev servers afterward.
 5. Update the user's normal CLI only when authorized, then verify the resolved
-   binary path and `flea version`.
+   binary path and `itsy version`.
 
 Update the website's RELEASES.md and handoff.md with provenance, activation IDs,
 exact checks, recovery events and remaining limits. Update current status in the
@@ -310,7 +310,7 @@ snapshot do not require another site deployment.
 
 Run `git diff --check`, review and commit only authorized files, push both repos,
 and confirm their intended branch matches the remote. Preserve unrelated changes.
-Finish with website `flea status`, live server version/health, and any remaining
+Finish with website `itsy status`, live server version/health, and any remaining
 acceptance limits. Do not turn a successful smoke check into a claim of full QA.
 
 ## Private server rollout: 0.9.0-rc.1, October 5, 2026
@@ -324,7 +324,7 @@ Atlas interim `e9dd946`, activation `20261005-162654-c4165eb23f351ba4f70e2c8c`,
 temporarily disabled Contact while retaining its routing and live content.
 Bookworm (`v1-acceptance-main`) was then unregistered through explicitly approved
 one-time protocol-22 maintenance, with all 20 releases and other files retained.
-Config backup: `/var/backups/flea/server.json.before-bookworm-removal-20261005-162928`.
+Config backup: `/var/backups/itsy/server.json.before-bookworm-removal-20261005-162928`.
 Five verified site backups remain locally in `/Users/sean/itsykit-backups`.
 
 Supported `update-server` succeeded, followed by Atlas `b2f768a`, activation
@@ -387,7 +387,7 @@ These are historical results. Recheck live state instead of assuming it is uncha
 1. Read the current AGENTS.md and inspect both repositories' status, branch,
    latest commits and remotes. The website has its own AGENTS.md. Do not assume
    this document's historical commit is still HEAD.
-2. Check `command -v flea`, `flea version`, `bin/flea version`, the recorded source
+2. Check `command -v itsy`, `itsy version`, `bin/itsy version`, the recorded source
    version, public latest.txt and remote server version separately. These are
    independently updated copies and may legitimately differ during a release.
 3. Check pending journals, active admin processes, service status, RAM and swap

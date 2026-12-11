@@ -1,7 +1,7 @@
 # Minimal Blog verification
 
 October 13, 2026. Task branch `feat/minimal-blog`, based on merged Theme removal
-`fad20d2`, worktree `/home/sean/Projects/flea-minimal-blog`. One writer; the dirty
+`fad20d2`, worktree `/home/sean/Projects/itsy-minimal-blog`. One writer; the dirty
 main checkout and existing checklist answers were preserved.
 
 ## Scope and result
@@ -42,7 +42,7 @@ authorized after implementation verification; rollout evidence is recorded below
   multisnips and reload. Browser and synthetic preview resources were stopped.
 - Fresh minimal and starter sites were generated with `--skip-git`. Blog/admin
   templates matched source, enabled Blog accepted a published JSON record, and
-  both finished with successful `flea status`. No deployment destinations were
+  both finished with successful `itsy status`. No deployment destinations were
   configured.
 - The UI detector found one initially empty preview image; it was replaced with
   a dynamically created image that gets a source only after selecting a photo.
@@ -74,12 +74,12 @@ remain deferred.
 ## Authorized private rollout
 
 0.15.0 / protocol 25 rolled out on October 13, 2026 through the standard
-`flea update-server` command. Source implementation commit: `e690ab7`, pushed on
-`feat/minimal-blog`; [draft MR 6](https://gitlab.codepilot.com/sean-schertell/flea/-/merge_requests/6)
+`itsy update-server` command. Source implementation commit: `e690ab7`, pushed on
+`feat/minimal-blog`; [draft MR 6](https://gitlab.codepilot.com/sean-schertell/itsy/-/merge_requests/6)
 remains open. The final artifacts were rebuilt from that clean committed source.
 
 Before the update, seven site backups and the previous executable were retained
-at `/var/backups/flea-blog-015-20261013`, with private backup permissions. Existing
+at `/var/backups/itsy-blog-015-20261013`, with private backup permissions. Existing
 swap and the 320 MiB Go memory target were preserved. A fresh task-local SSH
 wrapper applied that target to the upgrade process, following the runbook.
 No host configuration cleanup or service-policy change was necessary.
@@ -92,7 +92,7 @@ retained media and source CSS fingerprints match before/after across seven sites
 existing routing, TLS, download and commit mappings are preserved. No existing
 site source, layout or Blog setting was rewritten.
 
-The matching installed Linux ARM64 CLI at `/home/sean/.local/bin/flea` reports
+The matching installed Linux ARM64 CLI at `/home/sean/.local/bin/itsy` reports
 0.15.0 and has SHA-256
 `de3ef5b9b4253b995b6ec581df7af416026178d06d188f19c20390a3ad0e3ea6`.
 Replacement used the shared portable installer lock, a checked same-directory

@@ -38,7 +38,7 @@ func main() {
 	removeSite := flag.String("remove-site", "", "unregister a managed site, retaining its files (root only)")
 	planPath := flag.String("sync-plan", "", "reviewed sync plan accompanying deployment")
 	version := flag.Bool("version", false, "print ItsyKit release version")
-	config := flag.String("config", "/etc/flea/server.json", "server JSON configuration")
+	config := flag.String("config", "/etc/itsy/server.json", "server JSON configuration")
 	check := flag.Bool("check", false, "check configuration and running server readiness")
 	socketActivation := flag.Bool("socket-activation", false, "require HTTP and HTTPS listening sockets from systemd")
 	protocol := flag.Bool("protocol", false, "print deployment protocol version")
@@ -55,6 +55,7 @@ func main() {
 	expected := flag.String("expected-ips", "", "expected DNS destination IPs (default: local interfaces)")
 	branch := flag.String("branch", "", "source Git branch")
 	commit := flag.String("commit", "", "source Git commit")
+	env := flag.String("env", "", "site environment name (default production)")
 	canonical := flag.String("canonical", "", "primary domain for WWW redirect")
 	domainRedirects := flag.String("domain-redirects", "", "deployment domain redirects as a JSON object")
 	flag.Parse()
@@ -77,7 +78,7 @@ func main() {
 	if *validate {
 		_, _, err = host.Load(*config, nil)
 	} else if *upgrade != "" || *recoverUpgrade {
-		if os.Geteuid() != 0 || *config != "/etc/flea/server.json" {
+		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
 			logger.Print("Upgrade requires root and the installed config.")
 			os.Exit(1)
 		}
@@ -90,7 +91,7 @@ func main() {
 			fmt.Println("Server ready. Site data and configuration preserved.")
 		}
 	} else if *backupSite || *restoreSite != "" {
-		if os.Geteuid() != 0 || *config != "/etc/flea/server.json" {
+		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
 			logger.Print("Recovery requires root and the installed config.")
 			os.Exit(1)
 		}
@@ -104,7 +105,7 @@ func main() {
 			}
 		}
 	} else if *history || *rollback != "" {
-		if os.Geteuid() != 0 || *config != "/etc/flea/server.json" {
+		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
 			logger.Print("Recovery requires root and the installed config.")
 			os.Exit(1)
 		}
@@ -122,7 +123,7 @@ func main() {
 			}
 		}
 	} else if *export {
-		if os.Geteuid() != 0 || *config != "/etc/flea/server.json" {
+		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
 			logger.Print("State export requires root and the installed config.")
 			os.Exit(1)
 		}
@@ -132,15 +133,15 @@ func main() {
 			err = json.NewEncoder(os.Stdout).Encode(snapshot)
 		}
 	} else if *mailStatus || *configureMail {
-		if os.Geteuid() != 0 || *config != "/etc/flea/server.json" {
+		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
 			logger.Print("Email configuration requires root and the installed server config.")
 			os.Exit(1)
 		}
 		if *mailStatus {
 			if admin.MailReady(*config) {
-				fmt.Println("FLEA_MAIL=ready")
+				fmt.Println("ITSY_MAIL=ready")
 			} else {
-				fmt.Println("FLEA_MAIL=missing")
+				fmt.Println("ITSY_MAIL=missing")
 			}
 		} else {
 			err = admin.System().ConfigureMail(os.Stdin)
@@ -152,7 +153,7 @@ func main() {
 		}
 		err = admin.CheckDNS(ctx, admin.Domains(*domain), ips, os.Stdout)
 	} else if *archive != "" || *https || *recover {
-		if os.Geteuid() != 0 || *config != "/etc/flea/server.json" {
+		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
 			logger.Print("administration requires root and the installed server config")
 			os.Exit(1)
 		}
@@ -191,13 +192,13 @@ func main() {
 					os.Exit(1)
 				}
 			}
-			revision, err = m.Apply(ctx, admin.Options{Sync: plan, Archive: *archive, Name: *name, Domains: admin.Domains(*domain), HTTPS: *https, Email: *email, AgreeTOS: *agree, Canonical: *canonical, Branch: *branch, Commit: *commit, DomainRedirects: redirects})
+			revision, err = m.Apply(ctx, admin.Options{Sync: plan, Archive: *archive, Name: *name, Domains: admin.Domains(*domain), HTTPS: *https, Email: *email, AgreeTOS: *agree, Canonical: *canonical, Branch: *branch, Commit: *commit, Env: *env, DomainRedirects: redirects})
 			if err == nil {
 				fmt.Printf("Activated release %s\n", revision)
 			}
 		}
 	} else if *listSites || *siteInfo != "" {
-		if *config != "/etc/flea/server.json" {
+		if *config != "/etc/itsy/server.json" {
 			logger.Print("Site administration uses the installed server config.")
 			os.Exit(1)
 		}
@@ -215,7 +216,7 @@ func main() {
 			}
 		}
 	} else if *setIndexing != "" || *indexingMode != "" {
-		if os.Geteuid() != 0 || *config != "/etc/flea/server.json" {
+		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
 			logger.Print("Indexing configuration requires root and the installed server config.")
 			os.Exit(1)
 		}
@@ -224,7 +225,7 @@ func main() {
 			fmt.Printf("Indexing policy for %s: %s\n", *setIndexing, *indexingMode)
 		}
 	} else if *removeSite != "" {
-		if os.Geteuid() != 0 || *config != "/etc/flea/server.json" {
+		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
 			logger.Print("Site removal requires root and the installed server config.")
 			os.Exit(1)
 		}

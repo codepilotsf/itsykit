@@ -18,7 +18,7 @@ func fixture(t *testing.T, remote bool) (*Store, *site.Server) {
 	t.Helper()
 	root := t.TempDir()
 	files := map[string]string{
-		"itsy.config.json": `{"app":{"site_name":"Editor test"},"admin":{"emails":["owner@example.test"]},"apps":{"blog":{"mount":"/blog"}}}`,
+		"itsy.config.json": `{"app":{"site_name":"Editor test"},"admin":{"emails":["owner@example.test"]},"apps":{"blog":{"path":"/blog"}}}`,
 		"site/index.html":  `<h1>Original</h1><p>{page.title}</p><p>{page.description}</p>`,
 		"itsy/snips.json":  `{}`,
 	}

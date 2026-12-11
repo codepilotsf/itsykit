@@ -86,8 +86,8 @@ func TestUpgradeProgress(t *testing.T) {
 				}
 				cmd := c.args[len(c.args)-1]
 				switch {
-				case strings.Contains(cmd, "FLEA_SYSTEM"):
-					fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:x86_64:0")
+				case strings.Contains(cmd, "ITSY_SYSTEM"):
+					fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:x86_64:0")
 				case strings.Contains(cmd, "mktemp"):
 					if tt.terminal {
 						select {
@@ -96,7 +96,7 @@ func TestUpgradeProgress(t *testing.T) {
 							t.Fatal("spinner did not animate")
 						}
 					}
-					fmt.Fprintln(c.out, "/tmp/flea-upgrade.abcdefghij")
+					fmt.Fprintln(c.out, "/tmp/itsy-upgrade.abcdefghij")
 				case strings.HasPrefix(cmd, "cat >"):
 					_, err := io.Copy(io.Discard, c.in)
 					return err

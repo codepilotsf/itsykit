@@ -106,9 +106,18 @@ func ReadPhoto(root, name string) ([]byte, error) {
 	return readFileBounded(r, name, media.MaxFile)
 }
 
-// LoadWithMedia loads a code snapshot with managed content and media. runtimeRoot
-// is the stable private runtime directory for custom-app storage; empty defaults
-// to the site tree (development).
+// LoadWithMedia loads a production code snapshot with managed content and media.
+// runtimeRoot is the stable private runtime directory for custom-app storage;
+// empty defaults to the site tree.
 func LoadWithMedia(root string, content *snips.Store, mediaRoot, runtimeRoot string) (*Project, error) {
-	return loadProject(root, content, mediaRoot, runtimeRoot)
+	return LoadWithMediaAndEnv(root, content, mediaRoot, runtimeRoot, "production")
+}
+
+// LoadWithMediaAndEnv loads a code snapshot with managed content, media, and an
+// explicit environment name (defaulting to "production" when empty).
+func LoadWithMediaAndEnv(root string, content *snips.Store, mediaRoot, runtimeRoot, env string) (*Project, error) {
+	if env == "" {
+		env = "production"
+	}
+	return loadProject(root, content, mediaRoot, runtimeRoot, env)
 }

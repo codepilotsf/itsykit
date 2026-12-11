@@ -26,7 +26,7 @@ func fetchPhotos(ctx context.Context, s DeploySettings, remote syncstate.Snapsho
 		return "", err
 	}
 	defer f.Close()
-	command := "/usr/local/bin/flea-server -backup -name " + shellQuote(s.Name) + " -branch " + shellQuote(s.Branch)
+	command := "/usr/local/bin/itsy-server -backup -name " + shellQuote(s.Name) + " -branch " + shellQuote(s.Branch)
 	if err = streamAdmin(ctx, command, ssh, isRoot, &boundedDownload{f, backup.MaxArchive + 4096}); err != nil {
 		return "", err
 	}

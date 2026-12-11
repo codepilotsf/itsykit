@@ -39,8 +39,8 @@ CLIs now report 0.20.3 and match the public manifest. Kirin's existing CLI symli
 is preserved; old executables are retained in the private release archive.
 
 ```text
-7eb2c7e094ffca80e569261a7657633b81eeda4bf86cc3f51a831dded9bbae33  flea-darwin-arm64
-be70a532a2a86e5be2dd6d4c270d3c45a89a4b0eda425a10791126ac5f1b8308  flea-linux-amd64
+7eb2c7e094ffca80e569261a7657633b81eeda4bf86cc3f51a831dded9bbae33  itsy-darwin-arm64
+be70a532a2a86e5be2dd6d4c270d3c45a89a4b0eda425a10791126ac5f1b8308  itsy-linux-amd64
 ```
 
 The shared server reports 0.20.3; its SHA-256 is
@@ -60,7 +60,7 @@ branding, access settings, systemd/memory/swap policy, TLS or host ownership cha
 No old downloads, retained releases or media were deleted. Task previews stopped.
 Private logs, checksums, previous CLIs and the website backup are under
 `itsykit-releases/0.20.3` in Sean's home on each machine. The remote executable
-and config backup is `/var/backups/flea-0203.tC2FUbNf`.
+and config backup is `/var/backups/itsy-0203.tC2FUbNf`.
 
 Native ARM64 Linux server execution, clean-Mac acceptance, notarization,
 installer packaging and real email delivery remain unverified.

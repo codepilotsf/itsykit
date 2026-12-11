@@ -24,12 +24,12 @@ func TestQAUpgradeRecoveryDoesNotRequireWorkingInstalledBinary(t *testing.T) {
 		}
 		cmd := c.args[len(c.args)-1]
 		switch {
-		case strings.Contains(cmd, "/usr/local/bin/flea-server"):
+		case strings.Contains(cmd, "/usr/local/bin/itsy-server"):
 			return errors.New("installed executable is unavailable")
-		case strings.Contains(cmd, "FLEA_SYSTEM"):
-			fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:x86_64:0")
+		case strings.Contains(cmd, "ITSY_SYSTEM"):
+			fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:x86_64:0")
 		case strings.Contains(cmd, "mktemp"):
-			fmt.Fprintln(c.out, "/tmp/flea-upgrade.abcdefghij")
+			fmt.Fprintln(c.out, "/tmp/itsy-upgrade.abcdefghij")
 		case strings.HasPrefix(cmd, "cat >"):
 			_, e := io.Copy(io.Discard, c.in)
 			return e

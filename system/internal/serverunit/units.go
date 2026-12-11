@@ -3,10 +3,10 @@ package serverunit
 
 import _ "embed"
 
-//go:embed flea.service
+//go:embed itsy.service
 var Service string
 
-//go:embed flea.socket
+//go:embed itsy.socket
 var Socket string
 
 // DirectService is the exact formerly installed unit. Only this unmodified unit

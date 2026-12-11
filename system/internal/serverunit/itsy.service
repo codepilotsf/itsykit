@@ -1,0 +1,26 @@
+[Unit]
+Description=ItsyKit server
+Requires=itsy.socket
+After=network.target itsy.socket
+
+[Service]
+Type=exec
+User=itsy
+Group=itsy
+ExecStart=/usr/local/bin/itsy-server -config /etc/itsy/server.json -socket-activation
+EnvironmentFile=-/etc/itsy/mail.env
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+WorkingDirectory=/var/lib/itsy
+NoNewPrivileges=true
+CapabilityBoundingSet=
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/itsy/certs /var/lib/itsy/sites /etc/itsy/deploy.lock
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

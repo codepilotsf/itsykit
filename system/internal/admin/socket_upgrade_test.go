@@ -21,7 +21,7 @@ func socketUpgrader(t *testing.T) (Upgrader, string, *[]string) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "flea.service"), []byte(serverunit.DirectService), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "itsy.service"), []byte(serverunit.DirectService), 0644); err != nil {
 		t.Fatal(err)
 	}
 	var commands []string
@@ -29,13 +29,13 @@ func socketUpgrader(t *testing.T) (Upgrader, string, *[]string) {
 		command := strings.Join(args, " ")
 		commands = append(commands, command)
 		switch command {
-		case "show flea.service --property=FragmentPath --value":
-			return filepath.Join(dir, "flea.service"), nil
-		case "show flea.service --property=DropInPaths --value":
+		case "show itsy.service --property=FragmentPath --value":
+			return filepath.Join(dir, "itsy.service"), nil
+		case "show itsy.service --property=DropInPaths --value":
 			return "", nil
-		case "show flea.service --property=NeedDaemonReload --value":
+		case "show itsy.service --property=NeedDaemonReload --value":
 			return "no", nil
-		case "show flea.socket --property=LoadState --value":
+		case "show itsy.socket --property=LoadState --value":
 			return "not-found", nil
 		}
 		return "", nil
@@ -47,7 +47,7 @@ func TestUpgradeConvertsStandardServiceOnce(t *testing.T) {
 	u, candidate, commands := socketUpgrader(t)
 	config, _ := os.ReadFile(u.Manager.ConfigPath)
 	u.Manager.Restart = func(context.Context) error {
-		for name, expected := range map[string]string{"flea.service": serverunit.Service, "flea.socket": serverunit.Socket} {
+		for name, expected := range map[string]string{"itsy.service": serverunit.Service, "itsy.socket": serverunit.Socket} {
 			data, err := u.sockets.read(name)
 			if err != nil || data != expected {
 				t.Fatalf("restart before units installed: %s: %v", name, err)
@@ -66,7 +66,7 @@ func TestUpgradeConvertsStandardServiceOnce(t *testing.T) {
 		t.Fatal("conversion changed site configuration", err)
 	}
 	operations := strings.Join(*commands, "\n")
-	if !strings.Contains(operations, "stop flea.service\ndaemon-reload\nenable --now flea.socket") {
+	if !strings.Contains(operations, "stop itsy.service\ndaemon-reload\nenable --now itsy.socket") {
 		t.Fatal("incorrect conversion order", operations)
 	}
 	*commands = nil
@@ -108,11 +108,11 @@ func TestSocketConversionFailureRestoresExecutableAndUnits(t *testing.T) {
 			if err := u.Upgrade(context.Background(), candidate, binaryHash([]byte("new executable"))); err == nil || !strings.Contains(err.Error(), "previous server restored") {
 				t.Fatal("missing automatic recovery", err)
 			}
-			service, err := u.sockets.read("flea.service")
+			service, err := u.sockets.read("itsy.service")
 			if err != nil || service != serverunit.DirectService {
 				t.Fatal("old service not restored", err)
 			}
-			if _, err := os.Lstat(filepath.Join(u.sockets.dir, "flea.socket")); !os.IsNotExist(err) {
+			if _, err := os.Lstat(filepath.Join(u.sockets.dir, "itsy.socket")); !os.IsNotExist(err) {
 				t.Fatal("socket unit retained", err)
 			}
 			binary, err := os.ReadFile(u.Binary)
@@ -131,14 +131,14 @@ func TestSocketConversionRefusesCustomPolicyBeforeMutation(t *testing.T) {
 		t.Run(kind, func(t *testing.T) {
 			u, candidate, commands := socketUpgrader(t)
 			originalRun := u.sockets.run
-			service := filepath.Join(u.sockets.dir, "flea.service")
+			service := filepath.Join(u.sockets.dir, "itsy.service")
 			switch kind {
 			case "service":
 				if err := os.WriteFile(service, []byte(serverunit.DirectService+"# customized\n"), 0644); err != nil {
 					t.Fatal(err)
 				}
 			case "socket":
-				if err := os.WriteFile(filepath.Join(u.sockets.dir, "flea.socket"), []byte("custom socket"), 0644); err != nil {
+				if err := os.WriteFile(filepath.Join(u.sockets.dir, "itsy.socket"), []byte("custom socket"), 0644); err != nil {
 					t.Fatal(err)
 				}
 			case "symlink":
@@ -157,9 +157,9 @@ func TestSocketConversionRefusesCustomPolicyBeforeMutation(t *testing.T) {
 					cmd := strings.Join(args, " ")
 					switch {
 					case kind == "drop-in" && strings.Contains(cmd, "DropInPaths"):
-						return "/run/systemd/system/flea.service.d/custom.conf", nil
+						return "/run/systemd/system/itsy.service.d/custom.conf", nil
 					case kind == "other unit path" && strings.Contains(cmd, "FragmentPath"):
-						return "/usr/lib/systemd/system/flea.service", nil
+						return "/usr/lib/systemd/system/itsy.service", nil
 					case kind == "other socket unit" && strings.Contains(cmd, "LoadState"):
 						return "loaded", nil
 					case kind == "pending changes" && strings.Contains(cmd, "NeedDaemonReload"):
@@ -205,7 +205,7 @@ func TestInterruptedSocketConversionRecoveryPreservesIndependentChanges(t *testi
 		t.Fatal("missing pending journal", err)
 	}
 	u.sockets.run = run
-	path := filepath.Join(u.sockets.dir, "flea.socket")
+	path := filepath.Join(u.sockets.dir, "itsy.socket")
 	if err := os.WriteFile(path, []byte("administrator change"), 0644); err != nil {
 		t.Fatal(err)
 	}
@@ -222,7 +222,7 @@ func TestInterruptedSocketConversionRecoveryPreservesIndependentChanges(t *testi
 	if err := u.Recover(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	service, err := u.sockets.read("flea.service")
+	service, err := u.sockets.read("itsy.service")
 	if err != nil || service != serverunit.DirectService {
 		t.Fatal("interrupted conversion not undone", err)
 	}
@@ -241,10 +241,10 @@ func TestSocketRecoveryAfterPartialUnitPublication(t *testing.T) {
 			journal, _ := json.Marshal(upgradeJournal{OldSHA: binaryHash(old), NewSHA: binaryHash(next), SocketMigration: true})
 			files := map[string][]byte{u.previous(): old, u.Binary: next, upgradePending(u.Manager.ConfigPath): journal}
 			if phase == "service only" {
-				files[filepath.Join(u.sockets.dir, "flea.service")] = []byte(serverunit.Service)
+				files[filepath.Join(u.sockets.dir, "itsy.service")] = []byte(serverunit.Service)
 			}
 			if phase == "socket only" {
-				files[filepath.Join(u.sockets.dir, "flea.socket")] = []byte(serverunit.Socket)
+				files[filepath.Join(u.sockets.dir, "itsy.socket")] = []byte(serverunit.Socket)
 			}
 			for path, data := range files {
 				if err := os.WriteFile(path, data, 0600); err != nil {
@@ -254,7 +254,7 @@ func TestSocketRecoveryAfterPartialUnitPublication(t *testing.T) {
 			if err := u.Recover(context.Background()); err != nil {
 				t.Fatal(err)
 			}
-			service, err := u.sockets.read("flea.service")
+			service, err := u.sockets.read("itsy.service")
 			if err != nil || service != serverunit.DirectService {
 				t.Fatal("partial conversion not restored", err)
 			}
@@ -262,7 +262,7 @@ func TestSocketRecoveryAfterPartialUnitPublication(t *testing.T) {
 			if err != nil || !bytes.Equal(binary, old) {
 				t.Fatal("executable not restored", err)
 			}
-			if _, err := os.Lstat(filepath.Join(u.sockets.dir, "flea.socket")); !os.IsNotExist(err) {
+			if _, err := os.Lstat(filepath.Join(u.sockets.dir, "itsy.socket")); !os.IsNotExist(err) {
 				t.Fatal("partial socket unit retained", err)
 			}
 		})

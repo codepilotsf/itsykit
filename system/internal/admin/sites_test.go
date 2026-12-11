@@ -411,7 +411,7 @@ func TestRemoveSiteEntriesRemovesOnlyTargetOwnedEntries(t *testing.T) {
 		Redirects:    map[string]string{"www.a.test": "a.test", "www.b.test": "b.test"},
 		SiteBranches: map[string]string{"a": "main", "b": "main"},
 		Commits:      map[string]string{"a": strings.Repeat("a", 40), "b": strings.Repeat("b", 40)},
-		TLS:          &host.TLSConfig{Listen: ":443", Email: "dev@example.test", AgreeTOS: true, CacheDir: "/var/lib/flea/certs", Domains: []string{"a.test", "www.a.test", "b.test"}},
+		TLS:          &host.TLSConfig{Listen: ":443", Email: "dev@example.test", AgreeTOS: true, CacheDir: "/var/lib/itsy/certs", Domains: []string{"a.test", "www.a.test", "b.test"}},
 	}
 	g := siteGroup{name: "a", root: "/data/sites/a/releases/1", domains: []string{"a.test", "www.a.test"}, managed: true}
 	if err := removeSiteEntries(&c, g); err != nil {

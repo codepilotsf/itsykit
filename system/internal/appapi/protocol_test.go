@@ -17,7 +17,7 @@ func TestMounts(t *testing.T) {
 	}
 	for _, bad := range [][]Mount{
 		{{"app", "/contact"}}, {{"data", "/contact"}}, {{"admin", "/contact"}}, {{"__request", "/contact"}},
-		{{"contact", "/"}}, {{"contact", "/admin"}}, {{"contact", "/admin/foo"}}, {{"contact", "/_flea"}},
+		{{"contact", "/"}}, {{"contact", "/admin"}}, {{"contact", "/admin/foo"}}, {{"contact", "/_itsy"}},
 		{{"contact", "/x/../contact"}}, {{"contact", "/contact/"}}, {{"contact", "/contact%2f"}}, {{"contact", "/css"}},
 		{{"contact", "/a"}, {"blog", "/a/b"}}, {{"contact", "/a"}, {"contact", "/b"}}, {{"contact", "/download"}},
 	} {
@@ -32,7 +32,7 @@ func TestMounts(t *testing.T) {
 			t.Fatal(route, got, err)
 		}
 	}
-	for _, route := range []string{"/deep/contact-extra", "/deep/contact/_flea/handshake", "/deep/contact/../admin", "/deep/contact/.secret", "/deep/contact/a.html", "/deep/contact/a%2fb"} {
+	for _, route := range []string{"/deep/contact-extra", "/deep/contact/_itsy/handshake", "/deep/contact/../admin", "/deep/contact/.secret", "/deep/contact/a.html", "/deep/contact/a%2fb"} {
 		if _, err := m.ServicePath(route); err == nil {
 			t.Fatal("unsafe route", route)
 		}

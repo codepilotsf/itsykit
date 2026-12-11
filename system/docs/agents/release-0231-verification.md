@@ -17,11 +17,11 @@ Published December 5, 2026 from immutable tag `v0.23.1`
 
 - Native Linux AMD64 (`scripts/release.sh server amd64` and `client amd64`, Go
   1.26.9): full `go test ./...`, `go test -race ./...`, `go vet ./...`,
-  `FLEA_REQUIRE_APP_BUNDLE=1`, `FLEA_REQUIRE_BUNDLE=1`, and fresh-site smoke
+  `ITSY_REQUIRE_APP_BUNDLE=1`, `ITSY_REQUIRE_BUNDLE=1`, and fresh-site smoke
   checks passed.
 - Native macOS ARM64 (`scripts/release.sh client arm64`, Go 1.27.1 on
   `seans-macbook-air-m5`): full `go test ./...`, `go test -race ./...`,
-  `go vet ./...`, `FLEA_REQUIRE_APP_BUNDLE=1`, `FLEA_REQUIRE_BUNDLE=1`,
+  `go vet ./...`, `ITSY_REQUIRE_APP_BUNDLE=1`, `ITSY_REQUIRE_BUNDLE=1`,
   `codesign --verify --verbose=2` (`valid on disk`, `satisfies its Designated
   Requirement`), and fresh-site smoke checks passed.
 
@@ -30,8 +30,8 @@ Published immutable download hashes (`https://itsykit.dev/releases/0.23.1/SHA256
 ```text
 afe9dc872407a9f944615ba31fb5580c9c331469755a6109382ac9508e02ddee  itsy-darwin-arm64
 3dd05fce747b4df785234e4f1b8c9b79da62af603f34146e1a2ec5d592ac979d  itsy-linux-amd64
-afe9dc872407a9f944615ba31fb5580c9c331469755a6109382ac9508e02ddee  flea-darwin-arm64
-3dd05fce747b4df785234e4f1b8c9b79da62af603f34146e1a2ec5d592ac979d  flea-linux-amd64
+afe9dc872407a9f944615ba31fb5580c9c331469755a6109382ac9508e02ddee  itsy-darwin-arm64
+3dd05fce747b4df785234e4f1b8c9b79da62af603f34146e1a2ec5d592ac979d  itsy-linux-amd64
 ```
 
 Embedded Linux servers:
@@ -41,16 +41,16 @@ Embedded Linux servers:
 
 ## Server rollout, real email check, and site deployments
 
-- Published `/var/lib/flea/downloads/itsykit/0.23.1/` atomically under
-  `/etc/flea/deploy.lock`, validated with `GOMEMLIMIT=320MiB`, restarted `flea`,
+- Published `/var/lib/itsy/downloads/itsykit/0.23.1/` atomically under
+  `/etc/itsy/deploy.lock`, validated with `GOMEMLIMIT=320MiB`, restarted `itsy`,
   and verified all four anonymous HTTPS downloads against `SHA256SUMS`.
 - Upgraded `root@itsykit.dev` via `itsy update-server` to `ItsyKit 0.23.1`
-  (`FLEA_DEPLOY=30`, SHA-256 `98f0d6cda0ae0a06e1e8dc094a9a41f98af508b45839869b268c015979d5d4af`,
-  `flea.service` and `flea.socket` active, no pending journals).
+  (`ITSY_DEPLOY=30`, SHA-256 `98f0d6cda0ae0a06e1e8dc094a9a41f98af508b45839869b268c015979d5d4af`,
+  `itsy.service` and `itsy.socket` active, no pending journals).
 - Real outbound Resend Contact email check (`scripts/contact-email-check`) ran
   on `root@itsykit.dev` in an unprivileged hardened transient systemd unit
   (`DynamicUser=yes`, `PrivateTmp=yes`, `ProtectSystem=strict`, `MemoryMax=192M`,
-  `EnvironmentFile=/etc/flea/mail.env`, sending from `hello@itsykit.dev` to
+  `EnvironmentFile=/etc/itsy/mail.env`, sending from `hello@itsykit.dev` to
   `sean@codepilot.com`): one email accepted by Resend, Contact returned 303,
   thank-you flash rendered (`366ms`, `15.1M` peak RAM), temporary directory removed.
 - Reconciled and deployed the 4 remaining unpkg-importing hosted sites with

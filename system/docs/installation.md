@@ -8,55 +8,21 @@ branding across CLI, server, starter templates and docs, and includes systemd
 socket activation and declarative `domain_redirects` under deployment protocol 30.
 
 Canonical releases are hosted at `https://itsykit.dev/releases/` with `itsy-*`
-artifacts and byte-identical `flea-*` aliases for released updaters. Install with:
+artifacts. Install with:
 
 ```sh
 curl -fsSL https://itsykit.dev/install.sh | bash
 ```
 
-Update an existing CLI with `itsy update` and a remote server with
-`itsy update-server`.
+The installer places `itsy` in `~/.local/bin` (or `ITSY_INSTALL_DIR`). Update an
+existing CLI with `itsy update` and a remote server with `itsy update-server`.
 
-## ItsyWeb 0.21.0 rename
+## 0.21.0 layout and CLI release
 
-Public 0.21.0 downloads and the installer are live. Native Mac/Linux install,
-reinstall and update checks passed; normal Mac/Kirin CLIs and the shared server
-are updated. See [release verification](agents/release-0210-verification.md).
-
-Flea is now ItsyWeb, and the command is `itsy`. In the renamed CLI,
-`flea update` is the only working old command: it displays a prominent notice,
-verifies the update and installs `itsy` beside the old command. It also installs
-`itsy` when the version is already current. All other `flea` commands print
-“Flea is now ItsyWeb. From now on, please use itsy.” and exit with status 2.
-Use `itsy update` and `itsy update-server` for subsequent updates.
-
-The installer places `itsy` in `~/.local/bin` and retains `flea` as a relative
-symlink to it for the notice and update exception. The updater will not replace
-an unrelated existing `itsy` during conversion.
-
-New sites use `itsy.config.json` and `itsy/`. Existing `.flea.config.json` and
-`flea/` remain supported automatically, including writes, sessions, media and
-pull. Itsy names take precedence when present. No migration is performed.
-`ITSY_INSTALL_DIR` selects a different installer directory; `FLEA_INSTALL_DIR`
-remains supported for existing scripts.
-
-The new layout requires deployment protocol 29. Before deploying a new site to
-an existing server, explicitly run `itsy update-server` from a site with a saved
-destination. The update validates and preserves existing Flea sites; it does not
-rename server accounts, service paths, credentials, cookies or live content.
-Wire identifiers and locks remain stable. Canonical releases use
-`https://itsyweb.dev/releases/` and `itsy-*` artifact names. The previous
-itsykit.dev URLs and `flea-*` aliases remain available to released updaters.
-Local CLI updates never change remote servers.
-
-Already released Flea binaries cannot display new notices themselves. Their first
-`flea update` installs the renamed binary under the old name, using the preserved
-private version probe. Run `flea update` once more to see the notice and install
-`itsy`, or use the new installer. Publishing the renamed CLI and installer is a
-separate release step. Both native platform checks must pass before the public
-channel advances.
-
-Earlier release notes below retain their historical command names.
+Public 0.21.0 downloads and the installer shipped the `itsy` CLI,
+`itsy.config.json`, `itsy/`, and deployment protocol 29. Native Mac/Linux
+install, reinstall and update checks passed; see
+[release verification](agents/release-0210-verification.md).
 
 ## 0.20.5 navy-on-light branding
 
@@ -117,13 +83,13 @@ Kirin/Mac CLIs are 0.19.0. Native staging enforcement is verified after removing
 the consumer meta fallback. See the release receipt below for remaining limits.
 
 Adds server-owned exact-host `noindex`/`allow` policy with
-`flea server indexing root@server staging.example.com noindex`. Policies survive
+`itsy server indexing root@server staging.example.com noindex`. Policies survive
 deployment, content synchronization, code rollback and site restore without a
 website app flag or different templates. Keep robots.txt crawlable. Inspect the
-effective policy with `flea server list` or `flea status`.
+effective policy with `itsy server list` or `itsy status`.
 
-Deployment protocol moves to 27 with no fallback. Update the CLI with `flea update`
-and explicitly update the shared server with `flea update-server` before using
+Deployment protocol moves to 27 with no fallback. Update the CLI with `itsy update`
+and explicitly update the shared server with `itsy update-server` before using
 protocol-27 deployment or host administration. Local updates do not change the
 remote executable, site releases or running dev servers. Existing configs without
 an indexing map keep their behavior. See [host indexing](host-indexing.md) and
@@ -139,7 +105,7 @@ reinstall, update from 0.17.0 and already-current checks with matching hashes.
 The live website and public update channel select 0.18.0. Production remains
 0.17.0 / protocol 26; this feature required no executable server upgrade.
 
-0.18.0 adds `flea new .` and creation in existing empty directories. Hidden
+0.18.0 adds `itsy new .` and creation in existing empty directories. Hidden
 files and `.git` count as content; nonempty directories are refused without
 an overwrite prompt. Folder-derived naming and Git setup are preserved.
 
@@ -163,8 +129,8 @@ on `main`, immutable tag `v0.17.0`. It adds custom managed apps and app-owned
 sessions, with deployment protocol 26 and app wire protocol 2.
 
 A 0.17.0 server or CLI refuses a protocol mismatch in both directions; there is
-no fallback or migration. Deploying a site that carries a `flea/apps/<name>/`
-package requires the matching protocol-26 server. See [Flea apps](apps.md) and
+no fallback or migration. Deploying a site that carries a `itsy/apps/<name>/`
+package requires the matching protocol-26 server. See [ItsyKit apps](apps.md) and
 [release verification](agents/release-0170-verification.md).
 
 Artifacts use Go 1.27.1 with `CGO_ENABLED=0`. Mac ARM64 and Linux ARM64 passed
@@ -176,9 +142,9 @@ not notarized.
 Published HTTPS binaries and manifest:
 
 ```text
-5f9cb8d9bda64d6f00f52eb43e1d38b82cb9d28832f30df5e3b4bbc71973dec5  flea-darwin-arm64
-919ed61f7ac31f5ba3163a16b2bce05d1fcd7fcbce8c82c2a667c15a1f16cad4  flea-linux-amd64
-8c0ac734abf2dcbb2e9aac6e808a74c83040c21d067c2a3c1906c7fe0b96b09d  flea-linux-arm64
+5f9cb8d9bda64d6f00f52eb43e1d38b82cb9d28832f30df5e3b4bbc71973dec5  itsy-darwin-arm64
+919ed61f7ac31f5ba3163a16b2bce05d1fcd7fcbce8c82c2a667c15a1f16cad4  itsy-linux-amd64
+8c0ac734abf2dcbb2e9aac6e808a74c83040c21d067c2a3c1906c7fe0b96b09d  itsy-linux-arm64
 ```
 
 The public installer is byte-identical to the canonical
@@ -188,7 +154,7 @@ installer checks passed on Mac ARM64, native Linux ARM64 and native AMD64 as
 `nobody`: fresh install, reinstall, update from the public 0.16.1 CLI and an
 already-current update. Every installed and updated hash matched the published
 manifest, and the old 0.16.1 manifest still resolves. Normal Mac and Linux ARM64 CLIs
-were updated through `flea update` to 0.17.0 with matching hashes; previous
+were updated through `itsy update` to 0.17.0 with matching hashes; previous
 binaries were retained privately.
 
 The supported shared-server upgrade completed as 0.17.0 / protocol 26. All 18
@@ -200,7 +166,7 @@ remains. Website source `115a73c`, activation
 
 ### Custom apps in 0.17.0
 
-Custom managed apps, app-owned sessions and the `FLEA_DEPLOY=26` package contract
+Custom managed apps, app-owned sessions and the `ITSY_DEPLOY=26` package contract
 ship in 0.17.0. The sample app ran under a private transient TLS namespace with
 production hardening using the exact release artifact. That is a controlled
 acceptance run, not a claim that a customer custom app is deployed in production.
@@ -213,17 +179,17 @@ See [next steps](agents/next-steps.md) for any remaining gates.
 Published October 18, 2026. The public update channel, shared server and normal
 Mac/Linux CLI installations were verified at 0.16.1. Public installer/reinstaller,
 update and checksum checks passed for all three advertised platforms. Protocol
-remains 25. Existing dev processes need a new `flea dev` invocation to load the
+remains 25. Existing dev processes need a new `itsy dev` invocation to load the
 updated executable.
 
 The published 0.16.1 release preserves literal brace groups and raw JSON in ordinary
 HTML text and attributes, including unchanged Impeccable Live parameters.
 Recognizable malformed commands remain errors, and ordinary interpolation,
-contextual escaping and CSRF checks remain active. Encode exact Flea syntax
+contextual escaping and CSRF checks remain active. Encode exact ItsyKit syntax
 with HTML entities when displaying it literally. See README.md for lexical rules.
 
-Install the published release with `flea update`. Server updates are separate:
-run `flea update-server` from a site with the intended saved SSH destination.
+Install the published release with `itsy update`. Server updates are separate:
+run `itsy update-server` from a site with the intended saved SSH destination.
 The parser fix requires updating both the CLI used for dev and the production
 server. Deployment protocol remains 25; no content migration is introduced.
 See [0.16.1 verification](agents/release-0161-verification.md) for actual rollout
@@ -233,12 +199,12 @@ status and remaining acceptance limits.
 
 Version 0.16.0 was a public test release for Apple Silicon macOS and
 AMD64/ARM64 Linux, published October 13, 2026, and remains the base for 0.16.1.
-The installer and `flea update` now select 0.16.1 from
+The installer and `itsy update` now select 0.16.1 from
 `https://itsykit.dev/releases/latest.txt`.
 
 ## Updating to 0.16.0
 
-Run `flea update` to update the local CLI and its bundled servers. This includes
+Run `itsy update` to update the local CLI and its bundled servers. This includes
 optional Blog and the Blog/Contact setup skills. LAN dev now accepts detected
 computer names/local aliases and Tailscale IPv4 peers while retaining exact
 Host/port, Origin, CSRF and peer checks. Default dev explains occupied ports and
@@ -271,7 +237,7 @@ open, as do clean-Mac acceptance and notarization. See
 template-value and content/form instructions. Blog itself requires 0.15.0 or
 newer with protocol 25; this guidance update leaves the protocol unchanged.
 Updating a CLI does not modify existing projects: copy the two skill directories
-from a fresh matching-version site into `flea/skills/` and add their routing to
+from a fresh matching-version site into `itsy/skills/` and add their routing to
 that project's `AGENTS.md`, preserving its custom instructions. Skills are
 committed agent guidance and never public runtime assets.
 
@@ -300,7 +266,7 @@ or tags.
 
 ## Upgrading to 0.13.0
 
-Run `flea update` for the improved `flea status`. Local validation, page/asset/
+Run `itsy update` for the improved `itsy status`. Local validation, page/asset/
 editable-area counts and Git state appear first. The command automatically checks
 this branch's saved deployment over SSH, showing terminal progress and separate
 website, code, content and theme results. No remote flag is needed. With no saved
@@ -325,7 +291,7 @@ configured website. Older published versions and hashes remain unchanged.
 This is the first public Linux ARM64 (`aarch64`) CLI release. The same curl
 installer now selects its verified download. Each platform has a separate binary,
 so ARM64 support does not enlarge the Mac or Linux AMD64 downloads. Existing users
-run `flea update`. Missing-download errors identify the selected release/platform.
+run `itsy update`. Missing-download errors identify the selected release/platform.
 Published 0.11.0 and older artifacts and hashes remain unchanged.
 
 Public install/reinstall, checksum/version and already-current checks passed on
@@ -341,11 +307,11 @@ remains open. Mac ad-hoc signatures passed; clean-Mac/notarization remain open.
 
 ## Upgrading to 0.11.0
 
-`flea new` now creates an `Initial site` commit on main and prints commands to
+`itsy new` now creates an `Initial site` commit on main and prints commands to
 connect and push to a remote repository. It respects Git identity, hooks and
 signing settings. A failed commit preserves the site and prints retry instructions;
 `--skip-git` skips Git setup. Existing sites and remote repositories are unchanged.
-Run `flea update` for the CLI. The bundled Contact app and protocol 23 are
+Run `itsy update` for the CLI. The bundled Contact app and protocol 23 are
 unchanged, so this release needs no remote server update.
 
 Public fresh installation, reinstall, 0.10.0-to-0.11.0 update and already-current
@@ -359,21 +325,21 @@ clean-machine Mac acceptance and notarization remain open.
 
 ## Changes introduced in 0.10.0
 
-0.10.0 renames `flea server sites` to `flea server list` with no alias. Both
-`flea server list` and `flea server remove` now prompt for the server login when
-the SSH target is omitted, and `flea server remove` without a site name lists the
+0.10.0 renames `itsy server sites` to `itsy server list` with no alias. Both
+`itsy server list` and `itsy server remove` now prompt for the server login when
+the SSH target is omitted, and `itsy server remove` without a site name lists the
 installed managed sites and asks for one by its exact name before the existing
 exact-name confirmation. The listing keeps the site name and branch, groups
 domains by HTTPS/HTTP, and puts redirects last; release details and duplicate
-domain lines are omitted. Removal safeguards are unchanged. Run `flea update`
+domain lines are omitted. Removal safeguards are unchanged. Run `itsy update`
 to install the CLI.
 
 The bundled Contact app and deployment protocol 23 are unchanged from 0.9.0;
 this CLI update does not require upgrading a protocol-23 server. When upgrading
 from a pre-0.9.0 server, update the shared server with
-`flea update-server` before deploying sites that use the new runtime, and update
+`itsy update-server` before deploying sites that use the new runtime, and update
 existing sites from the current starter where their templates changed. The
-top-level `contact` settings and the `/_flea/contact` route are replaced by
+top-level `contact` settings and the `/_itsy/contact` route are replaced by
 `apps.contact` with a configured `mount`; there is no alias or automatic
 migration, and old settings are rejected rather than converted. Starter Contact
 pages use the mount (for example `/contact`) with a mount-relative `thank-you`
@@ -389,9 +355,9 @@ curl -fsSL https://itsykit.dev/install.sh | bash
 ```
 
 The installer detects macOS/Linux and processor, downloads over HTTPS, checks
-SHA-256 and executable version, and installs without sudo to `~/.local/bin/flea`.
+SHA-256 and executable version, and installs without sudo to `~/.local/bin/itsy`.
 If needed it prints a PATH export to add to your shell profile; it never edits
-the profile. `FLEA_INSTALL_DIR` may specify another absolute user-owned directory.
+the profile. `ITSY_INSTALL_DIR` may specify another absolute user-owned directory.
 Required V1 platforms are Apple Silicon macOS and x86-64 Linux. Other platforms
 must pass native verification before being included in published metadata.
 
@@ -407,20 +373,20 @@ For 0.8.0, update existing sites' `site/admin/_toolbar.html` from the current
 starter alongside the executable. Its edit-row wrapper is required for the new
 sliding toolbar. Preserve each site's custom layouts and content.
 
-`flea update` updates only the local CLI and embedded Linux servers. Downloads
+`itsy update` updates only the local CLI and embedded Linux servers. Downloads
 are bounded and checked for checksum, platform and version before replacement.
 Failed validation preserves the installed CLI; newer local versions are not
 downgraded. Remote servers change only when you explicitly run this from a site:
 
 ```sh
-flea update-server
+itsy update-server
 ```
 
 This uses the branch's SSH destination and confirms before restarting all sites
-on that server. Interrupted updates use `flea update-server --recover`.
-There is no `flea upgrade` alias. See [Recovery](recovery.md) for boundaries.
+on that server. Interrupted updates use `itsy update-server --recover`.
+There is no `itsy upgrade` alias. See [Recovery](recovery.md) for boundaries.
 
-Both local installation paths use `.flea-install.lock` in the destination.
+Both local installation paths use `.itsy-install.lock` in the destination.
 After an interruption, confirm no installer/updater is running before removing
 that empty directory. Neither path edits shell profiles or remote servers.
 

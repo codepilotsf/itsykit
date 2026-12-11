@@ -74,8 +74,8 @@ func writeExecutable(t *testing.T, root, name string) {
 }
 
 func TestCustomAppRegistration(t *testing.T) {
-	valid := `{"app":{"site_name":"Test"},"apps":{"demo":{"mount":"/demo"}}}`
-	validManifest := manifest("demo", "1.0.0", 2, "demo")
+	valid := `{"app":{"site_name":"Test"},"apps":{"demo":{"path":"/demo","source":"demo"}}}`
+	validManifest := manifest("demo", "1.0.0", 3, "demo")
 
 	load := func(t *testing.T, settings, man string, executable bool, page bool) error {
 		t.Helper()
@@ -104,20 +104,20 @@ func TestCustomAppRegistration(t *testing.T) {
 		executable bool
 		page       bool
 	}{
-		{"name mismatch", valid, manifest("other", "1.0.0", 2, "demo"), true, true},
-		{"protocol mismatch", valid, manifest("demo", "1.0.0", 1, "demo"), true, true},
-		{"missing version", valid, manifest("demo", "", 2, "demo"), true, true},
-		{"unknown manifest key", valid, fmt.Sprintf(`{"name":"demo","version":"1.0.0","protocol":2,"executable":{%q:"demo"},"url":"http://x"}`, testPlatform), true, true},
-		{"path executable", valid, manifest("demo", "1.0.0", 2, "../demo"), true, true},
-		{"missing platform", valid, fmt.Sprintf(`{"name":"demo","version":"1.0.0","protocol":2,"executable":{"plan9-386":"demo"}}`), true, true},
+		{"name mismatch", valid, manifest("other", "1.0.0", 3, "demo"), true, true},
+		{"protocol mismatch", valid, manifest("demo", "1.0.0", 2, "demo"), true, true},
+		{"missing version", valid, manifest("demo", "", 3, "demo"), true, true},
+		{"unknown manifest key", valid, fmt.Sprintf(`{"name":"demo","version":"1.0.0","protocol":3,"executable":{%q:"demo"},"url":"http://x"}`, testPlatform), true, true},
+		{"path executable", valid, manifest("demo", "1.0.0", 3, "../demo"), true, true},
+		{"missing platform", valid, fmt.Sprintf(`{"name":"demo","version":"1.0.0","protocol":3,"executable":{"plan9-386":"demo"}}`), true, true},
 		{"missing executable", valid, validManifest, false, true},
 		{"missing package", valid, "", false, true},
 		{"missing page", valid, validManifest, true, false},
-		{"duplicate field", valid, fmt.Sprintf(`{"name":"demo","version":"1.0.0","protocol":2,"executable":{%q:"demo"},"protocol":2}`, testPlatform), true, true},
-		{"uppercase field", valid, fmt.Sprintf(`{"NAME":"demo","version":"1.0.0","protocol":2,"executable":{%q:"demo"}}`, testPlatform), true, true},
+		{"duplicate field", valid, fmt.Sprintf(`{"name":"demo","version":"1.0.0","protocol":3,"executable":{%q:"demo"},"protocol":3}`, testPlatform), true, true},
+		{"uppercase field", valid, fmt.Sprintf(`{"NAME":"demo","version":"1.0.0","protocol":3,"executable":{%q:"demo"}}`, testPlatform), true, true},
 		{"trailing bytes", valid, validManifest + "x", true, true},
-		{"email on custom app", `{"app":{"site_name":"Test"},"apps":{"demo":{"mount":"/demo","email":{"to":"owner@example.test"}}}}`, validManifest, true, true},
-		{"reserved name", `{"app":{"site_name":"Test"},"apps":{"data":{"mount":"/demo"}}}`, manifest("data", "1", 2, "demo"), true, true},
+		{"email on custom app", `{"app":{"site_name":"Test"},"apps":{"demo":{"path":"/demo","source":"demo","email":{"to":"owner@example.test"}}}}`, validManifest, true, true},
+		{"reserved name", `{"app":{"site_name":"Test"},"apps":{"data":{"path":"/demo","source":"demo"}}}`, manifest("data", "1", 3, "demo"), true, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if err := load(t, tc.settings, tc.manifest, tc.executable, tc.page); err == nil {
@@ -157,11 +157,11 @@ func TestCustomAppRegistration(t *testing.T) {
 // wrong native format, and hardlinks on any declared artifact or on the manifest
 // itself all fail closed at load.
 func TestAppPackageRejectsUnsafeArtifacts(t *testing.T) {
-	valid := `{"app":{"site_name":"Test"},"apps":{"demo":{"mount":"/demo"}}}`
+	valid := `{"app":{"site_name":"Test"},"apps":{"demo":{"path":"/demo","source":"demo"}}}`
 	load := func(t *testing.T) error {
 		root := fixture(t)
 		put(t, root, "itsy.config.json", valid)
-		put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 2, "demo"))
+		put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 3, "demo"))
 		put(t, root, "demo/index.html", "Form")
 		writeExecutable(t, root, "itsy/apps/demo/demo")
 		_, err := Load(root)
@@ -174,7 +174,7 @@ func TestAppPackageRejectsUnsafeArtifacts(t *testing.T) {
 	// app.json is reserved and is never a valid executable filename.
 	root := fixture(t)
 	put(t, root, "itsy.config.json", valid)
-	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 2, "app.json"))
+	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 3, "app.json"))
 	put(t, root, "demo/index.html", "Form")
 	if _, err := Load(root); err == nil {
 		t.Fatal("reserved app.json accepted as an executable")
@@ -183,7 +183,7 @@ func TestAppPackageRejectsUnsafeArtifacts(t *testing.T) {
 	// A declaration whose bytes are not the platform's native format is refused.
 	root = fixture(t)
 	put(t, root, "itsy.config.json", valid)
-	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 2, "demo"))
+	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 3, "demo"))
 	put(t, root, "demo/index.html", "Form")
 	if err := os.WriteFile(filepath.Join(root, "itsy", "apps", "demo", "demo"), []byte("#!/bin/sh\nexit 0\n"), 0755); err != nil {
 		t.Fatal(err)
@@ -195,7 +195,7 @@ func TestAppPackageRejectsUnsafeArtifacts(t *testing.T) {
 	// A hardlink on a non-selected declared artifact is still refused.
 	root = fixture(t)
 	put(t, root, "itsy.config.json", valid)
-	put(t, root, "itsy/apps/demo/app.json", fmt.Sprintf(`{"name":"demo","version":"1.0.0","protocol":2,"executable":{%q:"demo",%q:"demo-plan9"}}`, testPlatform, "plan9-386"))
+	put(t, root, "itsy/apps/demo/app.json", fmt.Sprintf(`{"name":"demo","version":"1.0.0","protocol":3,"executable":{%q:"demo",%q:"demo-plan9"}}`, testPlatform, "plan9-386"))
 	put(t, root, "demo/index.html", "Form")
 	writeExecutable(t, root, "itsy/apps/demo/demo")
 	if err := os.WriteFile(filepath.Join(root, "itsy", "apps", "demo", "demo-plan9"), []byte("#!/bin/sh\n"), 0755); err != nil {
@@ -211,7 +211,7 @@ func TestAppPackageRejectsUnsafeArtifacts(t *testing.T) {
 	// A hardlinked manifest is refused.
 	root = fixture(t)
 	put(t, root, "itsy.config.json", valid)
-	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 2, "demo"))
+	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 3, "demo"))
 	put(t, root, "demo/index.html", "Form")
 	writeExecutable(t, root, "itsy/apps/demo/demo")
 	if err := os.Link(filepath.Join(root, "itsy", "apps", "demo", "app.json"), filepath.Join(root, "_manifest-link")); err != nil {
@@ -229,8 +229,8 @@ func TestAppStorageIsStableRuntimeState(t *testing.T) {
 	releaseA := fixture(t)
 	releaseB := fixture(t)
 	for _, root := range []string{releaseA, releaseB} {
-		put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"demo":{"mount":"/demo"}}}`)
-		put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 2, "demo"))
+		put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"demo":{"path":"/demo","source":"demo"}}}`)
+		put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 3, "demo"))
 		put(t, root, "demo/index.html", "Form")
 		writeExecutable(t, root, "itsy/apps/demo/demo")
 	}
@@ -265,8 +265,8 @@ func TestAppStorageIsStableRuntimeState(t *testing.T) {
 // process.
 func TestChangedPackageFailsClosed(t *testing.T) {
 	root := fixture(t)
-	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"demo":{"mount":"/demo"}}}`)
-	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 2, "demo"))
+	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"demo":{"path":"/demo","source":"demo"}}}`)
+	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 3, "demo"))
 	put(t, root, "demo/index.html", "Form")
 	writeExecutable(t, root, "itsy/apps/demo/demo")
 	p := mustLoad(t, root)
@@ -289,8 +289,8 @@ func TestChangedPackageFailsClosed(t *testing.T) {
 // swapped through its other name after validation, fails closed at load.
 func TestAppPackageHardlinkRejected(t *testing.T) {
 	root := fixture(t)
-	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"demo":{"mount":"/demo"}}}`)
-	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 2, "demo"))
+	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"demo":{"path":"/demo","source":"demo"}}}`)
+	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 3, "demo"))
 	put(t, root, "demo/index.html", "Form")
 	writeExecutable(t, root, "itsy/apps/demo/demo")
 	if err := os.Link(filepath.Join(root, "itsy", "apps", "demo", "demo"), filepath.Join(root, "_second-link")); err != nil {

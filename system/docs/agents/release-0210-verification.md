@@ -9,13 +9,13 @@ then chose to preserve existing customer designs and update only Atlas’s previ
 Framework executable source: `04669d71d988b0425571834426f7a678723bb5ff` on `main`, pushed to the
 private framework repository. Immutable tag `v0.21.0` selects that tested source. Website source `6affc545`
 activates the approved naming/domain cutover, installer and 0.21.0 channel on both
-`main` and `t3/reframe-flea-html-focus`. Historical version directories are unchanged.
+`main` and `t3/reframe-itsy-html-focus`. Historical version directories are unchanged.
 
 Native Linux AMD64 used `go version go1.26.9 linux/amd64`. The final candidate passed:
 
 - `CI_COMMIT_TAG=v0.21.0 bash scripts/release.sh server amd64` and the matching
   `client amd64` script: full tests, full race tests, vet and native builds.
-- Both runs enabled the documented `FLEA_TEST_BROWSER` workflow with Kirin's
+- Both runs enabled the documented `ITSY_TEST_BROWSER` workflow with Kirin's
   installed Chromium headless shell. Editor, media, collection, navigation,
   development and diagnostic browser checks passed on the final candidate.
 - `bash scripts/build.sh`, real Contact bundle checks and verified extraction of
@@ -51,7 +51,7 @@ The final Mac executable passed ad-hoc signature verification. Its public hash i
 1dcde316b29933b7e88882eef9dbee0a56cba3f5dc15cba367831bd6b1ee5e2a  itsy-darwin-arm64
 ```
 
-Canonical and retired `flea-*` artifact aliases are byte-identical and have
+Canonical and retired `itsy-*` artifact aliases are byte-identical and have
 separate regular files/checksum entries. All four public binaries matched the
 manifest over HTTPS before channel activation. The 0.20.5 manifest remains
 available. Both native platforms then passed actual public fresh install,
@@ -59,7 +59,7 @@ reinstall, `new`/`status`, retired-command stop, update from the released 0.20.5
 binary, second-update conversion/prominent notice and already-current checks.
 The normal Mac and Kirin CLIs match these public hashes. The Mac’s original CLI
 is retained privately and its interactive shell resolves the new `itsy` and
-retired `flea` entries in `~/.local/bin`.
+retired `itsy` entries in `~/.local/bin`.
 
 The ARM64 Linux server is cross-compiled, without native ARM64 acceptance.
 No Linux ARM64 CLI was built or published. Tag pipeline 843 is pending runners;
@@ -67,18 +67,18 @@ completed native manual runs supply the release evidence.
 
 ## Kirin and shared server
 
-Kirin's normal `itsy` resolves to `/home/sean/Projects/flea/bin/itsy`. Its hash
+Kirin's normal `itsy` resolves to `/home/sean/Projects/itsy/bin/itsy`. Its hash
 matches the Linux artifact above. The prior CLI is retained privately. Existing
-`flea` remains available for the notice and exact `flea update` exception.
-Actual `flea status` prints the notice and stops with status 2. Actual
-`flea update` prints the strong rename notice and handles the already-current
+`itsy` remains available for the notice and exact `itsy update` exception.
+Actual `itsy status` prints the notice and stops with status 2. Actual
+`itsy update` prints the strong rename notice and handles the already-current
 0.21.0 CLI successfully.
 
 The supported `itsy update-server` flow upgraded `root@itsykit.dev` from
 0.20.3/protocol 28 to 0.21.0/protocol 29. The installed server hash matches the
 native AMD64 artifact above. It validated all existing sites before the swap,
 retained the prior executable, restarted successfully and left no pending journal.
-The existing service/account/paths remain under their Flea names for compatibility.
+The existing service/account/paths remain under their ItsyKit names for compatibility.
 
 The 320 MiB service memory target and active 1 GiB swap were preserved. Admin
 operations used the same memory target and task-private disk-backed temporary

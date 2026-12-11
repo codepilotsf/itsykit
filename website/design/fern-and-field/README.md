@@ -6,11 +6,11 @@ reused for the planned overview video.
 
 ## Recreate the example
 
-1. Create a separate temporary project with `flea new fern-and-field --skip-git`.
+1. Create a separate temporary project with `itsy new fern-and-field --skip-git`.
 2. Copy this folder's `main.layout.html` and `index.html` into that project's
    `site/`, `nursery.css` into `site/css/`, and `nursery.jpg` into `site/images/`.
    Keep the other generated starter files.
-3. Run `flea dev -port 3101`. Use Fern & Field as the site name and
+3. Run `itsy dev -port 3101`. Use Fern & Field as the site name and
    `hello@fernandfield.example` as its fictional owner. Keep local email preview
    enabled. No mail is sent and no external account is needed.
 4. Sign in at `/admin` using the local preview code. Click the heading and change
@@ -33,7 +33,7 @@ using this poster, visible controls, and captions.
 
 `nursery.jpg` was generated with the built-in image-generation tool on
 September 30, 2026. Only the photograph is generated; the nursery layout and
-editing UI in the screenshots are rendered HTML and the real Flea editor.
+editing UI in the screenshots are rendered HTML and the real ItsyKit editor.
 
 Final generation prompt:
 

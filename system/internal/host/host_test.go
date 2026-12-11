@@ -51,8 +51,8 @@ func TestHostRoutesWithoutDevelopmentFeatures(t *testing.T) {
 		body       string
 	}{
 		{"example.test", "/", 200, "Host test"}, {"EXAMPLE.TEST:8080", "/", 200, "Host test"},
-		{"example.test", "/missing", 404, "Custom missing"}, {"example.test", "/_flea/reload", 404, "Custom missing"},
-		{"example.test", "/_flea/email-preview/123456", 404, "Custom missing"},
+		{"example.test", "/missing", 404, "Custom missing"}, {"example.test", "/_itsy/reload", 404, "Custom missing"},
+		{"example.test", "/_itsy/email-preview/123456", 404, "Custom missing"},
 		{"other.test", "/", 404, "404 page not found"}, {"localhost", HealthPath, 200, `"status":"ready"`},
 	} {
 		r := httptest.NewRequest("GET", test.path, nil)

@@ -195,9 +195,9 @@ preserved. No source merge into main is implied by the release branch/tag.
 
 - Private Blog rollout 0.15.0 / protocol 25 completed from `e690ab7`; the matching
   local Linux ARM64 CLI is installed. Seven backups and the old executable remain
-  at `/var/backups/flea-blog-015-20261013`. All eleven HTTPS homepages are healthy,
+  at `/var/backups/itsy-blog-015-20261013`. All eleven HTTPS homepages are healthy,
   configuration/content/media/CSS fingerprints match, and recovery is clear.
-  [MR 6](https://gitlab.codepilot.com/sean-schertell/flea/-/merge_requests/6) is
+  [MR 6](https://gitlab.codepilot.com/sean-schertell/itsy/-/merge_requests/6) is
   draft/open; that private rollout did not merge, tag or publish public artifacts.
   Its public channel was 0.13.0; the subsequent 0.15.1 publication is recorded above. See [Blog verification](blog-verification.md). Existing sites need
   explicit Blog template/config adoption; custom layouts were not changed.
@@ -210,7 +210,7 @@ preserved. No source merge into main is implied by the release branch/tag.
   of 11 obsolete theme mappings across seven sites after verifying every saved
   theme matched source CSS. Root-only backups retain the original config,
   executable and seven site backups in
-  `/var/backups/flea-theme-removal-014-20261013`. The standard `flea update-server`
+  `/var/backups/itsy-theme-removal-014-20261013`. The standard `itsy update-server`
   path completed, active binary hash matches the verified bundle, all eleven
   HTTPS hostnames respond successfully, content/CSS hashes and routing/TLS/release/
   download/commit mappings are preserved, and recovery journals are clear.
@@ -250,7 +250,7 @@ preserved. No source merge into main is implied by the release branch/tag.
 
 - Version 0.10.0 is published. Framework `d6a7f7c`, tag `v0.10.0`; website
   `b95eabb`, activation `20261005-203837-d9261af00e49e2d96f2fd52f`. The CLI
-  renames `flea server sites` to `flea server list` and prompts for the server
+  renames `itsy server sites` to `itsy server list` and prompts for the server
   login when the SSH target is omitted. Public Mac/Linux hashes, fresh install,
   reinstall, 0.9.0-to-0.10.0 update and already-current checks passed on Mac ARM64
   and native unprivileged Linux AMD64. All four sites are healthy, content and

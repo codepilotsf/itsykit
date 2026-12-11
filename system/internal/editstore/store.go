@@ -93,7 +93,7 @@ func (s *Store) Read() (editor.Document, error) {
 	if err != nil {
 		return editor.Document{}, err
 	}
-	return editor.Document{BlogMount: p.Apps["blog"].Mount, Store: p.Content, Version: p.EditingVersion()}, nil
+	return editor.Document{BlogMount: p.Apps["blog"].Path, Store: p.Content, Version: p.EditingVersion()}, nil
 }
 func (s *Store) Save(u editor.Update) error {
 	unlock, err := s.lock()

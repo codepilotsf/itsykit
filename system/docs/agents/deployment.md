@@ -12,7 +12,7 @@ obtain authorization before applying host changes or publishing.
 
 `itsy update` changes only the local CLI and bundled servers using bounded HTTPS
 downloads, checksum/platform/version checks and same-directory replacement.
-It shares `.flea-install.lock` with the installer. Preserve the old executable on
+It shares `.itsy-install.lock` with the installer. Preserve the old executable on
 failed validation. `itsy update-server` explicitly updates the remote executable;
 never add an `upgrade` alias or trigger remote updates from local updates.
 After confirmation, update/recovery shows a simple terminal spinner through
@@ -70,21 +70,21 @@ under /var/backups before recreating an empty installation; refuse symlinked
 paths and retain the service account. This is not an in-place upgrade.
 Before any reset/install changes, check TCP/UDP 80 and 443 on IPv4/IPv6.
 Only confirmed reinstall may exempt the systemd MainPID whose /proc executable
-is /usr/local/bin/flea-server. PID 1 is also exempt for TCP only when the exact
-canonical flea.socket is active at its expected path, with no drop-ins or pending
+is /usr/local/bin/itsy-server. PID 1 is also exempt for TCP only when the exact
+canonical itsy.socket is active at its expected path, with no drop-ins or pending
 daemon reload. Reject unknown owners, other PIDs, UDP owners and failed checks.
 Never stop another service. Recheck after stopping ItsyKit and its socket unit.
 
-The initial persistent host binds :80, uses /etc/flea/server.json,
+The initial persistent host binds :80, uses /etc/itsy/server.json,
 and has no sites by default. Config maps hostnames to absolute site roots.
 It uses site.NewProductionServer: no development reload script/endpoint, watcher,
 or icon fetching. Config/site edits require restart. TLS is opt-in per domain.
 Aliases for the same release must select the same content snapshot and share one
 loaded handler. Reject conflicting alias content paths instead of choosing arbitrarily.
-Setup installs and enables flea.service and flea.socket. Systemd owns both web
+Setup installs and enables itsy.service and itsy.socket. Systemd owns both web
 listeners and passes them to the non-root service, which has an empty capability
-bounding set and requires the socket unit. Restart only flea.service for ordinary
-activation, recovery and updates: restarting flea.socket closes the ports.
+bounding set and requires the socket unit. Restart only itsy.service for ordinary
+activation, recovery and updates: restarting itsy.socket closes the ports.
 The server validates the inherited descriptors without falling back to binding.
 Both ports remain reserved even with HTTPS disabled; TLS handshakes are then
 rejected promptly without issuing certificates. Standalone serving still binds
@@ -227,7 +227,7 @@ declares. Validate the actual packaged snapshot locally and the extracted releas
 remotely. Reject symlinks, hard links, special files, duplicate/traversing
 archive paths, and releases exceeding 256 MiB or 10,000 entries. A malformed app
 manifest or an archive containing an unlisted package file fails extraction.
-App executables are extracted mode 0555 so the `flea` service user can read and
+App executables are extracted mode 0555 so the `itsy` service user can read and
 execute them without owning the root-owned release tree; package directories stay
 administrator-owned. Custom-app storage is stable per-site runtime state outside
 the release, so it is never packaged and survives a release change; it is not
@@ -256,12 +256,12 @@ and WWW alias using the server resolver and fail on lookup errors, no answers,
 or any mismatched A/AAAA address. Expected IPs default to non-loopback server
 interfaces; explicitly saved expected_ips supports NAT/proxies. IP destinations
 skip DNS. No public reachability guarantee is implied by this resolver check.
-Use fresh releases under /var/lib/flea/sites/<name>/releases/<id> and absolute
+Use fresh releases under /var/lib/itsy/sites/<name>/releases/<id> and absolute
 config paths, without current symlinks. Move all aliases of a site together and
 refuse hostnames owned by another site. Preserve unrelated sites and old releases.
 Activation locks operations, journals the prior config, atomically replaces
 server.json, restarts, and probes the active revision/hostname. Failure restores
-the prior config; interrupted operations require flea-server -recover.
+the prior config; interrupted operations require itsy-server -recover.
 Retain releases and server.previous.json; rollback uses per-site history receipts.
 Automatic pruning is deferred.
 Normal deployment preserves live Blog posts and cover photos by stable ID and
@@ -282,7 +282,7 @@ and explicit terms acceptance. No IP/wildcard certificates or custom production
 ACME endpoints yet. Keep HTTP :80 and HTTPS :443 for ACME, redirect enabled
 domains with 308, preserve path/query, and keep generic readiness on HTTP.
 Reject TLS Host/SNI mismatches. Tests use a local CA without weakening production
-verification. Keep certificates in /var/lib/flea/certs (flea-owned 0700);
+verification. Keep certificates in /var/lib/itsy/certs (itsy-owned 0700);
 the data parent and releases are root-owned. Only certificates, managed content
 and private runtime directories and the precreated deployment lock are writable
 by the service.
@@ -299,7 +299,7 @@ typing the exact name; when the site name is omitted, it lists the managed sites
 and asks for one by its exact name.
 
 Removal is unregister/offline only: it deletes no files. Site files remain under
-`/var/lib/flea/sites/<name>` and cached certificates under `/var/lib/flea/certs`,
+`/var/lib/itsy/sites/<name>` and cached certificates under `/var/lib/itsy/certs`,
 but retained content is not restored automatically.
 Re-deploying the same stable name starts from the current project; because
 content lookup follows active routing, it cannot recover content left behind.
@@ -336,7 +336,7 @@ restart/probe and failure rollback paths. The prior config is journaled to
 `deploy.pending.json` before replacement; a failure restores it. Config activation
 restarts only the shared service, preserving systemd's listening sockets on
 converted installations. An interrupted removal is recovered with
-`sudo flea-server -recover`, exactly like
+`sudo itsy-server -recover`, exactly like
 an interrupted deployment. Removing the last site is supported and probes generic
 server readiness. Removal never prunes retained content or media.
 

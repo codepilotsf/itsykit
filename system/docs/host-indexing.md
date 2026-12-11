@@ -1,6 +1,6 @@
 # Hostname indexing policy
 
-Flea can send `X-Robots-Tag: noindex, nofollow` for an explicitly configured
+ItsyKit can send `X-Robots-Tag: noindex, nofollow` for an explicitly configured
 hostname while serving the same website release on another hostname without that
 restriction. Website templates, app globals and content stay identical. This is
 cooperative search indexing control, not authentication or a private preview.
@@ -16,8 +16,8 @@ After the matching client/server is installed, configure an already registered
 managed hostname over SSH, from any directory:
 
 ```sh
-flea server indexing root@server staging.example.com noindex
-flea server list root@server
+itsy server indexing root@server staging.example.com noindex
+itsy server list root@server
 ```
 
 The command shows the current site and its aliases, asks you to type the exact
@@ -27,13 +27,13 @@ restarts the shared service, briefly interrupting other sites. It checks the
 reviewed site state again under the deployment lock, validates the candidate,
 journals the previous config, restarts and verifies a fresh readiness revision.
 Failure restores the previous config; interrupted changes use
-`sudo flea-server -recover` on the server. Pending deployment or executable
+`sudo itsy-server -recover` on the server. Pending deployment or executable
 recovery blocks the change.
 
 To stop adding the framework restriction to one hostname:
 
 ```sh
-flea server indexing root@server staging.example.com allow
+itsy server indexing root@server staging.example.com allow
 ```
 
 `allow` does not emit `index, follow` or remove owner-authored headers or robots
@@ -42,20 +42,20 @@ or staging classification. Use an exact lowercase registered hostname without a
 port, trailing dot or wildcard. Unregistered hosts and other modes are rejected.
 Configure each alias separately, including a WWW redirect source if needed.
 
-`flea server list` shows the effective policy for every hostname, including the
-default `allow`. `flea status` shows the remote site's effective policies after
+`itsy server list` shows the effective policy for every hostname, including the
+default `allow`. `itsy status` shows the remote site's effective policies after
 checking its saved branch destination. These commands are read-only.
 
 ## Server configuration
 
-The optional `indexing` map belongs to `/etc/flea/server.json`, alongside `sites`:
+The optional `indexing` map belongs to `/etc/itsy/server.json`, alongside `sites`:
 
 ```json
 {
   "listen": ":80",
   "sites": {
-    "staging.example.com": "/var/lib/flea/sites/example/releases/RELEASE",
-    "example.com": "/var/lib/flea/sites/example/releases/RELEASE"
+    "staging.example.com": "/var/lib/itsy/sites/example/releases/RELEASE",
+    "example.com": "/var/lib/itsy/sites/example/releases/RELEASE"
   },
   "indexing": {
     "staging.example.com": "noindex",
@@ -67,17 +67,17 @@ The optional `indexing` map belongs to `/etc/flea/server.json`, alongside `sites
 This illustrates the schema; use the supported SSH command on installed servers
 for locking, validation and recovery. Every policy key must be a registered host.
 Existing configs without `indexing` load with unchanged behavior. The policy is
-absent from `.flea.config.json`, portable releases and site backups. Branch
+absent from `itsy.config.json`, portable releases and site backups. Branch
 mapping settings do not set or reset it. Protocol 27 prevents an older client
 from silently dropping the map through a typed config rewrite. There are no
 legacy aliases, format migrations or an arbitrary response-header configuration.
 
-Requests use Flea's existing Host normalization and registration check. Forwarded
+Requests use ItsyKit's existing Host normalization and registration check. Forwarded
 headers and URL parameters cannot choose another policy. The outer host response
 writer enforces the header at writes and flushes without buffering the body.
 Aliases can share a cached site handler and keep separate policies. HTML, assets,
 media, app responses, errors, managed downloads and HTTP/WWW redirects receive the
-restriction, including GET and HEAD. Readiness at `/_flea/health` retains its
+restriction, including GET and HEAD. Readiness at `/_itsy/health` retains its
 existing body, headers, method handling and unknown-host behavior. Existing TLS
 allowlist and Host/SNI rejection checks stay in place.
 
@@ -123,14 +123,14 @@ Use the same ordering for a future rollout:
 
 1. Review the change. Complete release verification for a new minor release and
    install its matching client and server through the supported release and
-   `flea update-server` process, with separate authorization. Keep the website's
+   `itsy update-server` process, with separate authorization. Keep the website's
    existing `app.prevent_indexing` and conditional robots meta protection.
-2. Inspect `flea server list root@example.com`. Configure only the already
+2. Inspect `itsy server list root@example.com`. Configure only the already
    registered staging hostname:
 
    ```sh
-   flea server indexing root@example.com staging.codepilot.com noindex
-   flea server list root@example.com
+   itsy server indexing root@example.com staging.codepilot.com noindex
+   itsy server list root@example.com
    curl -sSI https://staging.codepilot.com/
    curl -sS -D - https://staging.codepilot.com/robots.txt
    ```

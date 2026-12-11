@@ -20,8 +20,8 @@ func (m Manager) prepareMedia(source, content string, store *snips.Store) error 
 	if err := realDirs(filepath.Dir(root), []string{"media"}); err != nil {
 		return err
 	}
-	if m.ConfigPath == "/etc/flea/server.json" {
-		account, err := user.Lookup("flea")
+	if m.ConfigPath == "/etc/itsy/server.json" {
+		account, err := user.Lookup("itsy")
 		if err != nil {
 			return err
 		}

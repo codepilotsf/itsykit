@@ -23,8 +23,8 @@ func TestSessionOnRedirectCommitsCookie(t *testing.T) {
 	const token = "session-token-0123456789abcdef"
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		if r.URL.Path == "/_flea/handshake" {
-			io.WriteString(w, `{"name":"contact","version":"1","protocol":2}`)
+		if r.URL.Path == "/_itsy/handshake" {
+			io.WriteString(w, `{"name":"contact","version":"1","protocol":3}`)
 			return
 		}
 		if r.Method == "GET" {
@@ -57,7 +57,7 @@ func TestSessionOnRedirectCommitsCookie(t *testing.T) {
 	if w.Code != 303 || w.Header().Get("Location") != "/s/next" {
 		t.Fatalf("redirect: %d %q", w.Code, w.Header().Get("Location"))
 	}
-	cookie := cookieNamed(w, "__Host-flea-session-contact")
+	cookie := cookieNamed(w, "__Host-itsy-session-contact")
 	if cookie == nil || cookie.Value != token || cookie.MaxAge != 300 {
 		t.Fatalf("session cookie not committed with redirect: %v", w.Result().Cookies())
 	}
@@ -76,7 +76,7 @@ func TestSessionCookieIsolation(t *testing.T) {
 		t.Fatal("sites share a session cookie name")
 	}
 	prod := NewProductionServer(first.project, nil)
-	if got := prod.sessionCookieName("alpha"); got != "__Host-flea-session-alpha" {
+	if got := prod.sessionCookieName("alpha"); got != "__Host-itsy-session-alpha" {
 		t.Fatalf("production cookie name %q", got)
 	}
 }

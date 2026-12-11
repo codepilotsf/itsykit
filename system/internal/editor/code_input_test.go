@@ -56,9 +56,9 @@ func TestAdminReloadCSP(t *testing.T) {
 }
 
 func TestCodeInputBrowser(t *testing.T) {
-	browser := os.Getenv("FLEA_TEST_BROWSER")
+	browser := os.Getenv("ITSY_TEST_BROWSER")
 	if browser == "" {
-		t.Skip("set FLEA_TEST_BROWSER")
+		t.Skip("set ITSY_TEST_BROWSER")
 	}
 	checks := `const out=document.createElement('output');out.id='result';try {
  const boxes=[...document.querySelectorAll('.code-input input')], original=document.querySelector('[name=code]');

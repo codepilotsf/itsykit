@@ -13,12 +13,11 @@ version=$(itsy_version)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Installer packages require a stable numeric version.' >&2; exit 1; }
 test -x bin/itsy
 [[ $(bin/itsy version) == "ItsyKit $version" ]] || { echo 'Rebuild bin/itsy for this version first.' >&2; exit 1; }
-stage=$(mktemp -d "${TMPDIR:-/tmp}/flea-package.XXXXXX")
+stage=$(mktemp -d "${TMPDIR:-/tmp}/itsy-package.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/root/usr/local/bin" dist
 cp -X bin/itsy "$stage/root/usr/local/bin/itsy"
 chmod 755 "$stage/root/usr/local/bin/itsy"
-ln -s itsy "$stage/root/usr/local/bin/flea"
 args=()
 if [[ -n "${APPLICATION_IDENTITY:-}" ]]; then
   codesign --force --options runtime --timestamp --sign "$APPLICATION_IDENTITY" "$stage/root/usr/local/bin/itsy"

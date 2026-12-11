@@ -105,7 +105,7 @@ func configureEmailFlow(ctx context.Context, directory string, in io.Reader, out
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if err := localenv.Save(directory, map[string]string{"RESEND_API_KEY": s.APIKey, "FLEA_EMAIL_NAME": s.Name, "FLEA_EMAIL_FROM": s.From}, []string{"RESEND_API_KEY", "FLEA_EMAIL_NAME", "FLEA_EMAIL_FROM"}); err != nil {
+	if err := localenv.Save(directory, map[string]string{"RESEND_API_KEY": s.APIKey, "ITSY_EMAIL_NAME": s.Name, "ITSY_EMAIL_FROM": s.From}, []string{"RESEND_API_KEY", "ITSY_EMAIL_NAME", "ITSY_EMAIL_FROM"}); err != nil {
 		return err
 	}
 	fmt.Fprintln(out, ".env updated.")

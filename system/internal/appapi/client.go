@@ -7,10 +7,9 @@ import (
 	"fmt"
 	"io"
 	"mime"
-	"net"
 	"net/http"
 	"net/url"
-	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -18,27 +17,35 @@ import (
 var ErrUnavailable = fmt.Errorf("This app is temporarily unavailable. Please try again later.")
 var totalCalls = make(chan struct{}, 64)
 
+// AcquireGlobalSlot reserves one of the process-wide 64 in-flight app calls so
+// local one-shot binaries and external HTTP services share one concurrency bound.
+func AcquireGlobalSlot() (func(), bool) {
+	select {
+	case totalCalls <- struct{}{}:
+		return func() { <-totalCalls }, true
+	default:
+		return nil, false
+	}
+}
+
 type Client struct {
 	base                      url.URL
 	name, token               string
 	http                      *http.Client
 	slots                     chan struct{}
 	ready                     atomic.Bool
+	handshakeMu               sync.Mutex
 	timeout, handshakeTimeout time.Duration
 }
 
 // New accepts an administrator-provisioned service origin, never visitor data.
 // Credentials are supplied separately, not included in URLs or site JSON.
 func New(endpoint, name, token string) (*Client, error) {
-	u, err := url.Parse(endpoint)
-	if err != nil || u.Hostname() == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.Opaque != "" {
-		return nil, fmt.Errorf("app URL must be a service origin without credentials, path, query or fragment")
+	u, err := ValidateEndpoint(endpoint)
+	if err != nil {
+		return nil, err
 	}
-	ip := net.ParseIP(u.Hostname())
-	if u.Scheme != "https" && !(u.Scheme == "http" && ip != nil && ip.IsLoopback()) {
-		return nil, fmt.Errorf("app URL requires HTTPS or an explicit loopback IP")
-	}
-	if !ValidName(name) || len(token) < 32 || len(token) > 256 || strings.IndexFunc(token, func(r rune) bool { return r < 33 || r > 126 }) >= 0 {
+	if !ValidName(name) || !ValidToken(token) {
 		return nil, fmt.Errorf("app name or private credential is invalid")
 	}
 	transport := http.DefaultTransport.(*http.Transport).Clone()
@@ -52,6 +59,23 @@ func New(endpoint, name, token string) (*Client, error) {
 
 func (c *Client) Close() { c.ready.Store(false); c.http.CloseIdleConnections() }
 
+func (c *Client) Ready() bool { return c.ready.Load() }
+
+// EnsureReady verifies the remote service handshake if not yet ready.
+// Concurrent callers serialize on handshakeMu so startup or recovery does not
+// stampede the upstream service.
+func (c *Client) EnsureReady(ctx context.Context) error {
+	if c.ready.Load() {
+		return nil
+	}
+	c.handshakeMu.Lock()
+	defer c.handshakeMu.Unlock()
+	if c.ready.Load() {
+		return nil
+	}
+	return c.Handshake(ctx)
+}
+
 func (c *Client) call(ctx context.Context, method, route, query string, payload []byte, limit int64, timeout time.Duration, sessionToken string) (int, []byte, error) {
 	select {
 	case c.slots <- struct{}{}:
@@ -59,12 +83,11 @@ func (c *Client) call(ctx context.Context, method, route, query string, payload 
 	default:
 		return 0, nil, ErrUnavailable
 	}
-	select {
-	case totalCalls <- struct{}{}:
-		defer func() { <-totalCalls }()
-	default:
+	releaseGlobal, ok := AcquireGlobalSlot()
+	if !ok {
 		return 0, nil, ErrUnavailable
 	}
+	defer releaseGlobal()
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	u := c.base
@@ -91,6 +114,9 @@ func (c *Client) call(ctx context.Context, method, route, query string, payload 
 	}
 	response, err := c.http.Do(r)
 	if err != nil {
+		// Require a fresh handshake after a transport error so a restarted or
+		// replaced upstream service is re-verified before serving requests.
+		c.ready.Store(false)
 		return 0, nil, ErrUnavailable
 	}
 	defer response.Body.Close()
@@ -111,10 +137,10 @@ func (c *Client) Handshake(ctx context.Context) error {
 }
 
 // HandshakeIdentity verifies and returns the running service's declared
-// identity, so a caller can also compare it with the package manifest.
+// identity.
 func (c *Client) HandshakeIdentity(ctx context.Context) (Identity, error) {
 	c.ready.Store(false)
-	status, body, err := c.call(ctx, "GET", "/_flea/handshake", "", nil, HandshakeLimit, c.handshakeTimeout, "")
+	status, body, err := c.call(ctx, "GET", HandshakePath, "", nil, HandshakeLimit, c.handshakeTimeout, "")
 	var identity Identity
 	if err != nil || status != 200 || decode(body, &identity) != nil || identity.Name != c.name || identity.Protocol != Version || identity.Version == "" {
 		return Identity{}, ErrUnavailable
@@ -129,7 +155,7 @@ func (c *Client) Request(ctx context.Context, mount Mount, method, publicPath, q
 }
 
 // RequestWithSession is Request plus the app-owned session token read from
-// ItsyWeb's own cookie. The token is validated again here before it is forwarded.
+// ItsyKit's own cookie. The token is validated again here before it is forwarded.
 func (c *Client) RequestWithSession(ctx context.Context, mount Mount, method, publicPath, query string, fields map[string]any, sessionToken string) (Envelope, int, error) {
 	var empty Envelope
 	if !ValidSessionToken(sessionToken) {
@@ -144,21 +170,8 @@ func (c *Client) RequestWithSession(ctx context.Context, mount Mount, method, pu
 	}
 	var payload []byte
 	if method == "POST" {
-		if fields == nil {
-			fields = map[string]any{}
-		}
-		if _, exists := fields["_csrf"]; exists {
-			return empty, 503, ErrUnavailable
-		}
-		for _, value := range fields {
-			switch value.(type) {
-			case string, []string:
-			default:
-				return empty, 503, ErrUnavailable
-			}
-		}
-		payload, err = json.Marshal(fields)
-		if err != nil || len(payload) > 6*FormLimit {
+		payload, err = MarshalFields(fields)
+		if err != nil {
 			return empty, 503, ErrUnavailable
 		}
 	} else if fields != nil {
@@ -169,39 +182,11 @@ func (c *Client) RequestWithSession(ctx context.Context, mount Mount, method, pu
 	if err != nil || decode(body, &envelope) != nil {
 		return empty, 503, ErrUnavailable
 	}
-	// Explicit null has no protocol meaning; object/string fields must have the
-	// documented shape. Reject unsupported instructions even when empty.
 	var raw map[string]json.RawMessage
 	if json.Unmarshal(body, &raw) != nil {
 		return empty, 503, ErrUnavailable
 	}
-	for key, value := range raw {
-		// session:null is meaningful; SessionDirective validates it below.
-		if key == "session" {
-			continue
-		}
-		if string(value) == "null" {
-			return empty, 503, ErrUnavailable
-		}
-		if key == "flash" && len(value) > 4096 {
-			return empty, 503, ErrUnavailable
-		}
-		if key == "redirect" {
-			if _, err := mount.Redirect(envelope.Redirect); err != nil || status != 200 || method != "POST" {
-				return empty, 503, ErrUnavailable
-			}
-		}
-	}
-	if status != 200 && status != 422 && status != 503 {
-		return empty, 503, ErrUnavailable
-	}
-	// Validate the session instruction before any cookie can change. A session
-	// directive is accepted only on an accepted 200 response.
-	directive, err := envelope.SessionDirective()
-	if err != nil || (directive.Present && status != 200) {
-		return empty, 503, ErrUnavailable
-	}
-	if (status == 200 && (len(envelope.Invalid) != 0 || envelope.Error != "")) || (status == 422 && (len(envelope.Invalid) == 0 || envelope.Error != "")) || (status == 503 && (envelope.Error == "" || len(envelope.Invalid) != 0)) {
+	if err := ValidateEnvelope(raw, envelope, status, mount, method); err != nil {
 		return empty, 503, ErrUnavailable
 	}
 	return envelope, status, nil

@@ -37,7 +37,7 @@ func checkRemovedPageMarkup(file, source string) error {
 			continue
 		}
 		for _, a := range z.Token().Attr {
-			if a.Key == "snip" || a.Key == "multisnip" || a.Key == "flea" {
+			if a.Key == "snip" || a.Key == "multisnip" {
 				return sourceError(file, source, start, fmt.Errorf("page CMS attribute %q is no longer supported; use ordinary HTML/JSON", a.Key))
 			}
 		}

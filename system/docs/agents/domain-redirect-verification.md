@@ -11,14 +11,14 @@ Policy is declared in `website/itsy.config.json`, under each branch's
 `domain_redirects` deployment setting:
 
 - `main`: `itsykit.dev` and `www.itsykit.dev` redirect to `itsykit.dev`.
-- `t3/reframe-flea-html-focus`: `itsyweb.dev` redirects to `itsykit.dev`.
+- `t3/reframe-itsy-html-focus`: `itsyweb.dev` redirects to `itsykit.dev`.
 
 The pinned candidate CLI completed the normal `itsy update-server` transaction,
 including installed-site validation and readiness. The installed Linux AMD64
 server SHA-256 is
 `336b298236b8f56b6d993390afe8c9832af7c18a97aa1d35c3f2d5958712b6e0`.
-The existing socket-activated service was retained; both `flea.service` and
-`flea.socket` remain active. There are no pending deployment or upgrade journals.
+The existing socket-activated service was retained; both `itsy.service` and
+`itsy.socket` remain active. There are no pending deployment or upgrade journals.
 
 Normal `itsy https` activation reconciled each branch's declarations, without
 republishing website content:

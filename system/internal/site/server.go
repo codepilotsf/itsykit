@@ -70,12 +70,18 @@ func (s *Server) reload(ctx context.Context, root string, resolveIcons bool) err
 	}
 	s.reloadMu.Lock()
 	defer s.reloadMu.Unlock()
+	s.mu.RLock()
+	env := "dev"
+	if s.project != nil && s.project.Env != "" {
+		env = s.project.Env
+	}
+	s.mu.RUnlock()
 	var p *Project
 	var err error
 	if resolveIcons {
-		p, err = LoadDev(ctx, root)
+		p, err = LoadDevEnv(ctx, root, env)
 	} else {
-		p, err = Load(root)
+		p, err = LoadEnv(root, env)
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -137,10 +143,10 @@ func fingerprint(root string) string {
 	return fmt.Sprintf("%x", h.Sum(nil))
 }
 
-const reloadPath = "/_flea/reload"
+const reloadPath = "/_itsy/reload"
 
 func reloadScript(revision uint64) []byte {
-	return []byte(fmt.Sprintf(`<script>(()=>{const version=%q;setInterval(()=>fetch('/_flea/reload',{cache:'no-store'}).then(r=>r.text()).then(v=>{if(v!==version)location.reload()}).catch(()=>{}),700)})();</script>`, fmt.Sprint(revision)))
+	return []byte(fmt.Sprintf(`<script>(()=>{const version=%q;setInterval(()=>fetch('/_itsy/reload',{cache:'no-store'}).then(r=>r.text()).then(v=>{if(v!==version)location.reload()}).catch(()=>{}),700)})();</script>`, fmt.Sprint(revision)))
 }
 
 func withReload(body []byte, revision uint64) []byte {
@@ -193,6 +199,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
 	p, loadErr, revision := s.project, s.err, s.revision
 	s.mu.RUnlock()
+	if !checkBasicAuth(w, r, p) {
+		return
+	}
 	if p != nil && loadErr == nil && safeURL(r.URL.Path) {
 		if mount, _, ok := s.appFor(p, r.URL.Path); ok {
 			s.serveInstalledApp(w, r, mount)

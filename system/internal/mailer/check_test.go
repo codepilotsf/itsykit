@@ -41,9 +41,9 @@ func TestConnectionCheck(t *testing.T) {
 
 func TestLocalEnvironmentPrecedence(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, ".env"), []byte("RESEND_API_KEY=re_file123456\nFLEA_EMAIL_NAME=MySite Support\nFLEA_EMAIL_FROM=hello@example.test\n"), 0600)
+	os.WriteFile(filepath.Join(dir, ".env"), []byte("RESEND_API_KEY=re_file123456\nITSY_EMAIL_NAME=MySite Support\nITSY_EMAIL_FROM=hello@example.test\n"), 0600)
 	t.Setenv("RESEND_API_KEY", "re_shell123456")
-	t.Setenv("FLEA_EMAIL_FROM", "")
+	t.Setenv("ITSY_EMAIL_FROM", "")
 	s, err := LocalSettings(dir)
 	if err != nil || s.APIKey != "re_shell123456" || s.From != "" {
 		t.Fatal(err, s.From)

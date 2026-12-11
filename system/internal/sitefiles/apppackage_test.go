@@ -5,7 +5,7 @@ import (
 )
 
 func TestDecodeAppManifestStrict(t *testing.T) {
-	valid := `{"name":"demo","version":"1.0.0","protocol":2,"executable":{"linux-amd64":"demo"}}`
+	valid := `{"name":"demo","version":"1.0.0","protocol":3,"executable":{"linux-amd64":"demo"}}`
 	if manifest, err := DecodeAppManifest([]byte(valid)); err != nil || manifest.Name != "demo" {
 		t.Fatalf("valid manifest rejected: %v", err)
 	}
@@ -13,11 +13,11 @@ func TestDecodeAppManifestStrict(t *testing.T) {
 		name string
 		raw  string
 	}{
-		{"duplicate", `{"name":"demo","version":"1.0.0","protocol":2,"executable":{"linux-amd64":"demo"},"protocol":2}`},
-		{"unknown", `{"name":"demo","version":"1.0.0","protocol":2,"executable":{"linux-amd64":"demo"},"url":"x"}`},
-		{"uppercase", `{"NAME":"demo","version":"1.0.0","protocol":2,"executable":{"linux-amd64":"demo"}}`},
+		{"duplicate", `{"name":"demo","version":"1.0.0","protocol":3,"executable":{"linux-amd64":"demo"},"protocol":3}`},
+		{"unknown", `{"name":"demo","version":"1.0.0","protocol":3,"executable":{"linux-amd64":"demo"},"url":"x"}`},
+		{"uppercase", `{"NAME":"demo","version":"1.0.0","protocol":3,"executable":{"linux-amd64":"demo"}}`},
 		{"trailing", valid + "x"},
-		{"missing key", `{"name":"demo","protocol":2,"executable":{"linux-amd64":"demo"}}`},
+		{"missing key", `{"name":"demo","protocol":3,"executable":{"linux-amd64":"demo"}}`},
 		{"not object", `[]`},
 		{"empty", ``},
 	} {
@@ -30,32 +30,32 @@ func TestDecodeAppManifestStrict(t *testing.T) {
 }
 
 func TestValidateAppManifestRules(t *testing.T) {
-	manifest := AppManifest{Name: "demo", Version: "1.0.0", Protocol: 2, Executable: map[string]string{"linux-amd64": "demo"}}
-	if _, err := ValidateAppManifest(manifest, "demo", 2); err != nil {
+	manifest := AppManifest{Name: "demo", Version: "1.0.0", Protocol: 3, Executable: map[string]string{"linux-amd64": "demo"}}
+	if _, err := ValidateAppManifest(manifest, "demo", 3); err != nil {
 		t.Fatalf("valid manifest rejected: %v", err)
 	}
 	base := manifest
-	if _, err := ValidateAppManifest(base, "other", 2); err == nil {
+	if _, err := ValidateAppManifest(base, "other", 3); err == nil {
 		t.Fatal("name mismatch accepted")
 	}
-	if _, err := ValidateAppManifest(base, "demo", 1); err == nil {
+	if _, err := ValidateAppManifest(base, "demo", 2); err == nil {
 		t.Fatal("protocol mismatch accepted")
 	}
 	empty := base
 	empty.Version = ""
-	if _, err := ValidateAppManifest(empty, "demo", 2); err == nil {
+	if _, err := ValidateAppManifest(empty, "demo", 3); err == nil {
 		t.Fatal("empty version accepted")
 	}
-	reserved := AppManifest{Name: "demo", Version: "1", Protocol: 2, Executable: map[string]string{"linux-amd64": "app.json"}}
-	if _, err := ValidateAppManifest(reserved, "demo", 2); err == nil {
+	reserved := AppManifest{Name: "demo", Version: "1", Protocol: 3, Executable: map[string]string{"linux-amd64": "app.json"}}
+	if _, err := ValidateAppManifest(reserved, "demo", 3); err == nil {
 		t.Fatal("reserved app.json executable accepted")
 	}
-	data := AppManifest{Name: "demo", Version: "1", Protocol: 2, Executable: map[string]string{"linux-amd64": "data"}}
-	if _, err := ValidateAppManifest(data, "demo", 2); err == nil {
+	data := AppManifest{Name: "demo", Version: "1", Protocol: 3, Executable: map[string]string{"linux-amd64": "data"}}
+	if _, err := ValidateAppManifest(data, "demo", 3); err == nil {
 		t.Fatal("runtime data executable accepted")
 	}
-	pathFile := AppManifest{Name: "demo", Version: "1", Protocol: 2, Executable: map[string]string{"linux-amd64": "../demo"}}
-	if _, err := ValidateAppManifest(pathFile, "demo", 2); err == nil {
+	pathFile := AppManifest{Name: "demo", Version: "1", Protocol: 3, Executable: map[string]string{"linux-amd64": "../demo"}}
+	if _, err := ValidateAppManifest(pathFile, "demo", 3); err == nil {
 		t.Fatal("path executable accepted")
 	}
 }

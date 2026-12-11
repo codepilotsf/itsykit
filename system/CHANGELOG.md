@@ -6,6 +6,38 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## Unreleased
 
+- Advance ItsyKit App Protocol to version 3 with `itsy` wire identifiers
+  (`/_itsy/handshake`, `X-Itsy-Session`, `__Host-itsy-session-<app>`,
+  `__Host-itsy-flash-<app>`).
+
+- Rename app configuration `mount` to `path` across `blog`, `contact`, and
+  custom apps, and configure custom apps with a single `source` field accepting
+  either a local package name, an HTTP/HTTPS origin, or an environment map
+  resolved by `"dev"` in `itsy dev` and `deploy.branches.<branch>.env`
+  (default `"production"`) on deployed servers.
+
+- Run local apps (including the bundled Contact app and custom packages under
+  `itsy/apps/<package>/`) as one-shot `stdin`/`stdout` JSON binaries instead of
+  persistent background daemons on loopback ports, eliminating idle memory,
+  thread and descriptor overhead and removing fd-inheritance boilerplate.
+
+- Support external HTTP/HTTPS service apps via `apps.<name>.source`,
+  authenticated with bearer tokens from `ITSY_APP_TOKEN_<UPPERCASE_NAME>` and
+  verified via `GET /_itsy/handshake`.
+
+- Add optional per-environment `basic_auth` in `itsy.config.json`
+  (`basic_auth.<env>.username` and `basic_auth.<env>.password`), resolved with
+  the same active environment as app sources (`"dev"` in `itsy dev`;
+  `deploy.branches.<branch>.env` defaulting to `"production"` on deployed
+  servers). Gates pages, assets, mounted apps, and `/admin` while leaving
+  `/_itsy/health` and ACME challenges accessible.
+
+- Complete the transition to ItsyKit naming across the CLI, server, systemd
+  units (`/usr/local/bin/itsy-server`, `/etc/itsy`, `/var/lib/itsy`,
+  `itsy.service`, `itsy.socket`, `itsy` account), protocol (`ITSY_DEPLOY=30`),
+  headers, cookies, environment variables (`ITSY_EMAIL_FROM`, `ITSY_EMAIL_NAME`,
+  `ITSY_INSTALL_DIR`), health/reload/preview endpoints, installer, and docs.
+
 ## 0.23.1 - 2026-12-05
 
 - Split socket-activation listener validation into Linux (`SO_ACCEPTCONN`) and
@@ -62,7 +94,7 @@ During 0.x development, interfaces may change without backward compatibility.
 ## 0.21.0 - 2026-11-14
 
 - Publish canonical `itsy` downloads at itsyweb.dev while retaining legacy
-  artifact aliases for existing Flea updaters.
+  artifact aliases for existing ItsyKit updaters.
 - Create sites with `itsy.config.json`, `itsy/` and `<!-- itsy` layout settings.
   Retain the old JSON filename, data directory and layout comment automatically;
   writes stay in the selected layout. Protocol 29 blocks incompatible older
@@ -70,8 +102,8 @@ During 0.x development, interfaces may change without backward compatibility.
 - Rename the internal Go module and executable source directories to `itsy`,
   and distribute the site authoring skill as `itsyweb-site`.
 
-- Rename the product to ItsyWeb and the CLI to `itsy`. Retired `flea` commands
-  display the rename notice and stop; `flea update` remains available to install
+- Rename the product to ItsyWeb and the CLI to `itsy`. Retired `itsy` commands
+  display the rename notice and stop; `itsy update` remains available to install
   `itsy` with a prominent explanation, including when already up to date.
 - Use the approved ItsyWeb logo and icons in new sites and development diagnostics.
   Preserve existing site content, configuration paths and server services. App wire protocol stays 2.
@@ -118,17 +150,17 @@ During 0.x development, interfaces may change without backward compatibility.
   indexing policies separate. No external services or generated files are needed.
 
 - Add exact, developer-managed 301 migration redirects in the top-level
-  `.flea.config.json` `redirects` object. Support explicitly listed legacy
+  `itsy.config.json` `redirects` object. Support explicitly listed legacy
   extensions and trailing slashes, preserve or replace queries, and validate
   destinations, collisions and chains. Deployment protocol 28 requires matching
   clients and servers so older servers cannot silently ignore these rules.
-- Teach the shared Flea site skill and brochure import workflow to inventory an
+- Teach the shared ItsyKit site skill and brochure import workflow to inventory an
   existing site's public URLs, map replacements and verify migration redirects.
 
 ## 0.19.0 - 2026-10-24
 
 - Add exact-host indexing policy in server configuration and
-  `flea server indexing [ssh-target] <hostname> <noindex|allow>`. Enforce
+  `itsy server indexing [ssh-target] <hostname> <noindex|allow>`. Enforce
   `X-Robots-Tag: noindex, nofollow` across site, app, asset, error, download and
   redirect responses without changing website files or buffering bodies. Show
   effective policies and static robots.txt crawl-block warnings in inspection.
@@ -142,7 +174,7 @@ During 0.x development, interfaces may change without backward compatibility.
   Apple Silicon macOS and x86-64 Linux. Both CLIs continue to bundle servers for
   x86-64 and ARM64 Linux; ARM64 server builds are cross-compiled, with native
   acceptance recorded separately. Existing published downloads remain available.
-- Create sites in existing empty directories with `flea new .` or a directory
+- Create sites in existing empty directories with `itsy new .` or a directory
   path. Refuse nonempty directories, including hidden files, without overwriting.
 - Keep Impeccable globally installed instead of bundling it into generated sites.
   Include pinned coding orchestration, reasoning and shared skill sync guidance
@@ -150,12 +182,12 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## 0.17.0 - 2026-10-18
 
-- Include modular core, design, Prewind and Flea website authoring skills in new
+- Include modular core, design, Prewind and ItsyKit website authoring skills in new
   sites, with personal conversation overrides and short agent instruction routing.
-- Register custom apps as managed local executables without changing Flea source.
+- Register custom apps as managed local executables without changing ItsyKit source.
   An `apps.<name>` entry with a `mount` uses a validated package at
-  `flea/apps/<name>/`: a strict `app.json` and one executable per
-  `<goos>-<goarch>`. Flea validates the manifest at load, verifies the running
+  `itsy/apps/<name>/`: a strict `app.json` and one executable per
+  `<goos>-<goarch>`. ItsyKit validates the manifest at load, verifies the running
   service at handshake, supervises the child with bounded backoff, and packages
   exactly the declared executables (mode 0555, service-readable and never
   writable, never the runtime data directory) into releases. The same strict
@@ -164,7 +196,7 @@ During 0.x development, interfaces may change without backward compatibility.
   regular file, and the executable for a platform must begin a native ELF or
   Mach-O binary for it. Before upload the CLI checks the server architecture,
   against the immutable staged snapshot, and refuses a package that does not
-  provide the server's executable or provides a mislabeled one. At launch Flea
+  provide the server's executable or provides a mislabeled one. At launch ItsyKit
   re-opens the executable confined, re-verifies its size and SHA-256, and copies
   it to a private file, so a swap after validation cannot change what runs. A
   production site with a custom app requires a managed content snapshot.
@@ -172,16 +204,16 @@ During 0.x development, interfaces may change without backward compatibility.
   outside every immutable release, so it survives a release change. It is never
   packaged or backed up automatically; back it up yourself.
 - Add app-owned sessions. An app reads its opaque token from the
-  `X-Flea-Session` header and may return `session` to set or rotate
+  `X-Itsy-Session` header and may return `session` to set or rotate
   (`{"token","max_age"}`, exact field names), omit to leave unchanged, or `null`
-  to clear. Flea strictly validates the value, bounds token length and lifetime,
+  to clear. ItsyKit strictly validates the value, bounds token length and lifetime,
   reads its host-only cookie by inspecting the raw Cookie header so a malformed
   duplicate fails closed, commits the cookie before the response status, and
   never exposes the token in templates, logs, URLs or public JSON. App sessions
   never grant admin or editor access.
 - Custom apps may read on `GET` for pages below their mount; Contact's read-only
   pages remain fixed and unchanged, and only Contact's mount accepts a POST.
-- Deployment protocol is now `FLEA_DEPLOY=26` and the app wire protocol is `2`;
+- Deployment protocol is now `ITSY_DEPLOY=26` and the app wire protocol is `2`;
   protocol-25 servers and v1 app services are rejected without fallback.
 
 ## 0.16.1 - 2026-10-18
@@ -189,7 +221,7 @@ During 0.x development, interfaces may change without backward compatibility.
 - Preserve literal brace groups and raw JSON in template text and attributes,
   including Impeccable Live parameters. Keep exact command diagnostics,
   interpolation, escaping and CSRF checks. Use HTML entities to display exact
-  Flea syntax literally. Whitespace-padded unknown bare words are literal prose;
+  ItsyKit syntax literally. Whitespace-padded unknown bare words are literal prose;
   active loop aliases retain their existing syntax. The compiler and the
   rich/media/multisnip reference scanners share `internal/site/template_lex.go`;
   sanitized editable content remains a separate, non-executable data boundary.
@@ -198,9 +230,9 @@ During 0.x development, interfaces may change without backward compatibility.
 
 - Support this computer's hostname and local alias in LAN dev, including Tailscale
   IPv4 peers, while preserving the exact Host/port and authentication checks.
-- Show a simple terminal spinner during confirmed `flea update-server` operations
+- Show a simple terminal spinner during confirmed `itsy update-server` operations
   and recovery, with plain progress text for redirected output.
-- Let default `flea dev` use the next available port when 3000 is occupied,
+- Let default `itsy dev` use the next available port when 3000 is occupied,
   with clear console messages and the selected URL. Explicit ports remain fixed.
 
 ## 0.15.1 - 2026-10-13
@@ -232,7 +264,7 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## 0.13.0 - 2026-10-12
 
-- `flea status` now shows a readable local summary first, then automatically
+- `itsy status` now shows a readable local summary first, then automatically
   checks the current branch's saved deployment with terminal progress. Code,
   editable content and theme are compared separately; scoped pull baselines
   distinguish local, remote and conflicting edits. Status stays read-only.
@@ -245,16 +277,16 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## 0.11.0 - 2026-10-12
 
-- `flea new` now creates an `Initial site` commit on main and prints commands
+- `itsy new` now creates an `Initial site` commit on main and prints commands
   to connect and push to a remote repository. Git identity, hooks and signing
   settings are respected; failed commits preserve the site with retry instructions.
   `--skip-git` still skips Git setup. No remote or hosted project is created.
 
 ## 0.10.0 - 2026-10-05
 
-- Rename `flea server sites` to `flea server list` without an alias. `flea server
-  list` and `flea server remove` now prompt for the server login (for example
-  `root@itsykit.dev`) when no target is given, and `flea server remove` without a
+- Rename `itsy server sites` to `itsy server list` without an alias. `itsy server
+  list` and `itsy server remove` now prompt for the server login (for example
+  `root@itsykit.dev`) when no target is given, and `itsy server remove` without a
   site name lists the installed managed sites and asks for one by exact name
   before the existing exact-name confirmation. Normal listing shows each site's
   name and branch, then HTTPS domains, then HTTP-only domains, then redirects,
@@ -262,7 +294,7 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## 0.9.0 - 2026-10-05
 
-- Add `flea server sites <ssh-target>` and `flea server remove <ssh-target>
+- Add `itsy server sites <ssh-target>` and `itsy server remove <ssh-target>
   <site-name>` for server-wide site administration independent of a local site.
   Listing is read-only; removal is unregister/offline only and retains every
   release, content file, media file, session and certificate. Removal requires
@@ -278,7 +310,7 @@ During 0.x development, interfaces may change without backward compatibility.
   process startup, authenticated JSON forwarding and a single-use email capability.
   Validation preserves safe fields; success redirects with visitor-bound flash.
   App email.from can override the server sender, including in dev previews.
-- Replace top-level contact settings and /_flea/contact with apps.contact and a
+- Replace top-level contact settings and /_itsy/contact with apps.contact and a
   configured mount. Starter pages now use /contact and /contact/thank-you.
   No aliases or automatic migration; deployment protocol 23 requires the new
   server. Admin/editor remain core. Custom apps, remote registration and storage
@@ -333,7 +365,7 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## 0.6.1 - 2026-10-01
 
-- Starting `flea dev` again gracefully replaces the same site's existing dev
+- Starting `itsy dev` again gracefully replaces the same site's existing dev
   server, including LAN/port changes. Pull/reset remain protected, and crashed
   dev instances do not leave a blocking control socket.
 - Preserve the underlying error when an OS lock fails for a reason other than
@@ -341,11 +373,11 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## 0.6.0 - 2026-10-01
 
-- Clarify the message shown when `flea dev`, `pull` or `reset` finds the site
+- Clarify the message shown when `itsy dev`, `pull` or `reset` finds the site
   already in use, without repeating the generic lock text.
 
-- On the first `flea dev`, explain that the optional email adds an admin who can
-  sign in and edit, point to `flea admin` when skipped, and ask only once. Space
+- On the first `itsy dev`, explain that the optional email adds an admin who can
+  sign in and edit, point to `itsy admin` when skipped, and ask only once. Space
   out the prompts and startup links for readability.
 
 - Use "admin" for the people who sign in throughout user-facing copy, help and
@@ -353,7 +385,7 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## 0.5.0 - 2026-09-29
 
-- Add `flea dev --lan`/`-l` with detected private IPv4 URLs and full authenticated
+- Add `itsy dev --lan`/`-l` with detected private IPv4 URLs and full authenticated
   development, forms, reloads, diagnostics and private email-preview links on a
   trusted network. Keep ordinary dev loopback-only and production HTTPS-only.
 
@@ -364,7 +396,7 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## 0.4.1 - 2026-09-29
 
-- Keep `flea new` completion output focused on starting local development.
+- Keep `itsy new` completion output focused on starting local development.
 
 ## 0.4.0 - 2026-09-29
 
@@ -387,13 +419,13 @@ During 0.x development, interfaces may change without backward compatibility.
 - Enlarge the borderless mobile hamburger; animate the menu and backdrop below
   the measured owner toolbar, respecting reduced motion.
 
-- Make `flea new` minimal by default; `--starter` / `-s` adds example pages and
+- Make `itsy new` minimal by default; `--starter` / `-s` adds example pages and
   six fictional team members. Share navigation with a CSS-styled native mobile popover.
-- Add confirmed local `flea reset`, preserving Git history and a private sibling
+- Add confirmed local `itsy reset`, preserving Git history and a private sibling
   recovery copy while replacing site files, uploads, credentials and configuration.
 
 - Improve the starter with Team/Contact navigation, a responsive contact page and
-  more editable copy. Put installation and `flea new foobar` first in the README.
+  more editable copy. Put installation and `itsy new foobar` first in the README.
 
 - Keep Page Details visually enabled across navigation when Edit is on, while
   retaining the inert toolbar until the editor is ready.
@@ -420,9 +452,9 @@ During 0.x development, interfaces may change without backward compatibility.
   Upload photo and a larger preview. Show alt text alongside the selected photo;
   keep new uploads private until page Save changes.
 
-- Add a user-directory shell installer and `flea update` with verified downloads
+- Add a user-directory shell installer and `itsy update` with verified downloads
   and failed-update preservation. Public release hosting is still pending.
-- Rename remote updates to `flea update-server`, including `--recover`, with no
+- Rename remote updates to `itsy update-server`, including `--recover`, with no
   old-command alias. Local updates never update remote hosts.
 - Simplify dev diagnostics, use normal 404 pages, locate unclosed conditionals
   at their opening directive, and start Theme accordion sections closed.
@@ -432,7 +464,7 @@ During 0.x development, interfaces may change without backward compatibility.
   `dev.email_preview`; first-run dev no longer asks for Resend credentials.
   Production delivery is unchanged; previews stay temporary and in memory.
 
-- Store icons directly in `flea/icons/`, with `.keep` and license notices inside
+- Store icons directly in `itsy/icons/`, with `.keep` and license notices inside
   each SVG. Render formatting icons with the toolbar instead of inserting them
   after navigation.
 
@@ -458,9 +490,9 @@ During 0.x development, interfaces may change without backward compatibility.
   avoiding its collapse after saving or cancelling. Submit a complete six-digit
   pasted sign-in code automatically, retaining manual submission for typing.
 
-- Reorganize projects around site/, mailers/, flea/media/, flea/runtime/ and
-  flea/skills/. Use *.layout.html and *.email.html/txt templates. Consolidate
-  branch destinations in root .flea.config.json under deploy.branches; exclude
+- Reorganize projects around site/, mailers/, itsy/media/, itsy/runtime/ and
+  itsy/skills/. Use *.layout.html and *.email.html/txt templates. Consolidate
+  branch destinations in root itsy.config.json under deploy.branches; exclude
   those destinations from release archives and backups. Protocol 21 requires
   the new structure; no compatibility loader or automatic migration.
 
@@ -485,7 +517,7 @@ During 0.x development, interfaces may change without backward compatibility.
   item management, conflict-checked saves, and content-preserving deployment.
 - Add editable `mailers/` templates, local email preview, and starter contact,
   thank-you and team pages. Protocol 20 requires the new runtime.
-- Add an unpublished Flea website scaffold and local Homebrew/Mac package tooling.
+- Add an unpublished ItsyKit website scaffold and local Homebrew/Mac package tooling.
 
 - Move public site-wide variables to `app.*`, including `app.site_name`.
   First interactive dev asks for the name with a title-cased folder default;
@@ -528,7 +560,7 @@ During 0.x development, interfaces may change without backward compatibility.
 - Add owner Theme editing with a right-side panel, private preview and Save/Cancel.
   Preserve live theme CSS across normal deployments. Deployment protocol is 14.
 
-- Use `snip` attributes, `{snip ID}`, and `flea/snips.json` consistently for editable
+- Use `snip` attributes, `{snip ID}`, and `itsy/snips.json` consistently for editable
   content. Reject the old content format without migration or fallback.
 - Remove editing outlines from content, preserving toolbar and form focus cues.
 
@@ -538,7 +570,7 @@ During 0.x development, interfaces may change without backward compatibility.
   No undo/redo toolbar buttons. Support H1, restricted alignment, and safe new-tab
   links in the server sanitizer.
 
-- Rename site configuration to `.flea.config.json`, with no old-name fallback.
+- Rename site configuration to `itsy.config.json`, with no old-name fallback.
   Existing sites must rename the file. Deployment now requires protocol 13.
 
 - Expand dev error excerpts to 11 numbered lines and preserve source locations
@@ -571,14 +603,14 @@ Local development release. No release artifacts have been published.
 ### Changed
 
 - Renamed editable content to snip throughout: bare `snip` HTML attributes,
-  `{snip ID}` references, `flea/snips.json`, and `snips` JSON fields. No old syntax
+  `{snip ID}` references, `itsy/snips.json`, and `snips` JSON fields. No old syntax
   aliases or automatic migration. Deployment protocol is now 10.
 
 - Admin sessions now survive browser closure, restart and deployment, with a
   configurable 30-day rolling idle window and private per-site JSON storage.
   Active editing renews sessions; idle tabs do not.
 
-- Added leading flea page-settings comments for custom layouts.
+- Added leading itsy page-settings comments for custom layouts.
 - Admin now uses a full-width, footer-free layout with pinned page navigation
   and separate editors per page. Textareas grow with content up to 400px.
 
@@ -592,7 +624,7 @@ Local development release. No release artifacts have been published.
 - Email setup now ends with a single saved-file confirmation, without routine
   connection and untested-delivery notes.
 
-- Shortened `flea admin` output and start email setup when local settings are
+- Shortened `itsy admin` output and start email setup when local settings are
   missing. Dev owner access and sign-in email now update without restarting.
 
 - New sites include editable admin/*.html pages sharing the site's layout,
@@ -600,12 +632,12 @@ Local development release. No release artifacts have been published.
 - Fixed browser sign-in forms being rejected because the admin referrer policy
   caused browsers to send a null origin.
 
-- Added `flea email` to check Resend connectivity and save an API key, sender name,
+- Added `itsy email` to check Resend connectivity and save an API key, sender name,
   and from address to a private, Git-ignored `.env` file.
 - Dev loads local email settings automatically; deployment uses them when server
   email settings are missing. Setup pages now point to the email wizard.
 
-- Clearer owner setup instructions in `flea admin`, including sharing the login
+- Clearer owner setup instructions in `itsy admin`, including sharing the login
   link and applying access changes.
 - Local `/admin` setup guidance for fresh sites and styled missing-email pages.
 - First-time sign-in, code delivery help, and per-form saving guidance for owners.
@@ -620,7 +652,7 @@ not indicate that release artifacts have been published.
 - Plain HTML sites with layouts, partials, JSON data, conditions, loops, and routing.
 - Editable rich-text snips with sanitized HTML and content preserved during deployment.
 - Local development server with automatic reload and site validation.
-- Minimal Prewind starter, Skip flea logo, and on-demand Lucide icons.
+- Minimal Prewind starter, Skip itsy logo, and on-demand Lucide icons.
 - SSH server setup and branch-specific deployment with bundled Linux servers.
 - Optional automatic HTTPS and WWW redirects.
 - Owner login by emailed code, page metadata editing, and snip editing.

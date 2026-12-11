@@ -33,15 +33,15 @@ func TestProbe(t *testing.T) {
 		data, arch string
 		root       bool
 	}{
-		{"FLEA_SYSTEM=ubuntu:24.04:x86_64:0\n", "amd64", true},
-		{"banner\nFLEA_SYSTEM=ubuntu:26.04:aarch64:1000\n", "arm64", false},
+		{"ITSY_SYSTEM=ubuntu:24.04:x86_64:0\n", "amd64", true},
+		{"banner\nITSY_SYSTEM=ubuntu:26.04:aarch64:1000\n", "arm64", false},
 	} {
 		arch, root, err := parseProbe(test.data)
 		if err != nil || arch != test.arch || root != test.root {
 			t.Fatal(arch, root, err)
 		}
 	}
-	for _, data := range []string{"", "FLEA_SYSTEM=debian:12:x86_64:0", "FLEA_SYSTEM=ubuntu:25.10:x86_64:0", "FLEA_SYSTEM=ubuntu:24.04:riscv64:0", "FLEA_SYSTEM=ubuntu:24.04:x86_64:bad"} {
+	for _, data := range []string{"", "ITSY_SYSTEM=debian:12:x86_64:0", "ITSY_SYSTEM=ubuntu:25.10:x86_64:0", "ITSY_SYSTEM=ubuntu:24.04:riscv64:0", "ITSY_SYSTEM=ubuntu:24.04:x86_64:bad"} {
 		if _, _, err := parseProbe(data); err == nil {
 			t.Fatal(data)
 		}
@@ -59,10 +59,10 @@ func TestReinstallRequiresTypedConfirmation(t *testing.T) {
 			if strings.Contains(args, "-O exit") {
 				return nil
 			}
-			if !strings.Contains(args, "FLEA_SYSTEM") || !strings.Contains(args, "root@server") {
+			if !strings.Contains(args, "ITSY_SYSTEM") || !strings.Contains(args, "root@server") {
 				t.Fatalf("unexpected command: %s", args)
 			}
-			fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:x86_64:0\nFLEA_EXISTING=1")
+			fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:x86_64:0\nITSY_EXISTING=1")
 			return nil
 		})
 		if err == nil || !strings.Contains(output.String(), "Type DESTROY") {
@@ -81,8 +81,8 @@ func TestUnavailableReplacementDoesNotAskToDestroy(t *testing.T) {
 			return want
 		case strings.Contains(args, "-O exit"):
 			return nil
-		case strings.Contains(args, "FLEA_SYSTEM"):
-			fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:x86_64:0\nFLEA_EXISTING=1")
+		case strings.Contains(args, "ITSY_SYSTEM"):
+			fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:x86_64:0\nITSY_EXISTING=1")
 			return nil
 		default:
 			t.Fatalf("unexpected remote change: %s", args)
@@ -95,7 +95,7 @@ func TestUnavailableReplacementDoesNotAskToDestroy(t *testing.T) {
 }
 
 func TestSetupExtractsRealBundleBeforeResetPrompt(t *testing.T) {
-	if os.Getenv("FLEA_REQUIRE_BUNDLE") != "1" {
+	if os.Getenv("ITSY_REQUIRE_BUNDLE") != "1" {
 		t.Skip("requires generated server bundles")
 	}
 	for _, arch := range []string{"x86_64", "aarch64"} {
@@ -114,8 +114,8 @@ func TestSetupExtractsRealBundleBeforeResetPrompt(t *testing.T) {
 					}
 					prepared = true
 					return nil
-				case strings.Contains(args, "FLEA_SYSTEM"):
-					fmt.Fprintf(c.out, "FLEA_SYSTEM=ubuntu:24.04:%s:0\nFLEA_EXISTING=1\n", arch)
+				case strings.Contains(args, "ITSY_SYSTEM"):
+					fmt.Fprintf(c.out, "ITSY_SYSTEM=ubuntu:24.04:%s:0\nITSY_EXISTING=1\n", arch)
 					return nil
 				case strings.Contains(args, "-O exit"):
 					return nil
@@ -157,14 +157,14 @@ func TestSetupStages(t *testing.T) {
 				}
 				stage := ""
 				switch {
-				case c.name == "ssh" && strings.Contains(joined, "FLEA_SYSTEM"):
+				case c.name == "ssh" && strings.Contains(joined, "ITSY_SYSTEM"):
 					stage = "connect"
-					fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:aarch64:1000")
+					fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:aarch64:1000")
 					if failure == "reinstall" {
-						fmt.Fprintln(c.out, "FLEA_EXISTING=1")
+						fmt.Fprintln(c.out, "ITSY_EXISTING=1")
 					}
 				case c.name == "ssh" && strings.Contains(joined, "mktemp"):
-					fmt.Fprintln(c.out, "/tmp/flea-setup.ABCDE12345")
+					fmt.Fprintln(c.out, "/tmp/itsy-setup.ABCDE12345")
 					return nil
 				case c.name == "scp":
 					stage = "upload"
@@ -251,7 +251,7 @@ func TestLinuxServerBuilds(t *testing.T) {
 	}
 	for _, arch := range []string{"amd64", "arm64"} {
 		t.Run(arch, func(t *testing.T) {
-			binary := filepath.Join(t.TempDir(), "flea-server")
+			binary := filepath.Join(t.TempDir(), "itsy-server")
 			cmd := exec.Command(goBinary, "build", "-o", binary, "./cmd/itsy-server")
 			cmd.Dir = source
 			cmd.Env = buildEnv(arch)
@@ -286,7 +286,7 @@ func TestInstallerSyntaxAndService(t *testing.T) {
 	if output, err := cmd.CombinedOutput(); err != nil {
 		t.Fatal(err, string(output))
 	}
-	for _, setting := range []string{"User=flea", "NoNewPrivileges=true", "CapabilityBoundingSet=\n", "ProtectSystem=strict", "ExecStart=/usr/local/bin/flea-server", "-socket-activation", "Requires=flea.socket"} {
+	for _, setting := range []string{"User=itsy", "NoNewPrivileges=true", "CapabilityBoundingSet=\n", "ProtectSystem=strict", "ExecStart=/usr/local/bin/itsy-server", "-socket-activation", "Requires=itsy.socket"} {
 		if !strings.Contains(service, setting) {
 			t.Fatal(setting)
 		}

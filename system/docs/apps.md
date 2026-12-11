@@ -1,24 +1,31 @@
 # ItsyKit apps
 
-An app is a small, separate JSON service that a ItsyKit site can mount at a public
-URL. ItsyKit owns the public page, the HTML form, the redirect, the template values
-and the email. The app owns its own logic and validates its own fields. This
-guide explains the model, the shipped Contact app, the exact JSON contract, and
-how a developer can write a compatible service.
+An app adds dynamic behavior to an ItsyKit site at a public URL mount. ItsyKit
+owns the public page, the HTML form, CSRF protection, redirects, flash, session
+cookies, template rendering and email delivery. The app owns its own logic and
+validates its own fields.
 
-Contact ships with ItsyKit and is enabled only by `apps.contact`. You can also
-register your own **managed local app**: build an executable that speaks the
-current ItsyKit App Protocol (version 2), put a validated package under
-`itsy/apps/<name>/`, and enable it with `apps.<name>.mount`. No ItsyKit source
-change is needed. This guide explains
-the model, the exact JSON contract, the managed launch contract, app-owned
-sessions, and how to write, build, mount and test a compatible service.
+ItsyKit App Protocol (version 3) supports two app backends behind the same HTML
+template contract:
 
-This document describes the shipped 0.17.0 implementation. Custom managed apps
-and app-owned sessions are published in the public 0.17.0 CLI and server.
-Deploying a site that carries a custom app package requires a matching server at
-deployment protocol 26; the previous 0.16.1 server is protocol 25 and refuses it,
-and a protocol-26 CLI refuses a protocol-25 server before upload.
+- **Local one-shot binary:** Build a native executable, place a validated
+  package under `itsy/apps/<package>/`, and set `apps.<name>.source` to
+  `"<package>"`. ItsyKit runs the binary on demand per request, passes one JSON
+  object on `stdin`, reads one JSON response on `stdout`, and lets the process
+  exit. No port, HTTP server, bearer token, or idle daemon is needed.
+- **External HTTP service:** Set `apps.<name>.source` to an HTTP/HTTPS origin
+  (for example `http://127.0.0.1:5000` for a local Python, Rails, Node or Go
+  service, or `https://api.example.com` for a remote API). ItsyKit authenticates
+  with a bearer token from `ITSY_APP_TOKEN_<UPPERCASE_NAME>`, verifies
+  `GET /_itsy/handshake`, and forwards requests over HTTP.
+- **Per-environment sources:** `source` can also be a JSON object mapping
+  environment names (`"dev"`, `"staging"`, `"qa"`, `"production"`, etc.) to
+  local package names or URLs. `itsy dev` runs as `"dev"`; a deployed site runs
+  as its `deploy.branches.<branch>.env` (default `"production"`).
+
+Contact ships bundled as a local one-shot binary and is enabled only by
+`apps.contact`. Blog is a built-in core content app enabled by `apps.blog`.
+
 Proposed future app work lives in [planning/apps.md](agents/planning/apps.md) and
 must not be read as shipped behavior.
 
@@ -28,30 +35,28 @@ must not be read as shipped behavior.
 2. [Support at a glance](#support-at-a-glance)
 3. [Enable Contact](#enable-contact)
 4. [The Contact form and templates](#the-contact-form-and-templates)
-5. [Two boundaries: browser form and service call](#two-boundaries-browser-form-and-service-call)
-6. [Request JSON](#request-json)
-7. [Response envelope](#response-envelope)
-8. [Status codes and browser outcomes](#status-codes-and-browser-outcomes)
-9. [Redirects, mounts and flash](#redirects-mounts-and-flash)
-10. [Transport, handshake and limits](#transport-handshake-and-limits)
-11. [Managed process contract](#managed-process-contract)
-12. [Manifest, version and protocol](#manifest-version-and-protocol)
-13. [Writing a compatible service](#writing-a-compatible-service)
-14. [Custom managed apps](#custom-managed-apps)
-15. [App-owned sessions](#app-owned-sessions)
-16. [Limits and future integration](#limits-and-future-integration)
+5. [Two boundaries: browser form and app call](#two-boundaries-browser-form-and-app-call)
+6. [Local one-shot binaries](#local-one-shot-binaries)
+7. [External HTTP services](#external-http-services)
+8. [Response envelope](#response-envelope)
+9. [Status codes and browser outcomes](#status-codes-and-browser-outcomes)
+10. [Redirects, mounts and flash](#redirects-mounts-and-flash)
+11. [Manifest, version and protocol](#manifest-version-and-protocol)
+12. [App-owned sessions](#app-owned-sessions)
+13. [Limits](#limits)
 
 ## What an app is
 
 Three roles, and only one of them knows the other two:
 
 - **The visitor** sees an ordinary HTML page and submits an ordinary form.
-- **ItsyKit** serves the page, checks the form, forwards a small JSON object to the
-  app, receives a small JSON object back, then renders the page, redirects or
-  shows an error. ItsyKit never runs app business logic.
-- **The app** is an independent HTTP service. It receives JSON, decides what to
-  do, and returns JSON. It does not render pages and does not send email itself;
-  it can request a narrow, site-bound capability when ItsyKit allows it.
+- **ItsyKit** serves the page, checks CSRF and Origin, passes a small JSON
+  request to the app (over `stdin` for local binaries or HTTP for external
+  services), receives a small JSON response back, then renders the page,
+  redirects, updates cookies or shows an error. ItsyKit never runs app business
+  logic.
+- **The app** receives JSON, decides what to do, and returns JSON. It does not
+  render pages and does not send email itself.
 
 An app is not a general application framework, a database or a job queue. ItsyKit
 keeps public pages static and sends only the data an app needs. Values returned
@@ -66,25 +71,15 @@ returns values under `contact.data.*`, `contact.invalid.*`, `contact.error` and
 
 | Capability | Status today |
 | --- | --- |
-| Contact app: configure, render a form, deliver one email | Shipped |
+| Contact app: bundled one-shot binary, deliver one email | Shipped |
 | Contact mount path, recipient and optional sender | Shipped |
-| ItsyKit App Protocol v2 types, mount rules, JSON envelope | Shipped |
-| Managed child process launch | Shipped |
-| Register a managed local app package from site config | Shipped in 0.17.0 |
-| Site-bound email capability for Contact | Shipped |
-| App-owned server-side sessions (`session`, `X-Flea-Session`) | Shipped in 0.17.0 |
-| `url`/port key for an external or remote service | Not supported |
+| ItsyKit App Protocol v3 (`itsy` wire identifiers) | Shipped |
+| Local one-shot custom binaries under `itsy/apps/<package>/` (`source`) | Shipped |
+| External HTTP/HTTPS services via `apps.<name>.source` (string or env map) | Shipped |
+| App-owned server-side sessions (`session`, `X-Itsy-Session`) | Shipped |
 | Public SDK or importable helper package | Not available |
-| Read-only routes declared in configuration | Not implemented |
+| Package registry or automatic downloads | Not supported |
 | Database, storage or uploads provided by ItsyKit | Not part of the contract |
-
-`apps.contact` is the bundled app. Any other `apps.<name>` entry is a **custom
-managed app**: ItsyKit validates `itsy/apps/<name>/app.json`, confines its
-executable to the package directory, launches it the same way as Contact, and
-verifies the running service at handshake time. Remote services, package
-registries, automatic downloads and arbitrary shell commands are not supported.
-The protocol is documented so you can build a service in any language; ItsyKit's Go
-packages are private and are not a public SDK.
 
 ## Enable Contact
 
@@ -97,16 +92,16 @@ Merge this into `itsy.config.json`, preserving your other settings:
 {
   "apps": {
     "contact": {
-      "mount": "/contact",
+      "path": "/contact",
       "email": {"to": "owner@example.com"}
     }
   }
 }
 ```
 
-- `mount` is required and must be a canonical public path below the site root,
+- `path` is required and must be a canonical public path below the site root,
   for example `/contact` or `/deep/contact`. It cannot be `/`, cannot overlap an
-  asset or another app mount, and cannot conflict with `/admin`, `/_flea` or
+  asset or another app path, and cannot conflict with `/admin`, `/_itsy` or
   `/releases`.
 - `email.to` is required and must be one email address.
 - `email.from` is optional and overrides the server's default sender. It must be
@@ -118,13 +113,13 @@ Create the app's pages at the mount and a mount-relative `thank-you` page:
 - `site/contact/index.html`
 - `site/contact/thank-you.html`
 
-Do not also create `site/contact.html`. `flea new --starter` includes both
+Do not also create `site/contact.html`. `itsy new --starter` includes both
 pages but leaves `apps` disabled until you choose a recipient. Remove the
 `apps.contact` entry to disable the app. Restart dev after changing app
 settings; deployment activates production settings.
 
 `dev.email_preview` opens local submissions as private browser previews without
-sending. For real delivery, turn preview off and run `flea email`. Production
+sending. For real delivery, turn preview off and run `itsy email`. Production
 requires HTTPS and a configured provider. Provider acceptance does not guarantee
 inbox delivery.
 
@@ -180,348 +175,287 @@ The site's private `mailers/contact.email.html` and `.email.txt` render the
 message. They receive `email.name`, `email.address`, `email.message` and public
 `app.*` values. They cannot choose recipient, sender, subject or Reply-To.
 
-## Two boundaries: browser form and service call
+## Two boundaries: browser form and app call
 
-Two different boundaries are easy to confuse. Keep them separate:
+Keep these two boundaries separate:
 
-1. **Browser to ItsyKit.** The visitor submits an HTML form. ItsyKit checks CSRF,
-   Origin, method, content type, size and the rate limit. ItsyKit never sends the
-   browser's cookies or `Authorization` header to the app.
-2. **ItsyKit to app.** ItsyKit converts the checked form into flat JSON and calls the
-   app's mount-relative route with its own private bearer credential.
+1. **Browser to ItsyKit.** The visitor requests a page or submits an HTML form.
+   ItsyKit checks CSRF, Origin, method, content type, size and (for Contact) the
+   rate limit. ItsyKit never sends the browser's cookies or `Authorization`
+   header to the app.
+2. **ItsyKit to app.** ItsyKit strips the mount from the path, removes `_csrf`,
+   and sends the request JSON either to a local binary's `stdin` or to an
+   external HTTP service.
 
-| Browser request | Service request | Result |
+| Browser request | App call | Result |
 | --- | --- | --- |
 | `GET /contact` | none | Render the empty form |
 | `POST /contact` | `POST /` | Validate and attempt delivery |
 | `GET /contact/thank-you` | none | Render the thank-you page and any flash |
 | `GET /contact/list` | none | `404`; Contact only mounts the form and thank-you |
 
-Contact's two read-only pages are fixed in ItsyKit and never call the child, and
-only Contact's mount accepts a `POST`. A **custom** app may read on `GET`: a page
-that exists below its mount calls the service route with the request method and
-query, so an app can render state (for example, whether a session is signed in).
-`HEAD` is sent to the app as `GET` and the browser receives headers only. A
-`GET` on a path with no page is `404`; a general read-route registry is not
-implemented.
+Contact's two read-only pages are fixed in ItsyKit and never invoke the binary,
+and only Contact's mount accepts a `POST`. A custom app (local binary or
+external HTTP service) may read on `GET`: any page that exists below its mount
+invokes the app with the request method and query so the app can render state
+(for example, whether a session is signed in). `HEAD` is passed to the app as
+`GET` and the browser receives headers only. A `GET` on a path with no template
+page is `404`.
 
 Mount stripping is generic: the mount itself maps to `/` and descendant paths
-keep their suffix. `GET /articles?page=2` calls the service with `GET /?page=2`,
-preserving query parameters and repeated values. ItsyKit matches mounts on
-path-segment boundaries, so `/articles` never captures `/articles-extra`. These
-are URL paths, not filesystem paths.
+keep their suffix. `GET /articles?page=2` passes path `/` and query `page=2`,
+preserving repeated parameters. ItsyKit matches mounts on path-segment
+boundaries, so `/articles` never captures `/articles-extra`.
 
-## Request JSON
+Form encoding rules (for `POST`):
 
-There is **no request envelope**. The JSON body is a flat object whose keys are
-the submitted form names.
-
-```json
-{"name":"Alex","email":"alex@example.com","message":"Hello","website":""}
-```
-
-Rules that ItsyKit enforces when building this object:
-
-- Only `POST` submissions are forwarded with a body.
-- The browser form must be `application/x-www-form-urlencoded`. A query string
-  on the POST is rejected with `400`.
-- `_csrf` belongs to ItsyKit. It is verified and removed, never forwarded. An app
-  must not define `_csrf`.
+- Browser forms must be `application/x-www-form-urlencoded`. A query string on a
+  `POST` is rejected with `400`.
+- `_csrf` belongs to ItsyKit. It is verified and removed, never forwarded.
 - A name submitted once becomes a JSON string. A name submitted more than once
-  becomes an array of strings. The app decides how to handle repeats.
-- A submitted empty field stays an empty string (`""`). A missing field is
-  absent. Unchecked checkboxes are absent.
-- Field names are literal. `address.city` and `items[0]` stay exactly those
-  JSON keys; ItsyKit does not interpret dots, brackets or indexes as nesting.
-- Values are always strings or arrays of strings. ItsyKit never converts numbers,
-  booleans or `null` and never nests. The app performs its own conversion.
-- The JSON body is bounded to 192 KiB (six times the 32 KiB form bound).
-- Non-UTF-8 names or values fail with `400`.
-- Duplicate JSON keys, non-string values, arrays shorter than two items and any
-  `_csrf` key are rejected by the service-side reader. Contact reports these as
-  `400`; other services choose their own status.
+  becomes an array of strings.
+- A submitted empty field stays `""`. A missing field or unchecked checkbox is
+  absent.
+- Field names are literal (`address.city` and `items[0]` stay those exact keys).
+- Values are always strings or arrays of strings; ItsyKit never coerces types.
+- Form fields JSON is bounded to 192 KiB (six times the 32 KiB form limit).
 
-ItsyKit does not validate app business fields. Contact does that in its own code.
-Unknown keys, repeated values and type mismatches reach Contact and fail there,
-not in ItsyKit's transport.
+## Local one-shot binaries
 
-## Response envelope
+Any `apps.<name>` entry other than `blog` or `contact` requires `path` and
+`source`. When `source` (or the active environment's value in a `source` object)
+is a package name rather than a URL, ItsyKit loads the **local one-shot binary**
+packaged under `itsy/apps/<package>/`.
 
-The app replies with **one JSON object**. Only these six keys are reserved;
-every other key is rejected and treated as a service failure.
+Runtime storage is always scoped by the site's app key `<name>`
+(`itsy/runtime/apps/<name>/`), so `<name>` and `<package>` do not have to match
+and the same local binary can serve multiple app paths with separate storage
+and session cookies.
 
-| Key | JSON type | Purpose | Template path |
-| --- | --- | --- | --- |
-| `data` | object | App-owned values | `contact.data.name` |
-| `invalid` | object of string to string | Validation messages per field | `contact.invalid.name` |
-| `error` | string | One operational failure message | `contact.error` |
-| `flash` | object of string to string | Temporary messages | `contact.flash.notice` |
-| `redirect` | string | Mount-relative destination | Not exposed to templates |
-| `session` | object or `null` | App-owned browser cookie instruction | Not exposed to templates |
+ItsyKit never starts an idle background process and opens no port for local
+binaries. At startup (`itsy dev` or production host startup), ItsyKit validates
+and freezes the verified executable copy and prepares the private `Storage`
+directory. On each request, ItsyKit runs the binary with:
 
-Rules for the envelope:
-
-- The body must be a single JSON object. An empty body, `null`, an array or two
-  objects in a row is invalid.
-- Unknown keys are invalid, including `DATA` or a `_meta` namespace.
-- An explicit `null` for any envelope key is invalid, except `session` where
-  `null` is the documented way to clear the cookie. An explicit `session: null`
-  is only accepted on a `200` response.
-- `invalid` and `flash` values must be strings. Inside `data`, any JSON is
-  allowed, including nested objects, arrays, numbers, booleans and `null`.
-- `flash`, serialized, must be at most 4,096 bytes.
-- Duplicate JSON keys are invalid; `encoding/json` alone would silently keep one.
-- Nesting is limited to 64 levels.
-- The response body is bounded to 1 MiB. Larger responses are treated as a
-  service failure.
-- `session` is validated before any cookie changes. See
-  [App-owned sessions](#app-owned-sessions).
-
-Only envelope keys are reserved. Names inside `data` belong to the app. ItsyKit
-renders valid JSON `data` as returned, but the included Contact bridge only ever
-redisplays the bounded `name`, `email` and `message` values on failure.
-
-## Status codes and browser outcomes
-
-ItsyKit accepts three application statuses and maps everything else to a safe
-unavailable result. The envelope must match the status:
-
-| Service status | Envelope requirement | Meaning |
-| --- | --- | --- |
-| `200` | no `invalid`, no `error` | Success or an app-rendered read |
-| `422` | at least one `invalid`, no `error` | Validation failure |
-| `503` | an `error`, no `invalid` | Operational failure |
-
-Any other status, a malformed body, an unknown envelope key, a wrong content
-type or a transport error is replaced by a generic `503` with the message
-"This app is temporarily unavailable. Please try again later." No upstream
-diagnostic is shown to the visitor.
-
-Browser outcomes:
-
-- `GET`/`HEAD` on a read-only route renders the page with status `200` and never
-  calls the app.
-- A successful `POST` that returns `redirect` becomes a browser `303` to the
-  destination, with flash stored for the next render.
-- A `422` re-renders the same page with status `422`. Contact copies bounded
-  `name`, `email` and `message` values into `contact.data.*` and the messages
-  into `contact.invalid.*`. It never redisplays the spam trap, provider errors
-  or credentials.
-- A `503` re-renders the page with status `503` and `contact.error`.
-- Form failures before any app call use `400`, `403`, `405` or `415`.
-- Contact rate limiting returns `429` with `Retry-After: 900`.
-
-### Fully valid examples
-
-Browser form body (`application/x-www-form-urlencoded`, `_csrf` present in the
-real request):
-
-```text
-_csrf=<token>&name=Alex&email=alex%40example.com&message=Hello&website=
-```
-
-Service request:
-
-```json
-{"name":"Alex","email":"alex@example.com","message":"Hello","website":""}
-```
-
-Success response, service `200`:
-
-```json
-{"redirect":"thank-you","flash":{"notice":"Your message was sent."}}
-```
-
-Browser outcome: `303` to `/contact/thank-you`. The thank-you page can render
-`{contact.flash.notice}`.
-
-Validation response, service `422`:
-
-```json
-{"data":{"name":"Alex","email":"invalid","message":"Hello"},"invalid":{"email":"Enter a valid email address."}}
-```
-
-Browser outcome: the contact page re-renders with status `422`, showing the
-message and the safe values.
-
-Operational failure response, service `503`:
-
-```json
-{"data":{"name":"Alex","email":"alex@example.com","message":"Hello"},"error":"We couldn't confirm delivery. Please try again later or contact us directly."}
-```
-
-Browser outcome: the contact page re-renders with status `503` and the error.
-
-Read response, service `200` (generic capability; no public read route is
-registered for Contact):
-
-```json
-{"data":{"title":"Articles","items":[{"slug":"one","title":"First"}]}}
-```
-
-## Redirects, mounts and flash
-
-- `redirect` is a **mount-relative** path. `"thank-you"` at mount `/contact`
-  becomes `/contact/thank-you`. A leading `/`, a full URL, `..`, an encoded
-  traversal, a query string or a fragment is rejected. The destination page must
-  exist in the site, and `redirect` is only honored on a `POST` that returned
-  `200`.
-- Success always goes to the mount's own `thank-you` page. A nested mount never
-  redirects to a top-level `/thank-you`.
-- Flash is private and bound to the visitor, host, app and destination. It is
-  consumed only by a successful `GET` render. Failed renders, `HEAD` and
-  unrelated pages do not consume it. It expires after five minutes or a restart.
-  Storage is capped at 256 messages per site; when full, success still redirects
-  without flash. Concurrent tabs share one app flash cookie, so the last
-  response cookie wins.
-- App pages are private and `no-store`. App values are escaped as values and
-  never compiled as template source.
-- Contact values appear under `contact.*` in templates. Conditions and dotted
-  paths work normally, for example `{#if contact.error}` and
-  `{contact.invalid.email}`.
-
-## Transport, handshake and limits
-
-ItsyKit calls the app over HTTP on loopback with a private bearer credential.
-These are protocol facts, not site settings.
-
-- **Handshake.** Before any app request, ItsyKit calls `GET /_flea/handshake` with
-  `Authorization: Bearer <app-token>`. The app must return `200` and JSON with
-  `name` matching the expected app, `protocol` equal to `2`, and a non-empty
-  `version`. A missing or wrong credential must be denied before the app
-  returns anything. An open port or a readable manifest is not enough.
-- **Authorization.** Every Flea-to-app call carries the same bearer token.
-  Browser cookies and `Authorization` headers are never forwarded. Handshake
-  is service-internal and is never exposed through the public mount.
-- **Content type.** ItsyKit sends `Content-Type: application/json` on POST and
-  `Accept: application/json`. Responses must be `application/json`; a response
-  with any `Content-Encoding` is rejected. Upstream redirects are not followed.
-- **Bounds.** Handshake response 4 KiB; ordinary response 1 MiB; request body
-  192 KiB; POST form 32 KiB. Handshake deadline 2 seconds; ordinary request
-  deadline 15 seconds.
-- **Concurrency.** At most four calls in flight per app client and 64 across the
-  process. There is no waiting queue: excess calls fail immediately with the
-  generic unavailable result.
-- **Retries.** There are no automatic POST retries. The request body is sent
-  with a non-rewindable reader specifically so the transport cannot retry it.
-  An uncertain timeout can mean a later manual retry sends a duplicate.
-- **Errors.** A malformed, oversized, wrong-typed or unavailable response is
-  replaced by the generic `503`. App validation uses `422`.
-
-## Managed process contract
-
-Apps are launched and supervised by ItsyKit only during an actual `flea dev` or
-host run. Loading, `flea status`, validation and extraction never start an app.
-This is an **internal managed contract between ItsyKit and a confined executable,
-not site configuration**. A site configures only `apps.<name>.mount` (and
-`apps.contact.email`); it never sets ports, descriptors or tokens.
-
-For a managed child (bundled Contact or a custom package):
-
-- **fd 3** is an already-bound `127.0.0.1:0` TCP listener. The OS picks the port,
-  so there is no probe/close/rebind race and no port in site config.
-- **fd 4** is a one-shot JSON credential pipe with exactly five string keys:
-  `{"Name":"<app>","Token":"<64 hex>","Storage":"<private dir>","CapabilityURL":"","CapabilityToken":""}`.
-  Contact receives a non-empty `CapabilityURL` and `CapabilityToken`; a custom
-  app receives empty strings for both. Unknown fields are rejected, so declare
-  all five. The app token authenticates ItsyKit's calls to the app.
-- **fd 5** is a parent-liveness pipe. When the parent closes it, the child
-  cancels and shuts down.
-- The child environment is only `LANG=C`. Standard output and error are
-  discarded so private payloads are not logged. Credentials never appear in
-  argv, environment, site files or logs.
-- Contact uses one checksum-verified private executable shared by its enabled
-  sites; a custom app runs the executable confined to `itsy/apps/<name>/`. ItsyKit
-  starts one child per site and app, allows five attempts with 1, 2, 4 and 8
-  second backoff, then leaves that app unavailable until restart while other
-  pages stay up.
-- Loopback HTTP is not a sandbox against other code running as the same user.
-  Processes are not OS sandboxes and are not described as such.
-
-The `Storage` directory is app-owned private runtime state under the stable
-per-site runtime directory, a sibling of admin session state and outside every
-immutable release (`<site>/itsy/runtime/apps/<name>/` in development,
-`<data>/sites/<name>/itsy/runtime/apps/<name>/` in production), created `0700`.
-It therefore survives a release change. ItsyKit never reads, prunes or backs it up;
-it is excluded from releases and backups, so back app data up yourself. A
-production site with a custom app requires a managed content snapshot. See
-[App-owned sessions](#app-owned-sessions).
-
-### Capability request and response
-
-The child does not hold mail credentials. It asks ItsyKit for the one thing it is
-allowed to do. Contact posts to:
-
-```text
-POST <CapabilityURL>/_flea/capabilities/contact-email
-Authorization: Bearer <capability-token>
-Content-Type: application/json
-```
-
-Body (exactly these three keys):
-
-```json
-{"name":"Alex","email":"alex@example.com","message":"Hello"}
-```
-
-ItsyKit requires an identical, currently admitted submission and permits only one
-attempt. It chooses recipient, sender, subject and templates itself; the visitor
-address is Reply-To only. Responses: `204` on success, `422` for an invalid
-body, `403` for an unauthorized or already-used notification, `503` when
-delivery capacity is unavailable. The endpoint is never mounted publicly.
-
-## Manifest, version and protocol
-
-Three separate ideas:
-
-- **Protocol** is the wire contract, an integer. The current ItsyKit App Protocol is
-  `2` (v1 is rejected; there is no fallback). ItsyKit checks the running service's
-  protocol at handshake time.
-- **App version** is the app's own release string, for example `0.1.0`. It need
-  not match ItsyKit's version. It identifies the app build, not the contract.
-- **Manifest** is a package description, not site routing. A custom package's
-  `itsy/apps/<name>/app.json` declares one executable per platform, keyed
-  `<goos>-<goarch>`:
+- Stripped environment: `LANG=C` only.
+- Working directory: the private frozen executable directory.
+- `stderr`: discarded (so private payloads never enter logs).
+- `stdin`: one JSON object (`BinaryRequest`), bounded to 200 KiB:
 
 ```json
 {
   "name": "session",
-  "version": "0.1.0",
-  "protocol": 2,
-  "executable": {
-    "darwin-arm64": "session-darwin-arm64",
-    "linux-amd64": "session-linux-amd64"
+  "method": "POST",
+  "path": "/",
+  "query": "tab=profile",
+  "fields": {"action": "login"},
+  "session": "<opaque-token-if-present>",
+  "storage": "/abs/path/to/itsy/runtime/apps/session"
+}
+```
+
+- `name`: configured app name.
+- `method`: `"GET"` or `"POST"` (`HEAD` arrives as `"GET"`).
+- `path`: mount-stripped route, e.g. `"/"` or `"/profile"`.
+- `query`: raw query string without `?`, omitted when empty.
+- `fields`: flat form-fields object on `POST`, omitted on `GET`.
+- `session`: opaque browser session token if present and valid, omitted otherwise.
+- `storage`: absolute path to the private `0700` runtime storage directory
+  (`<site>/itsy/runtime/apps/<name>/` in development,
+  `<data>/sites/<name>/itsy/runtime/apps/<name>/` in production). Survives
+  deployments; excluded from releases and site backups.
+
+The binary writes **one JSON response object** to `stdout` (bounded to 1 MiB)
+and exits with status `0`:
+
+```json
+{
+  "status": 200,
+  "data": {"message": "Hello, Sam"}
+}
+```
+
+- `status` is optional and defaults to `200` when omitted. If provided, it must
+  be a bare integer `200`, `422` or `503`.
+- All other keys follow the standard [Response envelope](#response-envelope).
+- A non-zero exit code, timeout (15 seconds), oversized `stdout` (> 1 MiB), or
+  malformed JSON is treated as a generic `503` unavailable error.
+- Because concurrent requests invoke separate OS processes, use file locking
+  (such as `flock` or SQLite) when mutating files in `storage`.
+
+### Minimal local binary example (Go)
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"os"
+)
+
+type request struct {
+	Method string         `json:"method"`
+	Path   string         `json:"path"`
+	Fields map[string]any `json:"fields"`
+}
+
+func main() {
+	var req request
+	if err := json.NewDecoder(os.Stdin).Decode(&req); err != nil {
+		os.Exit(1)
+	}
+	if req.Method == "GET" {
+		_ = json.NewEncoder(os.Stdout).Encode(map[string]any{
+			"status": 200,
+			"data":   map[string]any{"greeting": "Ready"},
+		})
+		return
+	}
+	name, _ := req.Fields["name"].(string)
+	if name == "" {
+		_ = json.NewEncoder(os.Stdout).Encode(map[string]any{
+			"status":  422,
+			"data":    map[string]any{"name": name},
+			"invalid": map[string]string{"name": "Enter your name."},
+		})
+		return
+	}
+	_ = json.NewEncoder(os.Stdout).Encode(map[string]any{
+		"status":   200,
+		"redirect": "thank-you",
+		"flash":    map[string]string{"notice": "Thanks, " + name + "."},
+	})
+}
+```
+
+For a fuller runnable sample with persistent app-owned sessions and file
+locking, see [`samples/session-app`](../samples/session-app).
+
+### Packaging and validation rules
+
+Place the compiled native binaries and `app.json` under `itsy/apps/<name>/`:
+
+```text
+itsy/apps/example/app.json
+itsy/apps/example/example-darwin-arm64
+itsy/apps/example/example-linux-amd64
+```
+
+```json
+{
+  "apps": {
+    "example": {
+      "path": "/example",
+      "source": "example"
+    }
   }
 }
 ```
 
-The bundled Contact manifest (`apps/contact/app.json`) declares no executable
-because ItsyKit extracts it from its own platform bundle. The manifest is not
-trusted as proof of compatibility: the handshake is. Site configuration never
-contains a version or protocol.
+At load time, ItsyKit enforces:
 
-## Writing a compatible service
+- `app.json` must be one JSON object (max 64 KiB) with exact keys `name`,
+  `version`, `protocol` (`3`) and `executable`, with no duplicate, trailing,
+  unknown or case-variant fields.
+- `name` must match the config key, match `^[a-z][a-z0-9_]*$`, and not shadow a
+  reserved template namespace (`app`, `page`, `snip`, `data`, `media`, `videos`,
+  `admin`, `csrf`).
+- `executable` maps `<goos>-<goarch>` to one confined basename in the same
+  directory (never `app.json`, `data`, dotfiles, or paths containing `/`/`..`).
+- `app.json` and every declared executable must be a single-link regular file
+  (no symlinks or hardlinks). The running platform's binary must be executable
+  and carry a valid native binary header (ELF on Linux, Mach-O on macOS).
+- At startup, ItsyKit re-opens the executable confined, verifies its size and
+  SHA-256 against the load-time digest, and copies it to a private `0500` file
+  before execution.
+- Production sites with local custom binaries require a managed content snapshot
+  (so `storage` lives outside immutable releases).
 
-You can write an independent HTTP service that speaks the current ItsyKit App
-Protocol. It can be in any language; it does not need ItsyKit's Go packages, which
-are private and cannot be imported by an external module. There is no public SDK.
-Once built, you register it as a managed local package; see
-[Custom managed apps](#custom-managed-apps).
+## External HTTP services and per-environment sources
 
-A compatible service must:
+To connect an app path to a service already running on a port (a local Python,
+Rails, Node or Go server, or a remote HTTPS API), set `source` to an origin URL
+in `itsy.config.json`:
 
-1. Require a bearer token on every request and deny others before doing work.
-2. Answer `GET /_flea/handshake` with `{"name":<name>,"version":<string>,"protocol":2}`.
-3. Accept `POST <mount-stripped-path>` with `Content-Type: application/json`
-   and a flat object of string or string-array values.
-4. Reply with `Content-Type: application/json` and the response envelope.
-5. Use only the accepted statuses and matching envelopes.
+```json
+{
+  "apps": {
+    "booking": {
+      "path": "/booking",
+      "source": "https://api.example.com"
+    }
+  }
+}
+```
 
-The short example below is a complete, standard-library way to exercise the wire
-contract manually. It is not a managed package. The fuller runnable sample,
-including the inherited-fd launch contract, app-owned sessions and persistence,
-is [`samples/session-app`](../samples/session-app) in this repository; it imports
-no ItsyKit package.
+To use different sources across environments (including mixing local binaries
+and external URLs), pass an object keyed by environment name:
+
+```json
+{
+  "apps": {
+    "booking": {
+      "path": "/booking",
+      "source": {
+        "dev": "http://127.0.0.1:5000",
+        "staging": "booking_staging",
+        "qa": "https://qa-api.example.com",
+        "production": "https://api.example.com"
+      }
+    }
+  }
+}
+```
+
+- **Environment selection:** `itsy dev` always runs as `"dev"`. A deployed site
+  runs as its `deploy.branches.<branch>.env` (default `"production"` when
+  omitted), stored per site in `server.json`. If `source` is an object and the
+  active environment is missing, loading and deployment fail clearly.
+- **URL rules:** Every URL source must be a bare origin (`scheme://host[:port]`)
+  with no userinfo, path, query or fragment. It must use `https://`, or `http://`
+  with an explicit loopback IP (`127.0.0.1` or `[::1]`). Plain `http://localhost`
+  or non-loopback `http://` is rejected.
+- **Bearer token:** Tokens never go in `itsy.config.json`. ItsyKit reads the
+  token (32 to 256 printable ASCII characters) from
+  `ITSY_APP_TOKEN_<UPPERCASE_NAME>` (for example `ITSY_APP_TOKEN_BOOKING`). Set
+  it in `.env` or your shell environment for `itsy dev`, and in the server
+  environment in production (production never reads `.env`). Process environment
+  variables take precedence over `.env` in dev.
+- External HTTP apps do not use `itsy/apps/<package>/` and do not require local
+  managed storage.
+
+### HTTP wire contract
+
+ItsyKit calls external services over HTTP/HTTPS with these rules:
+
+- **Authorization.** Every ItsyKit-to-service call carries
+  `Authorization: Bearer <token>`. Browser cookies and `Authorization` headers
+  are never forwarded.
+- **Handshake.** Before forwarding requests (and after any transport error),
+  ItsyKit calls `GET /_itsy/handshake` with `Authorization: Bearer <token>`. The
+  service must authenticate the bearer token first and reply `200` with
+  `Content-Type: application/json` and:
+  ```json
+  {"name": "booking", "version": "1.0.0", "protocol": 3}
+  ```
+  `name` must match the configured app, `protocol` must equal `3`, and `version`
+  must be non-empty. If the external service starts after ItsyKit, ItsyKit
+  verifies the handshake lazily on the next request.
+- **Request body.** `POST` requests send `Content-Type: application/json` with
+  the flat form-fields object directly (no request wrapper):
+  ```json
+  {"name": "Alex", "email": "alex@example.com"}
+  ```
+  `GET` requests carry no body and preserve the mount-stripped path and query.
+- **Session header.** If the visitor has a valid app session cookie, ItsyKit
+  sends the opaque token in `X-Itsy-Session`.
+- **Content type and redirects.** Responses must use
+  `Content-Type: application/json` with no `Content-Encoding`. Upstream HTTP
+  redirects are not followed.
+- **No POST retries.** Request bodies are sent non-rewindably so the HTTP
+  transport never retries a `POST`.
+
+### Minimal external HTTP service example (Go)
 
 ```go
 package main
@@ -534,26 +468,30 @@ import (
 	"os"
 )
 
-const protocol = 2
-
 func main() {
-	token := os.Getenv("APP_TOKEN") // placeholder; use a long random secret
+	token := os.Getenv("ITSY_APP_TOKEN_BOOKING")
 	if len(token) < 32 {
-		log.Fatal("set APP_TOKEN to at least 32 characters")
+		log.Fatal("set ITSY_APP_TOKEN_BOOKING to at least 32 characters")
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("/_flea/handshake", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/_itsy/handshake", func(w http.ResponseWriter, r *http.Request) {
 		if !authorized(r, token) {
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
-			"name": "example", "version": "0.1.0", "protocol": protocol,
+			"name": "booking", "version": "0.1.0", "protocol": 3,
 		})
 	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if !authorized(r, token) {
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			return
+		}
+		if r.Method == http.MethodGet {
+			writeJSON(w, http.StatusOK, map[string]any{
+				"data": map[string]any{"status": "Open"},
+			})
 			return
 		}
 		if r.Method != http.MethodPost {
@@ -575,10 +513,10 @@ func main() {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"redirect": "thank-you",
-			"flash":    map[string]string{"notice": "Thanks, " + name + "."},
+			"flash":    map[string]string{"notice": "Booked for " + name + "."},
 		})
 	})
-	log.Fatal(http.ListenAndServe("127.0.0.1:8787", mux))
+	log.Fatal(http.ListenAndServe("127.0.0.1:5000", mux))
 }
 
 func authorized(r *http.Request, token string) bool {
@@ -594,96 +532,93 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 ```
 
-Exercise the contract locally:
+## Response envelope
 
-```sh
-export APP_TOKEN="$(openssl rand -hex 32)"
-go run .
+Both local binaries and external HTTP services return **one JSON object**. These
+six envelope keys are shared by both transports (local binaries also accept the
+optional `status` integer):
 
-# In another terminal, reuse the same APP_TOKEN.
-curl -s http://127.0.0.1:8787/_flea/handshake \
-  -H "Authorization: Bearer $APP_TOKEN"
-# {"name":"example","protocol":2,"version":"0.1.0"}
+| Key | JSON type | Purpose | Template path |
+| --- | --- | --- | --- |
+| `data` | object | App-owned values | `<app>.data.*` |
+| `invalid` | object of string to string | Validation messages per field | `<app>.invalid.*` |
+| `error` | string | One operational failure message | `<app>.error` |
+| `flash` | object of string to string | Temporary messages | `<app>.flash.*` |
+| `redirect` | string | Mount-relative destination | Not exposed to templates |
+| `session` | object or `null` | App-owned browser cookie instruction | Not exposed to templates |
 
-curl -s -X POST http://127.0.0.1:8787/ \
-  -H "Authorization: Bearer $APP_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Alex"}'
-# {"flash":{"notice":"Thanks, Alex."},"redirect":"thank-you"}
+Rules for the envelope:
 
-curl -s -X POST http://127.0.0.1:8787/ \
-  -H "Authorization: Bearer $APP_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{}'
-# {"data":{"name":""},"invalid":{"name":"Enter your name."}}
-```
+- The body must be a single JSON object. Empty bodies, `null`, arrays or
+  trailing tokens are invalid.
+- Unknown keys are invalid, including case variants like `DATA`.
+- An explicit `null` for any envelope key is invalid, except `session: null` on
+  a `200` response (which clears the cookie).
+- `invalid` and `flash` values must be strings. Inside `data`, any JSON is
+  allowed, including nested objects, arrays, numbers, booleans and `null`.
+- `flash`, serialized, must be at most 4,096 bytes.
+- Duplicate JSON keys are invalid.
+- Nesting is limited to 64 levels.
+- Total response size is bounded to 1 MiB.
 
-That example proves the wire contract, authentication, statuses and envelope
-shapes. It does not mount the service in a site.
+## Status codes and browser outcomes
 
-### Registering a managed service
+ItsyKit accepts three application statuses and maps everything else to a safe
+unavailable result. The envelope must match the status:
 
-Build your service for every platform you run (your development host and the
-server), place the executables in a package directory, and list them in the
-manifest. Then enable it in site config. The manifest is validated when the site
-loads; the running service is verified by the handshake at startup.
+| Status | Envelope requirement | Meaning |
+| --- | --- | --- |
+| `200` | no `invalid`, no `error` | Success or an app-rendered read |
+| `422` | at least one `invalid`, no `error` | Validation failure |
+| `503` | an `error`, no `invalid` | Operational failure |
 
-```text
-itsy/apps/session/app.json             {"name":"session","version":"0.1.0","protocol":2,"executable":{"darwin-arm64":"session-darwin-arm64","linux-amd64":"session-linux-amd64"}}
-itsy/apps/session/session-darwin-arm64 the Mac executable
-itsy/apps/session/session-linux-amd64  the server executable
-```
+Any other status, malformed body, unknown envelope key, wrong content type,
+non-zero exit or transport error is replaced by a generic `503` with the message
+"This app is temporarily unavailable. Please try again later." No upstream
+diagnostic is shown to the visitor.
+
+Browser outcomes:
+
+- `GET`/`HEAD` on Contact's read-only routes renders the page with `200` without
+  invoking the binary.
+- A successful `POST` returning `redirect` becomes a browser `303` to the
+  destination, with flash stored for the next render.
+- A `422` re-renders the same page with status `422`.
+- A `503` re-renders the page with status `503` and `<app>.error`.
+- Form failures before any app call use `400`, `403`, `405` or `415`.
+- Contact rate limiting returns `429` with `Retry-After: 900`.
+
+## Redirects, mounts and flash
+
+- `redirect` is a **mount-relative** path. `"thank-you"` at mount `/contact`
+  becomes `/contact/thank-you`. A leading `/`, a full URL, `..`, an encoded
+  traversal, a query string or a fragment is rejected. The destination page must
+  exist in the site, and `redirect` is only honored on a `POST` returning `200`.
+- Flash is private and bound to the visitor, host, app and destination. It uses
+  `__Host-itsy-flash-<app>` in production (and a site-scoped dev cookie in
+  development). It is consumed only by a successful `GET` render, expires after
+  five minutes or restart, and is capped at 256 messages per site.
+- App pages are served `Cache-Control: private, no-store`. App values are
+  escaped as values and never compiled as template source.
+
+## Manifest, version and protocol
+
+- **Protocol** is the wire contract, an integer. The current ItsyKit App
+  Protocol is `3` (v1 and v2 are rejected; there is no fallback).
+- **App version** is the app's own release string, for example `0.1.0`.
+- **Manifest** (`itsy/apps/<name>/app.json`) describes a local binary package:
 
 ```json
 {
-  "apps": {
-    "session": {"mount": "/session"}
+  "name": "session",
+  "version": "0.1.0",
+  "protocol": 3,
+  "executable": {
+    "darwin-arm64": "session-darwin-arm64",
+    "linux-amd64": "session-linux-amd64"
   }
 }
 ```
-
-Create a page at the mount, for example `site/session/index.html`, using
-`{session.data.*}` and, for forms, `{csrf}`. Restart `flea dev` after changing app
-settings or rebuilding the executable. No `url`, port, registry or install
-command is involved: ItsyKit launches only the confined executable you placed
-there. See [Custom managed apps](#custom-managed-apps) for validation and
-confinement rules.
-
-## Custom managed apps
-
-Any `apps.<name>` entry other than `contact` registers a custom managed app.
-ItsyKit loads the package at `itsy/apps/<name>/` at project validation time:
-
-- `app.json` must be a single JSON object with exactly `name`, `version`,
-  `protocol` and `executable`, with no duplicate, trailing, unknown or
-  case-variant fields. It is bounded to 64 KiB.
-- `name` must equal the config key and be a lowercase `[a-z][a-z0-9_]*`
-  identifier that is not a reserved template namespace.
-- `protocol` must be `2`. A different protocol is rejected; there is no fallback.
-- `version` is a non-empty printable string of at most 64 bytes.
-- `executable` maps `<goos>-<goarch>` to one filename in the same directory. The
-  running platform's entry is required; the packer ships exactly the declared
-  files. Each declared filename must be a single confined basename and cannot be
-  `app.json`, `data` or a dotfile.
-- `app.json` and every declared executable must be a single-link regular file.
-  The running platform's executable must also carry an execute bit and begin a
-  native binary for that platform (ELF on Linux, Mach-O on macOS). Path
-  separators, `..` and nested paths are rejected, so the executable cannot escape
-  the package. At launch ItsyKit re-opens it confined, verifies its size and SHA-256
-  against the value recorded at load, and copies it to a private file before
-  running, so a swap after validation cannot change what runs.
-- The site must have a page at the configured `mount`. Pages below the mount are
-  reachable; the mount itself maps to service route `/`.
-- Only `app.json` and the declared executables are packaged. The runtime `data`
-  name, other unlisted files, dotfiles, nested paths and symlinks are never
-  packaged, and the extractor rejects an archive containing an unlisted package
-  file. A custom app takes no `email` settings.
-
-The mount uses the same rules as Contact: a canonical public path below the site
-root that does not overlap an asset, a core route or another mount. At runtime
-ItsyKit sends the app its name, token and a private storage directory through the
-inherited credential pipe and supervises one child per site with bounded
-backoff. An unavailable custom app only affects its own routes.
 
 ## App-owned sessions
 
@@ -691,10 +626,11 @@ The app owns session storage, authentication, expiry, revocation and token
 generation. ItsyKit adds no session database and keeps no app session data. It
 bridges the browser and the app:
 
-- On each request, ItsyKit reads its own per-site, per-app cookie and forwards the
-  opaque token to the app as the `X-Flea-Session` request header. It never
-  forwards a browser `Cookie` or `Authorization` header, and the token is never
-  put into templates, logs, URLs or public JSON.
+- On each request, ItsyKit reads its own per-site, per-app cookie and forwards
+  the opaque token to the app (`req.Session` in `stdin` for local binaries, or
+  the `X-Itsy-Session` header for external HTTP services). It never forwards a
+  browser `Cookie` or `Authorization` header, and the token is never put into
+  templates, logs, URLs or public JSON.
 - The app's response may include `session`:
 
 | `session` value | Effect |
@@ -708,53 +644,34 @@ Rules ItsyKit enforces before changing any cookie:
 - `session` is accepted only on a `200` response. On `422` or `503` it is a
   service failure and no cookie changes.
 - `token` is a JSON string of 16 to 512 bytes from cookie-safe printable ASCII
-  (no spaces, `;`, `,`, `"` or `\`). Anything else is rejected.
-- `max_age` is a bare JSON integer from `1` to `2592000` (30 days). Strings,
-  fractions and out-of-range values are rejected.
-- The object has exactly `token` and `max_age`, spelled exactly that way. Unknown
-  or case-variant keys, duplicate keys, a non-object value or malformed JSON are
-  rejected. An explicit `null` is the only valid non-object value.
+  (no spaces, `;`, `,`, `"` or `\`).
+- `max_age` is a bare JSON integer from `1` to `2592000` (30 days).
+- The object has exactly `token` and `max_age`, spelled exactly that way.
 
 ItsyKit owns the cookie name and attributes. In production the name is
-`__Host-flea-session-<app>` with `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`
-and no `Domain`; in trusted HTTP development a site-specific name is used so two
-sites on one loopback host never share a cookie. Cookies are isolated by app, and
-by site through host-only scoping: the browser never sends a production session
-cookie to a different site's host. A malformed or duplicate cookie, including a
-valid cookie accompanied by a malformed duplicate of the same name, is ignored
-and no token is forwarded. A cookie for another app is never read for this app.
+`__Host-itsy-session-<app>` with `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`
+and no `Domain`; in trusted HTTP development a site-specific name
+(`itsy_dev_session_<site>_<app>`) is used so two sites on one loopback host
+never share a cookie. Malformed or duplicate cookies fail closed and forward no
+token. An app session never grants ItsyKit admin or editor access.
 
-The session cookie is written before the response status or redirect, so a
-successful redirect carries it. Concurrent responses for the same app each carry
-one session cookie; ordinary browser cookie rules decide which one wins, and the
-last committed response takes effect. An app session never grants ItsyKit admin or
-editor access: those use separate cookies and remain unchanged.
+## Limits
 
-Store sessions in the private `Storage` directory ItsyKit passes at launch. It is
-stable per-site runtime state outside every release, never packaged and never
-backed up, so keep your own copy; a normal app restart or release change leaves
-it untouched.
+- **Bounds:** POST form 32 KiB; form fields JSON 192 KiB; binary stdin request
+  200 KiB; handshake response 4 KiB; app response 1 MiB; flash 4,096 bytes.
+- **Deadlines:** Handshake 2 seconds; ordinary app call (binary or HTTP) 15
+  seconds.
+- **Concurrency:** At most 4 calls in flight per app and 64 across the ItsyKit
+  process (shared across local binaries and external HTTP apps). Excess calls
+  fail immediately with the generic `503` unavailable result.
+- **Isolation:** Local binary confinement and stripped environment are not an OS
+  sandbox. Loopback HTTP is not an OS sandbox against other processes running as
+  the same user.
+- **Storage and backups:** Local app `storage` is excluded from releases and
+  site backups; back it up separately.
+- **Email:** Only the bundled Contact app can request email delivery through
+  ItsyKit's site-bound capability. Custom binaries and external HTTP apps cannot
+  emit email delivery requests.
 
-## Limits and future integration
-
-- Contact is bundled. Any other app must be a managed local executable under
-  `itsy/apps/<name>/`; there is no install command, package registry or
-  automatic download.
-- Remote services, external `url`/port registration, read-route declarations in
-  configuration, databases, storage platforms and file uploads are not part of
-  the contract.
-- ItsyKit supervises only a confined local executable. It does not run arbitrary
-  shell commands and does not sandbox processes; loopback HTTP is not isolation.
-- App sessions and app storage are app-owned. ItsyKit stores no session data and
-  does not back up app storage; keep your own copy. A normal release change
-  leaves the runtime directory in place. An app session never grants admin or
-  editor access.
-- Email delivery, limits, flash storage and process supervision are server-owned.
-  An app cannot select recipients, bypass limits or send arbitrary mail.
-- Provider acceptance does not guarantee inbox delivery. Local previews and
-  tests do not establish real delivery acceptance.
-
-The design sketch for remote services and richer read routes stays in
-[planning/apps.md](agents/planning/apps.md); treat it as design, not shipped
-behavior. For the included app's full operational contract and acceptance
-limits, see [Contact](../apps/contact/README.md).
+For the bundled Contact app's operational contract, see
+[Contact](../apps/contact/README.md).

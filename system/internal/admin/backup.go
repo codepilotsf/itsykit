@@ -24,7 +24,7 @@ func copyRelease(root, dest string) error {
 	if !info.IsDir() {
 		return fmt.Errorf("release is not a real directory")
 	}
-	f, err := os.CreateTemp("", "flea-release-copy-*")
+	f, err := os.CreateTemp("", "itsy-release-copy-*")
 	if err != nil {
 		return err
 	}
@@ -62,7 +62,7 @@ func (m Manager) Backup(name, branch string, out io.Writer) error {
 	if c.SiteBranches[name] != branch || branch == "" {
 		return fmt.Errorf("site does not belong to this branch")
 	}
-	stage, err := os.MkdirTemp("", "flea-backup-site-")
+	stage, err := os.MkdirTemp("", "itsy-backup-site-")
 	if err != nil {
 		return err
 	}
@@ -87,7 +87,7 @@ func (m Manager) Backup(name, branch string, out io.Writer) error {
 			}
 		}
 	}
-	if _, err = site.Load(stage); err != nil {
+	if _, err = site.LoadEnv(stage, c.EnvForSite(name)); err != nil {
 		return err
 	}
 	return backup.Write(stage, backup.Manifest{Name: name, Branch: branch, Commit: c.Commits[name], StateVersion: live.Version()}, out)
@@ -95,7 +95,7 @@ func (m Manager) Backup(name, branch string, out io.Writer) error {
 
 func recoveryOptions(c host.Config, dataDir, name, branch, commit, archive string) Options {
 	parent := filepath.Join(dataDir, "sites", name, "releases")
-	o := Options{Name: name, Branch: branch, Commit: commit, Archive: archive, HTTPS: true, keepRouting: true}
+	o := Options{Name: name, Branch: branch, Commit: commit, Archive: archive, Env: c.SiteEnvs[name], HTTPS: true, keepRouting: true}
 	for domain, root := range c.Sites {
 		if filepath.Dir(root) == parent {
 			o.Domains = append(o.Domains, domain)
@@ -121,7 +121,7 @@ func recoveryOptions(c host.Config, dataDir, name, branch, commit, archive strin
 // Restore intentionally restores content as well as code, only after review of
 // the current state. Host routing, certificates, credentials and sessions remain.
 func (m Manager) Restore(ctx context.Context, name, branch, file, expected string) (string, error) {
-	stage, err := os.MkdirTemp("", "flea-restore-")
+	stage, err := os.MkdirTemp("", "itsy-restore-")
 	if err != nil {
 		return "", err
 	}
@@ -138,11 +138,7 @@ func (m Manager) Restore(ctx context.Context, name, branch, file, expected strin
 	if manifest.Name != name || manifest.Branch != branch {
 		return "", fmt.Errorf("backup belongs to another site or branch")
 	}
-	p, err := site.Load(stage)
-	if err != nil {
-		return "", err
-	}
-	archive, err := os.CreateTemp("", "flea-restore-release-*")
+	archive, err := os.CreateTemp("", "itsy-restore-release-*")
 	if err != nil {
 		return "", err
 	}
@@ -163,6 +159,10 @@ func (m Manager) Restore(ctx context.Context, name, branch, file, expected strin
 		return "", fmt.Errorf("deployment recovery pending")
 	}
 	c, _, err := host.Load(m.ConfigPath, nil)
+	if err != nil {
+		return "", err
+	}
+	p, err := site.LoadEnv(stage, c.EnvForSite(name))
 	if err != nil {
 		return "", err
 	}

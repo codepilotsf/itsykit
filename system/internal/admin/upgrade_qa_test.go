@@ -18,7 +18,7 @@ import (
 func qaUpgrader(t *testing.T) (Upgrader, string) {
 	t.Helper()
 	m, _ := fixture(t)
-	binary := filepath.Join(filepath.Dir(m.ConfigPath), "flea-server")
+	binary := filepath.Join(filepath.Dir(m.ConfigPath), "itsy-server")
 	candidate := filepath.Join(t.TempDir(), "candidate")
 	if e := os.WriteFile(binary, []byte("old executable"), 0755); e != nil {
 		t.Fatal(e)

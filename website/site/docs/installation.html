@@ -30,11 +30,6 @@ description: Install the CLI once, then use it to create, preview, and publish y
   <h2>Update Itsy Server</h2>
 <p>From a site with that server saved as its deployment destination, run:</p><pre tabindex="0" aria-label="Update Itsy Server"><code class="language-bash">itsy update-server</code></pre><p>This is separate from a CLI update. It asks before updating Itsy Server and briefly restarting every site on the host. Comment metadata and Blog-only storage require server protocol 30, supplied by 0.22.0. Existing page-CMS sites must first be explicitly converted with verified backups; the Itsy Server upgrade validates all installed sites and does not convert them.</p>
 </section>
-
-<section id="from-flea">
-  <h2>Moving from Flea</h2>
-<p>Run <code>flea update</code> twice, or use the installer above, then use <code>itsy</code> for commands. Existing Flea-named site files continue to work without renaming.</p>
-</section>
     <nav class="guide-next" aria-label="Next guide"><a href="/docs/recovery">Continue to Backups and recovery</a></nav>
   </article>
 </div>

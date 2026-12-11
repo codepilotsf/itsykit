@@ -86,7 +86,7 @@ func replace(root *os.Root, name string, data []byte, mode os.FileMode) error {
 	var f *os.File
 	var temp string
 	for i := 0; i < 100; i++ {
-		temp = fmt.Sprintf(".env.flea-%d-%d", os.Getpid(), i)
+		temp = fmt.Sprintf(".env.itsy-%d-%d", os.Getpid(), i)
 		var err error
 		f, err = root.OpenFile(temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 		if os.IsExist(err) {
@@ -138,7 +138,7 @@ func Save(directory string, values map[string]string, keys []string) error {
 		return err
 	}
 	// Append last so an earlier negation cannot expose this site's .env.
-	const ignoreRules = "/.env.flea-*\n/.env"
+	const ignoreRules = "/.env.itsy-*\n/.env"
 	if !strings.HasSuffix(strings.TrimSpace(string(ignore)), "\n"+ignoreRules) && strings.TrimSpace(string(ignore)) != ignoreRules {
 		if err := replace(root, ".gitignore", []byte(strings.TrimRight(string(ignore), "\n")+"\n"+ignoreRules+"\n"), 0644); err != nil {
 			return err

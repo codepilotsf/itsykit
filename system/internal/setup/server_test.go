@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-const testSiteJSON = `{"name":"demo","branch":"main","domains":["example.test","www.example.test"],"release":"20260101-120000-abcdef","redirects":["www.example.test -> example.test"],"https":["example.test","www.example.test"],"state":"digest","managed":true,"retained":"/var/lib/flea/sites/demo"}`
+const testSiteJSON = `{"name":"demo","branch":"main","domains":["example.test","www.example.test"],"release":"20260101-120000-abcdef","redirects":["www.example.test -> example.test"],"https":["example.test","www.example.test"],"state":"digest","managed":true,"retained":"/var/lib/itsy/sites/demo"}`
 
 // inventoryRunner answers the SSH probe and the site list, then delegates any
 // remaining command to extra. It never performs real work.
@@ -20,8 +20,8 @@ func inventoryRunner(t *testing.T, listJSON string, extra func(c command) (bool,
 		switch {
 		case strings.Contains(text, "-O exit"):
 			return nil
-		case strings.Contains(text, "FLEA_UID"):
-			fmt.Fprint(c.out, "FLEA_UID=0\nFLEA_DEPLOY=30\n")
+		case strings.Contains(text, "ITSY_UID"):
+			fmt.Fprint(c.out, "ITSY_UID=0\nITSY_DEPLOY=30\n")
 			return nil
 		case strings.Contains(text, "-list-sites"):
 			fmt.Fprint(c.out, listJSON)
@@ -86,8 +86,8 @@ func TestServerListEmptyAndOlderProtocol(t *testing.T) {
 		switch {
 		case strings.Contains(text, "-O exit"):
 			return nil
-		case strings.Contains(text, "FLEA_UID"):
-			fmt.Fprint(c.out, "FLEA_UID=0\nFLEA_DEPLOY=28\n")
+		case strings.Contains(text, "ITSY_UID"):
+			fmt.Fprint(c.out, "ITSY_UID=0\nITSY_DEPLOY=28\n")
 			return nil
 		}
 		ran = true
@@ -108,7 +108,7 @@ func TestServerListMissingInstall(t *testing.T) {
 		if strings.Contains(text, "-O exit") {
 			return nil
 		}
-		fmt.Fprint(c.out, "FLEA_UID=0\nFLEA_MISSING=1\n")
+		fmt.Fprint(c.out, "ITSY_UID=0\nITSY_MISSING=1\n")
 		return nil
 	}
 	err := serverList(context.Background(), "server", strings.NewReader(""), io.Discard, io.Discard, runner)
@@ -124,11 +124,11 @@ func TestServerListPromptsForTarget(t *testing.T) {
 		switch {
 		case strings.Contains(text, "-O exit"):
 			return nil
-		case strings.Contains(text, "FLEA_UID"):
+		case strings.Contains(text, "ITSY_UID"):
 			if !strings.Contains(text, "-- root@itsykit.dev ") {
 				t.Fatalf("prompted target not used: %q", text)
 			}
-			fmt.Fprint(c.out, "FLEA_UID=0\nFLEA_DEPLOY=30\n")
+			fmt.Fprint(c.out, "ITSY_UID=0\nITSY_DEPLOY=30\n")
 			return nil
 		case strings.Contains(text, "-list-sites"):
 			fmt.Fprint(c.out, "[]")
@@ -168,8 +168,8 @@ func TestServerRemoveWorkflow(t *testing.T) {
 		switch {
 		case strings.Contains(text, "-O exit"):
 			return nil
-		case strings.Contains(text, "FLEA_UID"):
-			fmt.Fprint(c.out, "FLEA_UID=0\nFLEA_DEPLOY=30\n")
+		case strings.Contains(text, "ITSY_UID"):
+			fmt.Fprint(c.out, "ITSY_UID=0\nITSY_DEPLOY=30\n")
 			return nil
 		case strings.Contains(text, "-site-info"):
 			if !strings.Contains(text, "-site-info 'demo'") {
@@ -191,7 +191,7 @@ func TestServerRemoveWorkflow(t *testing.T) {
 	if !strings.Contains(mutation, "-remove-site 'demo' -expected-state 'digest'") || strings.Contains(mutation, "sudo") {
 		t.Fatalf("root mutation quoting: %q", mutation)
 	}
-	if !strings.Contains(out.String(), "Retained files: /var/lib/flea/sites/demo") || !strings.Contains(out.String(), "www.example.test") {
+	if !strings.Contains(out.String(), "Retained files: /var/lib/itsy/sites/demo") || !strings.Contains(out.String(), "www.example.test") {
 		t.Fatalf("review output:\n%s", out.String())
 	}
 	for _, want := range []string{
@@ -313,8 +313,8 @@ func TestServerRemoveCancellation(t *testing.T) {
 		switch {
 		case strings.Contains(text, "-O exit"):
 			return nil
-		case strings.Contains(text, "FLEA_UID"):
-			fmt.Fprint(c.out, "FLEA_UID=0\nFLEA_DEPLOY=30\n")
+		case strings.Contains(text, "ITSY_UID"):
+			fmt.Fprint(c.out, "ITSY_UID=0\nITSY_DEPLOY=30\n")
 			return nil
 		case strings.Contains(text, "-site-info"):
 			fmt.Fprint(c.out, testSiteJSON)
@@ -365,15 +365,15 @@ func TestServerRemoveNoManagedSites(t *testing.T) {
 }
 
 func TestServerRemoveNonRootUsesSudo(t *testing.T) {
-	const stage = "/tmp/flea-state.ABCDE12345"
+	const stage = "/tmp/itsy-state.ABCDE12345"
 	var mutation string
 	runner := func(_ context.Context, c command) error {
 		text := strings.Join(c.args, " ")
 		switch {
 		case strings.Contains(text, "-O exit"):
 			return nil
-		case strings.Contains(text, "FLEA_UID"):
-			fmt.Fprint(c.out, "FLEA_UID=1000\nFLEA_DEPLOY=30\n")
+		case strings.Contains(text, "ITSY_UID"):
+			fmt.Fprint(c.out, "ITSY_UID=1000\nITSY_DEPLOY=30\n")
 			return nil
 		case strings.Contains(text, "mktemp"):
 			fmt.Fprintln(c.out, stage)
@@ -395,7 +395,7 @@ func TestServerRemoveNonRootUsesSudo(t *testing.T) {
 	if err := serverRemove(context.Background(), "server", "demo", strings.NewReader("demo\n"), io.Discard, io.Discard, runner); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(mutation, "sudo -- /usr/local/bin/flea-server -remove-site 'demo'") || !strings.Contains(mutation, "-tt") {
+	if !strings.Contains(mutation, "sudo -- /usr/local/bin/itsy-server -remove-site 'demo'") || !strings.Contains(mutation, "-tt") {
 		t.Fatalf("non-root mutation: %q", mutation)
 	}
 }

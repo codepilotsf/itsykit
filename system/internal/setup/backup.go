@@ -44,7 +44,7 @@ func backupSite(ctx context.Context, root, file string, in io.Reader, out, errOu
 		}
 	}()
 	err = withRemoteAdmin(ctx, root, in, out, errOut, run, func(r remoteAdmin) error {
-		cmd := "/usr/local/bin/flea-server -backup -name " + shellQuote(r.settings.Name) + " -branch " + shellQuote(r.settings.Branch)
+		cmd := "/usr/local/bin/itsy-server -backup -name " + shellQuote(r.settings.Name) + " -branch " + shellQuote(r.settings.Branch)
 		if e := streamAdmin(ctx, cmd, r.ssh, r.root, &boundedDownload{f, backup.MaxArchive + 4096}); e != nil {
 			return e
 		}
@@ -59,7 +59,7 @@ func backupSite(ctx context.Context, root, file string, in io.Reader, out, errOu
 			return e
 		}
 		defer input.Close()
-		stage, e := os.MkdirTemp("", "flea-verify-backup-")
+		stage, e := os.MkdirTemp("", "itsy-verify-backup-")
 		if e != nil {
 			return e
 		}
@@ -71,7 +71,7 @@ func backupSite(ctx context.Context, root, file string, in io.Reader, out, errOu
 		if manifest.Name != r.settings.Name || manifest.Branch != r.settings.Branch {
 			return fmt.Errorf("backup identity mismatch")
 		}
-		_, e = site.Load(stage)
+		_, e = site.LoadEnv(stage, r.settings.EffectiveEnv())
 		return e
 	})
 	if err != nil {
@@ -92,7 +92,7 @@ func restoreSite(ctx context.Context, root, file string, in io.Reader, out, errO
 	}
 	defer f.Close()
 	// Pin a private copy so the uploaded bytes cannot differ from reviewed bytes.
-	pinned, err := os.CreateTemp("", "flea-restore-input-")
+	pinned, err := os.CreateTemp("", "itsy-restore-input-")
 	if err != nil {
 		return err
 	}
@@ -108,7 +108,7 @@ func restoreSite(ctx context.Context, root, file string, in io.Reader, out, errO
 	if _, err = pinned.Seek(0, io.SeekStart); err != nil {
 		return err
 	}
-	stage, err := os.MkdirTemp("", "flea-review-restore-")
+	stage, err := os.MkdirTemp("", "itsy-review-restore-")
 	if err != nil {
 		return err
 	}
@@ -117,12 +117,12 @@ func restoreSite(ctx context.Context, root, file string, in io.Reader, out, errO
 	if err != nil {
 		return err
 	}
-	if _, err = site.Load(stage); err != nil {
-		return err
-	}
 	return withRemoteAdmin(ctx, root, in, out, errOut, run, func(r remoteAdmin) error {
 		if manifest.Name != r.settings.Name || manifest.Branch != r.settings.Branch {
 			return fmt.Errorf("backup belongs to another site or branch")
+		}
+		if _, e := site.LoadEnv(stage, r.settings.EffectiveEnv()); e != nil {
+			return e
 		}
 		live, e := fetchState(ctx, r.settings, r.ssh, r.root)
 		if e != nil {
@@ -147,11 +147,11 @@ func restoreSite(ctx context.Context, root, file string, in io.Reader, out, errO
 			return fmt.Errorf("branch changed; retry")
 		}
 		var path bytes.Buffer
-		if e = r.ssh(ctx, "umask 077; mktemp /tmp/flea-restore.XXXXXXXXXX", false, &path); e != nil {
+		if e = r.ssh(ctx, "umask 077; mktemp /tmp/itsy-restore.XXXXXXXXXX", false, &path); e != nil {
 			return e
 		}
 		remote := strings.TrimSpace(path.String())
-		if !regexp.MustCompile(`^/tmp/flea-restore\.[A-Za-z0-9]{10}$`).MatchString(remote) {
+		if !regexp.MustCompile(`^/tmp/itsy-restore\.[A-Za-z0-9]{10}$`).MatchString(remote) {
 			return fmt.Errorf("unexpected restore staging path")
 		}
 		defer func() {
@@ -165,7 +165,7 @@ func restoreSite(ctx context.Context, root, file string, in io.Reader, out, errO
 		if e = r.upload(ctx, remote, pinned); e != nil {
 			return e
 		}
-		cmd := "/usr/local/bin/flea-server -restore " + shellQuote(remote) + " -name " + shellQuote(r.settings.Name) + " -branch " + shellQuote(r.settings.Branch) + " -expected-state " + shellQuote(live.Version())
+		cmd := "/usr/local/bin/itsy-server -restore " + shellQuote(remote) + " -name " + shellQuote(r.settings.Name) + " -branch " + shellQuote(r.settings.Branch) + " -expected-state " + shellQuote(live.Version())
 		if !r.root {
 			cmd = "sudo -- " + cmd
 		}

@@ -9,7 +9,7 @@ import (
 
 func blogFixture(t *testing.T) string {
 	root := fixture(t)
-	put(t, root, "itsy.config.json", `{"app":{"site_name":"Blog"},"apps":{"blog":{"mount":"/journal"}}}`)
+	put(t, root, "itsy.config.json", `{"app":{"site_name":"Blog"},"apps":{"blog":{"path":"/journal"}}}`)
 	put(t, root, "journal/_index.html", `{#each blog.data.posts as post}<a href="{post.url}">{post.title}</a>{/each}`)
 	put(t, root, "journal/_post.html", `<!-- itsy
 title: Template title
@@ -37,7 +37,7 @@ func TestBlogPublishedViewsAndDraftPrivacy(t *testing.T) {
 	if page.Code != 200 || !strings.Contains(page.Body.String(), "<p>Hello {app.site_name}</p>") || strings.Contains(page.Body.String(), "bad()") || strings.Contains(page.Body.String(), "<img") || !strings.Contains(page.Body.String(), "An excerpt") || !strings.Contains(page.Body.String(), "Older") || strings.Contains(page.Body.String(), "Template title") || strings.Contains(page.Body.String(), "Template description") {
 		t.Fatal(page.Code, page.Body.String())
 	}
-	for _, path := range []string{"/journal/secret", "/journal/_post.html", "/flea/snips.json", "/journal/no-post", "/journal/secret.html"} {
+	for _, path := range []string{"/journal/secret", "/journal/_post.html", "/itsy/snips.json", "/journal/no-post", "/journal/secret.html"} {
 		if got := request(server, "GET", path).Code; got != 404 {
 			t.Fatal(path, got)
 		}
@@ -59,7 +59,7 @@ func TestBlogRichBodyContextAndMountValidation(t *testing.T) {
 		}
 	}
 	root := blogFixture(t)
-	put(t, root, "itsy.config.json", `{"app":{},"apps":{"blog":{"mount":"/admin"}}}`)
+	put(t, root, "itsy.config.json", `{"app":{},"apps":{"blog":{"path":"/admin"}}}`)
 	if _, err := Load(root); err == nil {
 		t.Fatal("reserved mount")
 	}

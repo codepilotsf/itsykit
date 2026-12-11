@@ -2,7 +2,7 @@
 
 Opt-in operator check, not a unit test. Obtain approval for the exact sender,
 recipient and destination host before uploading or running it. It sends one
-clearly labeled message through a real managed Contact child and Flea's private
+clearly labeled message through a real managed Contact child and ItsyKit's private
 email capability, using the existing Resend settings in its environment.
 
 ```text

@@ -66,7 +66,7 @@ func TestStatusRemoteReadOnlyAndLocalFirst(t *testing.T) {
 	p, s := statusFixture(t, true)
 	commit := testGit(t, p.Root, "rev-parse", "HEAD")
 	before := testGit(t, p.Root, "status", "--porcelain")
-	revision := "/var/lib/flea/sites/demo/releases/20260101-120000-abcdef"
+	revision := "/var/lib/itsy/sites/demo/releases/20260101-120000-abcdef"
 	var out bytes.Buffer
 	payload := strings.TrimSuffix(testSiteJSON, "}") + `,"indexing":{"example.test":"noindex","www.example.test":"allow"},"warnings":["example.test: robots.txt contains a site-wide Disallow rule"]}`
 	run := inventoryRunner(t, "["+payload+"]", func(c command) (bool, error) {
@@ -137,7 +137,7 @@ func TestStatusRejectsWrongDeployment(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			p, s := statusFixture(t, true)
 			commit := testGit(t, p.Root, "rev-parse", "HEAD")
-			revision := "/var/lib/flea/sites/demo/releases/20260101-120000-abcdef"
+			revision := "/var/lib/itsy/sites/demo/releases/20260101-120000-abcdef"
 			inventory := testSiteJSON
 			if mode == "domain" {
 				inventory = strings.ReplaceAll(inventory, "example.test", "other.test")
@@ -235,7 +235,7 @@ func TestStatusDifferencesWithAndWithoutBaseline(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			revision := "/var/lib/flea/sites/demo/releases/20260101-120000-abcdef"
+			revision := "/var/lib/itsy/sites/demo/releases/20260101-120000-abcdef"
 			commit := testGit(t, p.Root, "rev-parse", "HEAD")
 			run := inventoryRunner(t, "["+testSiteJSON+"]", func(c command) (bool, error) {
 				text := strings.Join(c.args, " ")

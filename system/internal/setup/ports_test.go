@@ -22,18 +22,18 @@ func TestInstallerPortOwnership(t *testing.T) {
 		{name: "https-ipv6", tcp: `LISTEN 0 128 [::]:443 [::]:* users:(("apache",pid=42,fd=1))`, fail: true},
 		{name: "quic", udp: `UNCONN 0 0 *:443 *:* users:(("server",pid=42,fd=1))`, fail: true},
 		{name: "unknown-owner", tcp: `LISTEN 0 128 *:80 *:*`, fail: true},
-		{name: "flea-reinstall", tcp: `LISTEN 0 128 *:80 *:* users:(("flea-server",pid=42,fd=1))`, pid: "42", exe: "/usr/local/bin/flea-server", mode: "--reinstall"},
-		{name: "flea-fresh", tcp: `LISTEN 0 128 *:80 *:* users:(("flea-server",pid=42,fd=1))`, pid: "42", exe: "/usr/local/bin/flea-server", fail: true},
+		{name: "itsy-reinstall", tcp: `LISTEN 0 128 *:80 *:* users:(("itsy-server",pid=42,fd=1))`, pid: "42", exe: "/usr/local/bin/itsy-server", mode: "--reinstall"},
+		{name: "itsy-fresh", tcp: `LISTEN 0 128 *:80 *:* users:(("itsy-server",pid=42,fd=1))`, pid: "42", exe: "/usr/local/bin/itsy-server", fail: true},
 		{name: "wrong-executable", tcp: `LISTEN 0 128 *:80 *:* users:(("server",pid=42,fd=1))`, pid: "42", exe: "/usr/sbin/nginx", mode: "--reinstall", fail: true},
-		{name: "shared-socket", tcp: `LISTEN 0 128 *:443 *:* users:(("flea-server",pid=42,fd=1),("other",pid=43,fd=2))`, pid: "42", exe: "/usr/local/bin/flea-server", mode: "--reinstall", fail: true},
-		{name: "systemd-reinstall", tcp: `LISTEN 0 128 *:80 *:* users:(("systemd",pid=1,fd=10),("flea-server",pid=42,fd=3))`, pid: "42", exe: "/usr/local/bin/flea-server", mode: "--reinstall", socket: "canonical"},
+		{name: "shared-socket", tcp: `LISTEN 0 128 *:443 *:* users:(("itsy-server",pid=42,fd=1),("other",pid=43,fd=2))`, pid: "42", exe: "/usr/local/bin/itsy-server", mode: "--reinstall", fail: true},
+		{name: "systemd-reinstall", tcp: `LISTEN 0 128 *:80 *:* users:(("systemd",pid=1,fd=10),("itsy-server",pid=42,fd=3))`, pid: "42", exe: "/usr/local/bin/itsy-server", mode: "--reinstall", socket: "canonical"},
 		{name: "systemd-other-service", tcp: `LISTEN 0 128 *:80 *:* users:(("systemd",pid=1,fd=10))`, mode: "--reinstall", fail: true},
 		{name: "systemd-override", tcp: `LISTEN 0 128 *:80 *:* users:(("systemd",pid=1,fd=10))`, mode: "--reinstall", socket: "override", fail: true},
 		{name: "systemd-udp", udp: `UNCONN 0 0 *:443 *:* users:(("systemd",pid=1,fd=10))`, mode: "--reinstall", socket: "canonical", fail: true},
 		{name: "ss-error", tcp: "ERROR", fail: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			script := "set -eu\nstage=/tmp/flea-setup.test\n" + function + `
+			script := "set -eu\nstage=/tmp/itsy-setup.test\n" + function + `
 ss() {
  case "$*" in *'-lntp'*) value=$TEST_TCP;; *'-lnup'*) value=$TEST_UDP;; *) exit 99;; esac
  test "$value" != ERROR || return 1
@@ -44,10 +44,10 @@ cmp() { test -n "$TEST_SOCKET"; }
 systemctl() {
  case "$*" in
   *MainPID*) printf '%s\n' "$TEST_PID";;
-  *FragmentPath*) printf '%s\n' /etc/systemd/system/flea.socket;;
-  *DropInPaths*) if test "$TEST_SOCKET" = override; then printf '%s\n' /etc/systemd/system/flea.socket.d/custom.conf; fi;;
+  *FragmentPath*) printf '%s\n' /etc/systemd/system/itsy.socket;;
+  *DropInPaths*) if test "$TEST_SOCKET" = override; then printf '%s\n' /etc/systemd/system/itsy.socket.d/custom.conf; fi;;
   *NeedDaemonReload*) printf '%s\n' no;;
-  'is-active --quiet flea.socket') return 0;;
+  'is-active --quiet itsy.socket') return 0;;
   *) exit 99;;
  esac
 }

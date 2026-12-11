@@ -34,8 +34,8 @@ func TestTransportContract(t *testing.T) {
 			t.Error("wrong credentials")
 		}
 		w.Header().Set("Content-Type", "application/json")
-		if r.URL.Path == "/_flea/handshake" {
-			io.WriteString(w, `{"name":"contact","version":"0.1.0","protocol":2}`)
+		if r.URL.Path == "/_itsy/handshake" {
+			io.WriteString(w, `{"name":"contact","version":"0.1.0","protocol":3}`)
 			return
 		}
 		b, _ := io.ReadAll(r.Body)
@@ -68,7 +68,7 @@ func TestTransportContract(t *testing.T) {
 		t.Fatal(e, status, err)
 	}
 	before := calls.Load()
-	for _, route := range []string{m.Path + "/_flea/handshake", m.Path + "-extra"} {
+	for _, route := range []string{m.Path + "/_itsy/handshake", m.Path + "-extra"} {
 		if _, _, err := c.Request(context.Background(), m, "GET", route, "", nil); err == nil {
 			t.Fatal("private route accepted")
 		}
@@ -192,7 +192,7 @@ func TestEndpointPolicy(t *testing.T) {
 	}
 	s := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		io.WriteString(w, `{"name":"contact","version":"1","protocol":2}`)
+		io.WriteString(w, `{"name":"contact","version":"1","protocol":3}`)
 	}))
 	defer s.Close()
 	c, err := New(s.URL, "contact", secret)

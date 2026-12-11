@@ -112,7 +112,7 @@ func TestExtract(t *testing.T) {
 func TestEmbeddedServers(t *testing.T) {
 	// Source-only checkouts have a placeholder; packaged builds require both.
 	if _, err := fs.Stat(assets, "assets/itsy-server-linux-amd64.gz"); err != nil {
-		if os.Getenv("FLEA_REQUIRE_BUNDLE") == "1" {
+		if os.Getenv("ITSY_REQUIRE_BUNDLE") == "1" {
 			t.Fatal("missing bundled servers")
 		}
 		t.Skip("run scripts/build.sh to generate bundled servers")

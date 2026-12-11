@@ -21,7 +21,7 @@ an unprivileged user inside a transient systemd unit with:
 Invocation inside that isolation:
 
 ```text
-flea-capacity-probe -server /absolute/test/flea-server -root /absolute/test/directory
+itsy-capacity-probe -server /absolute/test/itsy-server -root /absolute/test/directory
 ```
 
 Obtain authorization before using a shared VPS. Verify free space, memory, the

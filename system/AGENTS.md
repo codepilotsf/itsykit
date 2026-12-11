@@ -60,7 +60,7 @@ dependencies, trust boundaries, loading, transactions or publication.
 | --- | --- |
 | Find code ownership and entry points | [Repository map](docs/agents/repository.md) |
 | Site structure, config, templates, metadata, JSON data, starter/import conventions | [Templates and content](docs/agents/templates.md) |
-| App model, JSON contract, custom managed packages, app-owned sessions | [Flea apps](docs/apps.md); [Contact](apps/contact/README.md) |
+| App model, JSON contract, local binaries, external HTTP apps, app-owned sessions | [ItsyKit apps](docs/apps.md); [Contact](apps/contact/README.md) |
 | Blog covers, multipart saves and media transport | [Media and collections](docs/agents/media-collections.md); [photos](docs/photos.md) and static [videos](docs/videos.md) |
 | Pull and explicit Blog sync; source CSS | [Synchronization and styling](docs/agents/sync-theme.md) |
 | HTML/CSS, Prewind, icons, starter styling | [Styling and icons](docs/agents/styling.md); `../prewind/README.md` |
@@ -71,17 +71,10 @@ dependencies, trust boundaries, loading, transactions or publication.
 
 ## CLI and site naming
 
-Use `itsy` for all commands. The retired `flea` command prints the rename notice
-and exits without dispatch, except `flea update`, which installs `itsy`. Preserve
-the narrow read-only version probe required by already released Flea updaters.
-New sites use `itsy.config.json`, `itsy/`, and `<!-- itsy` page settings. Existing
-`.flea.config.json`, `flea/`, and `<!-- flea` remain explicitly supported; prefer
-Itsy names when present and otherwise use the legacy name. Writes stay in the
-selected files; never silently rename or migrate a site. These naming aliases
-are the owner-approved exception to the general no-compatibility rule.
-Installed server paths/accounts, wire identifiers, development/install locks,
-release URLs and public artifact names retain their spelling for compatibility.
-Protocol 30 is required before deploying the new site layout; an explicit
+Use `itsy` for all commands. Sites use `itsy.config.json`, `itsy/`, and `<!-- itsy`
+page settings. Installed server paths use `/etc/itsy`, `/var/lib/itsy`,
+`/usr/local/bin/itsy-server`, `itsy.service`, `itsy.socket`, and the `itsy` service
+account. Protocol 30 (`ITSY_DEPLOY=30`) is required; an explicit
 `itsy update-server` validates every installed site before upgrading. Old page-CMS
 sites require an explicitly approved, backed-up source/content conversion first;
 there is no automatic migration.
@@ -92,17 +85,19 @@ Generated sites use `site/` for public templates/assets, `mailers/` for private
 email templates, `itsy/` for content/data/media/icons/skills, and
 `itsy.config.json` for configuration. Runtime state is private in
 `itsy/runtime/`. Globals use `app.*`; there is no `site.*` alias.
-Bundled Contact uses the Flea App Protocol and explicit `{csrf}` visitor forms.
+Bundled Contact uses the ItsyKit App Protocol (version 3) and explicit `{csrf}` visitor forms.
 Optional Blog uses the built-in content/editor snapshot; read [Blog](docs/blog.md)
-before changing posts, routes, rich bodies or synchronization. Contact is
-bundled; other apps are managed local executables registered under `apps.<name>`
-with a validated package at `itsy/apps/<name>/`, and they own their sessions and
-storage. See [Flea apps](docs/apps.md) and the runtime/template guides for both
-applications. Do not change admin form contracts or add remote-service,
-package-registry or arbitrary-install support.
+before changing posts, routes, rich bodies or synchronization. Contact is a
+bundled one-shot binary; custom apps configure `apps.<name>.path` and
+`apps.<name>.source` (a local package name under `itsy/apps/<package>/`, an
+HTTP/HTTPS origin, or an environment map resolved by `"dev"` in `itsy dev` and
+`deploy.branches.<branch>.env` defaulting to `"production"` on the server). Apps
+own their sessions and storage. See [ItsyKit apps](docs/apps.md) and the
+runtime/template guides for both applications. Do not change admin form
+contracts or add package-registry or arbitrary-install support.
 Generated-site guidance lives in `templates/AGENTS.md` and the bundled skills in
 `templates/.agents/skills/` (core, delivery, coding orchestration, design, Prewind
-and Flea authoring), plus focused `templates/itsy/skills/` guides (`add-blog`,
+and ItsyKit authoring), plus focused `templates/itsy/skills/` guides (`add-blog`,
 `add-contact-form`, `import-brochure`). Keep them consistent with starter syntax,
 committed, and excluded from serving/deployment. Impeccable stays globally installed
 and must never be copied or linked into a site or template. Personal conversation preferences
@@ -130,9 +125,10 @@ clean layout/index. `--starter`/`-s` adds demo pages and a six-person fictional 
 except `.git`, with a private sibling recovery copy; it never deploys.
 Starter navigation links Team and Contact, with ordinary HTML page copy and footer.
 Keep form controls developer-managed; see the templates guide for starter scope.
-Contact is enabled only by apps.contact (mount and email.to); its starter form
-uses `{csrf}` and mount-relative `thank-you`. See apps/contact/README.md for the
-protocol, process and email boundaries. Custom/remote app registration is planned.
+Contact is enabled only by apps.contact (path and email.to); its starter form
+uses `{csrf}` and path-relative `thank-you`. See apps/contact/README.md for the
+protocol, one-shot execution and email boundaries. Custom local binaries and
+external HTTP services are documented in docs/apps.md.
 Keep access pages simple and visually consistent using the shared `admin-access`
 layout; visual polish must not change authentication or code-autofill behavior.
 Starter styling uses Inter, warm neutral surfaces and forest-green primary actions,
@@ -163,6 +159,13 @@ sitemaps, robots discovery and missing canonical tags; exact `seo.exclude` paths
 remain crawlable with noindex. Preserve custom discovery files and canonical
 markup, omit non-public routes and never derive production URLs from requests.
 Read [SEO](docs/seo.md) before changing this behavior; host indexing stays separate.
+
+Optional `basic_auth` gates a site with HTTP Basic Auth per environment
+(`basic_auth.<env>.username` and `basic_auth.<env>.password`), resolved with the
+same active-environment rule as app sources (`"dev"` in `itsy dev`,
+`deploy.branches.<branch>.env` defaulting to `"production"` on the server). It
+protects pages, assets, apps, and `/admin` while leaving `/_itsy/health` and
+ACME challenges unblocked.
 
 `itsy status` shows local validation first, then automatically checks the current
 branch's saved remote. Keep it read-only; see the runtime and sync guides.
@@ -211,7 +214,7 @@ On this Mac use `/usr/local/go/bin/go` if needed, with a writable disk-backed
 `GOCACHE` when the default cache is restricted. For the
 build script, set `GO_BINARY=/usr/local/go/bin/go` if necessary.
 Browser tests use
-`FLEA_TEST_BROWSER='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`.
+`ITSY_TEST_BROWSER='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`.
 
 CLI builds and public releases support Apple Silicon macOS and x86-64 Linux.
 Do not publish a Linux ARM64 CLI. Both CLIs retain the cross-compiled ARM64 server;

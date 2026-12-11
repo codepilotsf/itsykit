@@ -23,11 +23,11 @@ for arch in amd64 arm64; do
   GOOS=linux GOARCH="$arch" "$GO_BINARY" build -trimpath -ldflags "$flags" -o "$stage/itsy-server-linux-$arch" ./cmd/itsy-server
 done
 bash scripts/bundle.sh "$stage"
-FLEA_REQUIRE_BUNDLE=1 "$GO_BINARY" test ./internal/serverbundle -count=1
+ITSY_REQUIRE_BUNDLE=1 "$GO_BINARY" test ./internal/serverbundle -count=1
 mkdir -p bin
 echo 'Building ItsyKit with both servers bundled...'
 GO_BINARY="$GO_BINARY" bash scripts/bundle-app.sh "$("$GO_BINARY" env GOOS)" "$("$GO_BINARY" env GOARCH)"
-FLEA_REQUIRE_APP_BUNDLE=1 "$GO_BINARY" test ./internal/appmanager ./internal/site -run 'TestManaged' -count=1
+ITSY_REQUIRE_APP_BUNDLE=1 "$GO_BINARY" test ./internal/appmanager ./internal/site -run 'TestManaged' -count=1
 "$GO_BINARY" build -trimpath -ldflags "$flags" -o "$stage/itsy" ./cmd/itsy
 "$stage/itsy" version
 # A fresh inode avoids macOS retaining the previous executable's code signature.
@@ -37,5 +37,4 @@ trap 'rm -f -- "$cli_stage"; rm -rf -- "$stage"' EXIT
 cp "$stage/itsy" "$cli_stage"
 chmod 755 "$cli_stage"
 mv -f "$cli_stage" bin/itsy
-ln -sfn itsy bin/flea
-echo 'Built bin/itsy (with the retired flea command). Setup is ready without server downloads.'
+echo 'Built bin/itsy. Setup is ready without server downloads.'

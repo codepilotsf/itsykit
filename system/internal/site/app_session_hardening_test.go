@@ -16,9 +16,9 @@ import (
 func hardeningApp(t *testing.T, handler func(w http.ResponseWriter, r *http.Request)) *appapi.Client {
 	t.Helper()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/_flea/handshake" {
+		if r.URL.Path == "/_itsy/handshake" {
 			w.Header().Set("Content-Type", "application/json")
-			io.WriteString(w, `{"name":"contact","version":"1","protocol":2}`)
+			io.WriteString(w, `{"name":"contact","version":"1","protocol":3}`)
 			return
 		}
 		handler(w, r)
@@ -35,7 +35,7 @@ func hardeningApp(t *testing.T, handler func(w http.ResponseWriter, r *http.Requ
 	return client
 }
 
-// TestBrowserCannotInjectAppMetadata proves the browser's own X-Flea-Session,
+// TestBrowserCannotInjectAppMetadata proves the browser's own X-Itsy-Session,
 // Authorization and Cookie headers never reach the app or change its identity.
 func TestBrowserCannotInjectAppMetadata(t *testing.T) {
 	root := fixture(t)
@@ -51,7 +51,7 @@ func TestBrowserCannotInjectAppMetadata(t *testing.T) {
 	})
 	mount := appapi.Mount{Name: "contact", Path: "/s"}
 	r := httptest.NewRequest("GET", "https://example.test/s", nil)
-	r.Header.Set("X-Flea-Session", "browser-injected-token-0123456789")
+	r.Header.Set("X-Itsy-Session", "browser-injected-token-0123456789")
 	r.Header.Set("Authorization", "Bearer browser-injected")
 	r.Header.Set("Cookie", "other=browser-injected-token-0123456789")
 	w := httptest.NewRecorder()
@@ -59,8 +59,8 @@ func TestBrowserCannotInjectAppMetadata(t *testing.T) {
 	if w.Code != 200 {
 		t.Fatalf("read failed: %d %s", w.Code, w.Body.String())
 	}
-	if got.Get("X-Flea-Session") != "" {
-		t.Fatalf("browser X-Flea-Session forwarded: %q", got.Get("X-Flea-Session"))
+	if got.Get("X-Itsy-Session") != "" {
+		t.Fatalf("browser X-Itsy-Session forwarded: %q", got.Get("X-Itsy-Session"))
 	}
 	if got.Get("Authorization") != "Bearer private-app-credential-12345678901234567890" {
 		t.Fatalf("browser Authorization leaked: %q", got.Get("Authorization"))
@@ -96,7 +96,7 @@ func TestInvalidRedirectNeverCommits(t *testing.T) {
 	if w.Code != 503 {
 		t.Fatalf("invalid redirect status %d", w.Code)
 	}
-	if cookieNamed(w, "__Host-flea-session-contact") != nil {
+	if cookieNamed(w, "__Host-itsy-session-contact") != nil {
 		t.Fatal("invalid destination committed a session cookie")
 	}
 }
@@ -127,7 +127,7 @@ func TestInvalidEnvelopeNeverCommits(t *testing.T) {
 	if w.Code != 503 {
 		t.Fatalf("invalid envelope status %d", w.Code)
 	}
-	if cookieNamed(w, "__Host-flea-session-contact") != nil {
+	if cookieNamed(w, "__Host-itsy-session-contact") != nil {
 		t.Fatal("invalid envelope committed a session cookie")
 	}
 }
@@ -140,7 +140,7 @@ func TestCrossAppLiveTokenRejected(t *testing.T) {
 	p := mustLoad(t, root)
 	s := NewProductionServer(p, nil)
 	const live = "session-token-0123456789abcdef"
-	other := &http.Cookie{Name: "__Host-flea-session-other", Value: live}
+	other := &http.Cookie{Name: "__Host-itsy-session-other", Value: live}
 	r := httptest.NewRequest("GET", "https://example.test/s", nil)
 	r.AddCookie(other)
 	if token := s.sessionToken(r, "contact"); token != "" {
@@ -149,7 +149,7 @@ func TestCrossAppLiveTokenRejected(t *testing.T) {
 	// A valid cookie accompanied by a malformed duplicate of the same name must
 	// fail closed even though r.Cookies() would drop the malformed fragment.
 	r = httptest.NewRequest("GET", "https://example.test/s", nil)
-	r.Header.Set("Cookie", "__Host-flea-session-contact="+live+"; __Host-flea-session-contact")
+	r.Header.Set("Cookie", "__Host-itsy-session-contact="+live+"; __Host-itsy-session-contact")
 	if token := s.sessionToken(r, "contact"); token != "" {
 		t.Fatalf("malformed duplicate accepted: %q", token)
 	}

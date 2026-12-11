@@ -27,7 +27,7 @@ against the live service:
 Inside that isolation:
 
 ```text
-probe -server /absolute/test/flea-server -root /absolute/test/directory
+probe -server /absolute/test/itsy-server -root /absolute/test/directory
 ```
 
 It uses loopback port 18089 in the private network namespace. All signals target
@@ -45,7 +45,7 @@ sampling are a short idle-app sanity check, not a sustained submission benchmark
 Startup counts child PIDs and a successful homepage, not completed handshakes.
 
 For actual app operations, also run cross-compiled package test executables
-under the same isolation with FLEA_REQUIRE_APP_BUNDLE=1:
+under the same isolation with ITSY_REQUIRE_APP_BUNDLE=1:
 
 ```text
 site.test -test.run '^TestManagedContact$' -test.v -test.timeout 30s

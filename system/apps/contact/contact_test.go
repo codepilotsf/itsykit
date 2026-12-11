@@ -1,47 +1,75 @@
 package contact
 
 import (
-	"context"
-	"errors"
-	"net/http/httptest"
-	"strings"
 	"testing"
+
+	"itsy/internal/appapi"
 )
 
 func TestFlows(t *testing.T) {
 	for _, tc := range []struct {
-		body          string
-		fail          bool
-		status, calls int
+		name      string
+		req       appapi.BinaryRequest
+		status    int
+		wantEmail bool
 	}{
-		{`{"name":"Alex","email":"a@example.test","message":"Hello"}`, false, 200, 1},
-		{`{"name":"Alex","email":"a@example.test","message":"Hello"}`, true, 503, 1},
-		{`{"name":"Alex","email":"bad","message":"Hello"}`, false, 422, 0},
-		{`{"name":["Alex","Other"],"email":"a@example.test","message":"Hello"}`, false, 422, 0},
-		{`{"name":"Alex","email":"a@example.test","message":"Hello","website":"spam"}`, false, 200, 0},
-		{`{"name":"Alex","email":"a@example.test","message":"Hello","to":"attacker"}`, false, 422, 0},
-		{`{"name":"Alex","name":"Other"}`, false, 400, 0},
+		{
+			name:      "valid",
+			req:       appapi.BinaryRequest{Name: "contact", Method: "POST", Path: "/", Fields: map[string]any{"name": "Alex", "email": "a@example.test", "message": "Hello"}},
+			status:    200,
+			wantEmail: true,
+		},
+		{
+			name:   "invalid email",
+			req:    appapi.BinaryRequest{Name: "contact", Method: "POST", Path: "/", Fields: map[string]any{"name": "Alex", "email": "bad", "message": "Hello"}},
+			status: 422,
+		},
+		{
+			name:   "repeated field",
+			req:    appapi.BinaryRequest{Name: "contact", Method: "POST", Path: "/", Fields: map[string]any{"name": []any{"Alex", "Other"}, "email": "a@example.test", "message": "Hello"}},
+			status: 422,
+		},
+		{
+			name:      "spam trap",
+			req:       appapi.BinaryRequest{Name: "contact", Method: "POST", Path: "/", Fields: map[string]any{"name": "Alex", "email": "a@example.test", "message": "Hello", "website": "spam"}},
+			status:    200,
+			wantEmail: false,
+		},
+		{
+			name:   "unknown field",
+			req:    appapi.BinaryRequest{Name: "contact", Method: "POST", Path: "/", Fields: map[string]any{"name": "Alex", "email": "a@example.test", "message": "Hello", "to": "attacker"}},
+			status: 422,
+		},
+		{
+			name:   "wrong method",
+			req:    appapi.BinaryRequest{Name: "contact", Method: "GET", Path: "/"},
+			status: 405,
+		},
+		{
+			name:   "wrong path",
+			req:    appapi.BinaryRequest{Name: "contact", Method: "POST", Path: "/other", Fields: map[string]any{}},
+			status: 400,
+		},
 	} {
-		calls := 0
-		h := Handler{Notify: func(ctx context.Context, s Submission) error {
-			calls++
-			if s.Name != "Alex" || s.Email != "a@example.test" || s.Message != "Hello" {
-				t.Error(s)
+		t.Run(tc.name, func(t *testing.T) {
+			resp := Handle(tc.req)
+			if resp.Status != tc.status {
+				t.Fatalf("status = %d, want %d (%+v)", resp.Status, tc.status, resp)
 			}
-			if tc.fail {
-				return errors.New("provider-secret")
+			if (resp.Email != nil) != tc.wantEmail {
+				t.Fatalf("email = %+v, wantEmail=%v", resp.Email, tc.wantEmail)
 			}
-			return nil
-		}}
-		r := httptest.NewRequest("POST", "http://127.0.0.1/", strings.NewReader(tc.body))
-		r.Header.Set("Content-Type", "application/json")
-		w := httptest.NewRecorder()
-		h.ServeHTTP(w, r)
-		if w.Code != tc.status || calls != tc.calls || strings.Contains(w.Body.String(), "provider-secret") || strings.Contains(w.Body.String(), "attacker") {
-			t.Fatal(w.Code, w.Body.String(), calls)
-		}
-		if w.Code == 200 && !strings.Contains(w.Body.String(), `"redirect":"thank-you"`) {
-			t.Fatal("success must use mount-relative thank-you", w.Body.String())
-		}
+			if tc.wantEmail && (resp.Email.Name != "Alex" || resp.Email.Email != "a@example.test" || resp.Email.Message != "Hello") {
+				t.Fatalf("unexpected email intent: %+v", resp.Email)
+			}
+			if resp.Status == 200 && resp.Redirect != "thank-you" {
+				t.Fatalf("success must use mount-relative thank-you: %+v", resp)
+			}
+			if resp.Status == 422 {
+				if _, leaked := resp.Data["to"]; leaked {
+					t.Fatalf("unknown field redisplayed: %+v", resp.Data)
+				}
+			}
+		})
 	}
 }

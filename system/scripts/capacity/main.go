@@ -34,7 +34,7 @@ type result struct {
 }
 
 func main() {
-	server := flag.String("server", "", "absolute path to isolated flea-server executable")
+	server := flag.String("server", "", "absolute path to isolated itsy-server executable")
 	root := flag.String("root", "", "existing private test directory (new fixtures subdirectory required)")
 	flag.Parse()
 	if err := run(*server, *root); err != nil {
@@ -148,7 +148,7 @@ func measure(server, root, base string, count int) (out result, err error) {
 	defer transport.CloseIdleConnections()
 	client := &http.Client{Transport: transport, Timeout: 3 * time.Second}
 	for {
-		resp, e := client.Get("http://127.0.0.1:18089/_flea/health")
+		resp, e := client.Get("http://127.0.0.1:18089/_itsy/health")
 		if e == nil {
 			io.Copy(io.Discard, resp.Body)
 			resp.Body.Close()

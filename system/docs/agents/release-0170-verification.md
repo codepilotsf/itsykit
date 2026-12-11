@@ -24,28 +24,28 @@ publication and rollout recorded below.
 - Published source: `main` `fe15b8934165a90390c8bd4ff88cc5e9c9e0d753` (clean
   tree), immutable tag `v0.17.0`.
 - Version: `internal/buildinfo/version.go` = `0.17.0`.
-- Deployment protocol: `internal/release/protocol.go` = `FLEA_DEPLOY=26`.
+- Deployment protocol: `internal/release/protocol.go` = `ITSY_DEPLOY=26`.
 - App protocol: `2`.
 - Preserved pre-reconcile source: commit `719c504` on branch
   `archive/custom-apps-before-reconcile-20261018`, plus the private checkout and
-  manifests under `/Users/sean/flea-workspace-backups/2026-10-18-before-reconcile`.
+  manifests under `/Users/sean/itsy-workspace-backups/2026-10-18-before-reconcile`.
 - Integrated custom apps were independently reviewed before this task; see
   [custom apps integration](custom-apps-integration.md).
 
 ## Local source checks (candidate)
 
-Run from `/Users/sean/Projects/flea` with Go 1.27.1 and real development bundles
-present (`FLEA_REQUIRE_APP_BUNDLE=1`, `FLEA_REQUIRE_BUNDLE=1`):
+Run from `/Users/sean/Projects/itsy` with Go 1.27.1 and real development bundles
+present (`ITSY_REQUIRE_APP_BUNDLE=1`, `ITSY_REQUIRE_BUNDLE=1`):
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Full tests | `GOCACHE=/tmp/flea-go-cache /usr/local/go/bin/go test ./...` | Pass, exit 0 |
-| Vet | `GOCACHE=/tmp/flea-go-cache /usr/local/go/bin/go vet ./...` | Pass, exit 0 |
-| Race | `GOCACHE=/tmp/flea-go-cache /usr/local/go/bin/go test -race ./...` | Pass, exit 0 |
+| Full tests | `GOCACHE=/tmp/itsy-go-cache /usr/local/go/bin/go test ./...` | Pass, exit 0 |
+| Vet | `GOCACHE=/tmp/itsy-go-cache /usr/local/go/bin/go vet ./...` | Pass, exit 0 |
+| Race | `GOCACHE=/tmp/itsy-go-cache /usr/local/go/bin/go test -race ./...` | Pass, exit 0 |
 
 Go 1.27.1 on darwin/arm64. The full-suite commands exited 0, and the
 bundle-required Contact/managed-app checks ran against the real development
-bundles. The default source runs did not set `FLEA_TEST_BROWSER`, so the Chrome
+bundles. The default source runs did not set `ITSY_TEST_BROWSER`, so the Chrome
 tests below were skipped in those runs and are recorded separately. Private
 logs: `/tmp/deepseek-task.GFVMwd/logs/` (`test.txt`, `vet.txt`, `race.txt` and
 their `.exit` files).
@@ -56,8 +56,8 @@ Run once against the current source (Go 1.27.1, darwin/arm64) with the
 documented Chrome workflow and private headless profiles only:
 
 ```sh
-FLEA_TEST_BROWSER='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
-  GOCACHE=/tmp/flea-go-cache /usr/local/go/bin/go test \
+ITSY_TEST_BROWSER='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+  GOCACHE=/tmp/itsy-go-cache /usr/local/go/bin/go test \
   ./internal/editor ./internal/site -run Browser -count=1 -v
 ```
 
@@ -101,9 +101,9 @@ Final artifacts match the public immutable directory
 `https://itsykit.dev/releases/0.17.0/` for all three hashes:
 
 ```text
-5f9cb8d9bda64d6f00f52eb43e1d38b82cb9d28832f30df5e3b4bbc71973dec5  flea-darwin-arm64
-919ed61f7ac31f5ba3163a16b2bce05d1fcd7fcbce8c82c2a667c15a1f16cad4  flea-linux-amd64
-8c0ac734abf2dcbb2e9aac6e808a74c83040c21d067c2a3c1906c7fe0b96b09d  flea-linux-arm64
+5f9cb8d9bda64d6f00f52eb43e1d38b82cb9d28832f30df5e3b4bbc71973dec5  itsy-darwin-arm64
+919ed61f7ac31f5ba3163a16b2bce05d1fcd7fcbce8c82c2a667c15a1f16cad4  itsy-linux-amd64
+8c0ac734abf2dcbb2e9aac6e808a74c83040c21d067c2a3c1906c7fe0b96b09d  itsy-linux-arm64
 ```
 
 Anonymous HTTPS downloads pass, the older published `0.16.1` manifest still
@@ -117,7 +117,7 @@ The downloaded public `install.sh` is byte-identical to the canonical
 
 All checks below passed on macOS ARM64 (local), native Linux ARM64 and
 native Linux AMD64 as `nobody` in a disposable isolated directory with an
-explicit absolute `FLEA_INSTALL_DIR`:
+explicit absolute `ITSY_INSTALL_DIR`:
 
 - fresh install reported `ItsyKit 0.17.0` and the installed hash matched the
   public manifest;
@@ -135,7 +135,7 @@ and `919ed61f…cad4` (AMD64). Evidence and redacted logs:
 
 ## Shared server and website rollout
 
-- Supported `flea update-server` completed as 0.17.0 / `FLEA_DEPLOY=26`. The
+- Supported `itsy update-server` completed as 0.17.0 / `ITSY_DEPLOY=26`. The
   production unit is active with protocol 26, no pending recovery journal, and
   four matching bundled Contact children running.
 - All 18 configured HTTPS hosts returned 200. Routing, all editable content and
@@ -144,21 +144,21 @@ and `919ed61f…cad4` (AMD64). Evidence and redacted logs:
 - Website source `115a73c`, activation
   `20261018-195731-803d4f4dc7db80fad2a5fd8a`; `latest.txt` selects 0.17.0.
 - Final website check: global revision matched the expected activation ID, all 18
-  content SHA values were unchanged even after the website deploy, and non-Flea
+  content SHA values were unchanged even after the website deploy, and non-ItsyKit
   website sources, routing, commits, TLS, downloads, site branches and redirect
   policy were unchanged. Public docs, custom-app availability and every new
   download link were checked in a browser.
-- Normal Mac `/Users/sean/.local/bin/flea` and Linux ARM64
-  `/home/sean/.local/bin/flea` were updated through the public updater and report
+- Normal Mac `/Users/sean/.local/bin/itsy` and Linux ARM64
+  `/home/sean/.local/bin/itsy` were updated through the public updater and report
   0.17.0 with matching hashes (`5f9cb8d9…dec5` and `8c0ac734…b09d`). Previous
   binaries were retained privately.
 - Kirin was discovered in the follow-up inventory still running 0.16.0. Its
-  `/home/sean/.local/bin/flea` symlink resolves to
-  `/home/sean/Projects/flea/bin/flea`; the public updater replaced only that
+  `/home/sean/.local/bin/itsy` symlink resolves to
+  `/home/sean/Projects/itsy/bin/itsy`; the public updater replaced only that
   executable with 0.17.0, matching Linux AMD64 hash `919ed61f…cad4`. The symlink
   and dirty checkout status were preserved. The previous binary is retained at
-  `/home/sean/flea-before-0170.r31CJ6/flea`. Fresh `new --skip-git` and `status`
-  passed; no active Flea service or dev preview required a restart.
+  `/home/sean/itsy-before-0170.r31CJ6/itsy`. Fresh `new --skip-git` and `status`
+  passed; no active ItsyKit service or dev preview required a restart.
 - Two Linux ARM64 previews were gracefully replaced preserving cwd and flags:
   `codepilot-website-ink-html` `dev --lan -port 3207` (PID 3053469) and
   `codepilot-website` `dev --lan --port 3001` (PID 3053476). Their
@@ -177,7 +177,7 @@ customer custom app is deployed in production.
 
 ## Post-deploy receipts and cleanup
 
-- `flea status` from the installed CLI passed all 8 known Mac site folders,
+- `itsy status` from the installed CLI passed all 8 known Mac site folders,
   including remote comparisons, after retrying earlier concurrent-read lock
   contention.
 - Website status source `115a73c` matched code and content before the bookkeeping
@@ -185,8 +185,8 @@ customer custom app is deployed in production.
 - A full post-deploy check returned 200 again for all 18 HTTPS hosts, and a
   missing-CSRF production Contact POST returned 403 with no email sent.
 - Cleanup receipt: the lead removed only completed own fixture directories
-  `/var/lib/flea-accept-0170`, `/var/lib/flea-accept-0170-attempt1`,
-  `/var/tmp/flea-0170-native-check` and `/var/tmp/flea-0170-cli-smoke`, plus the
+  `/var/lib/itsy-accept-0170`, `/var/lib/itsy-accept-0170-attempt1`,
+  `/var/tmp/itsy-0170-native-check` and `/var/tmp/itsy-0170-cli-smoke`, plus the
   empty publication staging directory, after verifying no active own units or
   processes and copying redacted evidence. All real runtime, snapshots, download
   versions and the previous server binary were retained. No native fixture work
@@ -224,10 +224,10 @@ Do not claim any of the following until separately recorded:
 ## Recovery plan
 
 - Failed executable upgrade: let rollback finish, then run
-  `flea update-server --recover`; never delete journals or swap executables by
+  `itsy update-server --recover`; never delete journals or swap executables by
   hand.
 - Interrupted site activation: run
-  `ssh root@itsykit.dev 'env GOMEMLIMIT=320MiB /usr/local/bin/flea-server -recover'`
+  `ssh root@itsykit.dev 'env GOMEMLIMIT=320MiB /usr/local/bin/itsy-server -recover'`
   after confirming no other admin operation is running.
 - Custom app failure: one app failing should affect only its own routes; other
   pages stay up. Check the app's stable runtime storage before restarting.

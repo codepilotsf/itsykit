@@ -44,7 +44,7 @@ the narrow `admin-access` layout; keep the code field's native autofill semantic
 and six-box enhancement unchanged. The standalone 500 page has self-contained
 fallback styling so an asset failure cannot leave it unstyled.
 
-The native mobile popover sits below `--flea-toolbar-height` (zero for visitors).
+The native mobile popover sits below `--itsy-toolbar-height` (zero for visitors).
 The editor publishes that measured height on :root and updates it on resize.
 Keep both the menu and backdrop below it. Use CSS entry/exit transitions with
 discrete display/overlay handling and immediate reduced-motion behavior.

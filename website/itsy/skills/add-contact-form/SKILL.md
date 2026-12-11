@@ -17,7 +17,7 @@ Reuse an existing `apps.contact` entry. Otherwise merge this fragment into
 `itsy.config.json`, preserving other fields:
 
 ```json
-{"apps":{"contact":{"mount":"/contact","email":{"to":"owner@example.com"}}}}
+{"apps":{"contact":{"path":"/contact","email":{"to":"owner@example.com"}}}}
 ```
 
 The address is a placeholder: obtain the real recipient from the user or existing

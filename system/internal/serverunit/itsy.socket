@@ -1,5 +1,5 @@
 [Unit]
-Description=ItsyWeb HTTP and HTTPS sockets
+Description=ItsyKit HTTP and HTTPS sockets
 
 [Socket]
 ListenStream=80

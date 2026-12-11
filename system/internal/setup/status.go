@@ -119,7 +119,7 @@ func status(ctx context.Context, p *site.Project, in io.Reader, out, errOut io.W
 					return fmt.Errorf("the saved domain or active deployment changed; check the branch's deployment settings and retry")
 				}
 			}
-			raw, e := captureAdmin(ctx, "/usr/local/bin/flea-server -history -name "+shellQuote(settings.Name)+" -branch "+shellQuote(settings.Branch), r.ssh, r.root)
+			raw, e := captureAdmin(ctx, "/usr/local/bin/itsy-server -history -name "+shellQuote(settings.Name)+" -branch "+shellQuote(settings.Branch), r.ssh, r.root)
 			if e != nil {
 				return e
 			}

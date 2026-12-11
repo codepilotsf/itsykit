@@ -7,8 +7,8 @@ not a production/staging alias. No HTTP administration endpoint is exposed.
 itsy rollback --list
 itsy rollback
 itsy rollback <release-id>
-itsy backup ../my-site.flea-backup
-itsy restore ../my-site.flea-backup
+itsy backup ../my-site.itsy-backup
+itsy restore ../my-site.itsy-backup
 itsy update-server
 itsy update-server --recover
 ```
@@ -47,7 +47,7 @@ Backups can contain admin addresses and content; handle them as private data.
 
 Credentials, certificates, deployment settings, sessions and custom-app storage
 are excluded. Custom-app storage lives in the stable per-site runtime directory
-(`/var/lib/flea/sites/<name>/itsy/runtime/apps/<name>`), so a rollback or restore
+(`/var/lib/itsy/sites/<name>/itsy/runtime/apps/<name>`), so a rollback or restore
 does not remove it, but it is never backed up automatically; back it up yourself.
 Host indexing policy is excluded too. A backup is not a whole-server
 disaster-recovery image. Record server/email setup separately.
@@ -65,7 +65,7 @@ If live state changes while you review the restore, the operation stops. Failed
 activation restores the previous configuration; interrupted activation retains
 the existing server-side recovery journal.
 
-Interrupted indexing-policy changes use the same `sudo flea-server -recover`
+Interrupted indexing-policy changes use the same `sudo itsy-server -recover`
 transaction as deployment/removal. It restores the complete prior host config,
 including indexing policy; code rollback and site restore instead preserve the
 current policy. Removing a site clears its owned indexing entries, so record and
@@ -85,19 +85,19 @@ service to socket activation. This one-time conversion briefly closes the ports.
 The journal covers the executable and conversion together: failure restores the
 old executable and service and removes the newly installed socket unit. Recovery
 refuses to overwrite independently changed unit files. Later updates change only
-the executable and restart `flea.service`, leaving `flea.socket` running.
+the executable and restart `itsy.service`, leaving `itsy.socket` running.
 
 Systemd keeps TCP ports 80 and 443 open and queues new connections while the
 server restarts. Requests already being served have the existing five-second
 graceful shutdown window. Slow restarts, full queues and client timeouts can still
-cause errors. Restarting or stopping `flea.socket` itself closes the ports.
+cause errors. Restarting or stopping `itsy.socket` itself closes the ports.
 Both ports stay reserved even with HTTPS disabled; unconfigured TLS handshakes
 are rejected without requesting certificates.
 
 The conversion accepts only the exact original service with wildcard `:80`, no
 drop-ins and no existing socket unit. Customized units, overrides or listeners
 stop the update before replacement. An administrator must review those settings
-and install the supplied `internal/serverunit/flea.service` and `flea.socket`
+and install the supplied `internal/serverunit/itsy.service` and `itsy.socket`
 units manually, together with the new executable. Preserve resource limits and
 other intentional policy, stop the direct-binding service before starting the
 socket unit, reload systemd, enable/start both units and verify every site.
@@ -121,8 +121,8 @@ take the deployment lock, so it also works while a recovery journal is pending.
 after the server prints the exact affected domains and you type the exact site
 name. Omitting the site name lists the managed sites and asks for one by its
 exact name. It is unregister/offline only: it deletes no files. Site files stay
-under `/var/lib/flea/sites/<name>` and cached certificates stay under
-`/var/lib/flea/certs`, but retained files are not restored automatically:
+under `/var/lib/itsy/sites/<name>` and cached certificates stay under
+`/var/lib/itsy/certs`, but retained files are not restored automatically:
 content lookup follows active routing, so re-deploying the same stable site name
 starts from the current project and cannot recover content left behind. Back up
 or pull the site before removal if a later deployment must keep its current
@@ -137,7 +137,7 @@ Removal uses the same deployment/content lock, expected-state digest, recovery
 journal, restart/probe and rollback paths as deployment. If the site changed
 between review and confirmation, removal stops. If a deployment or executable
 upgrade is pending, removal stops. An interrupted removal leaves the existing
-`deploy.pending.json`; run `sudo flea-server -recover` to restore the previous
+`deploy.pending.json`; run `sudo itsy-server -recover` to restore the previous
 configuration. Removing the last site is supported and still probes server
 readiness. Live SSH/systemd removal and recovery still need disposable-server
 verification.

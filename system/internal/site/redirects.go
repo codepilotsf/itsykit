@@ -56,7 +56,7 @@ func (p *Project) loadRedirects(raw json.RawMessage) error {
 		for name, app := range p.Apps {
 			// Blog's former slugs may redirect; its published routes were checked
 			// above. Other apps own dispatch for their entire subtree.
-			if name != "blog" && (source == app.Mount || strings.HasPrefix(source, app.Mount+"/")) {
+			if name != "blog" && (source == app.Path || strings.HasPrefix(source, app.Path+"/")) {
 				return fmt.Errorf("itsy.config.json: redirect %q conflicts with app %q", source, name)
 			}
 		}

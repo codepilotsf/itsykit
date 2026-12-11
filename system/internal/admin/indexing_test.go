@@ -67,7 +67,7 @@ func TestIndexingPersistsAcrossDeploySyncRollbackRestore(t *testing.T) {
 	if strings.Contains(string(raw), "indexing") {
 		t.Fatal("host policy entered portable backup")
 	}
-	backupFile := filepath.Join(t.TempDir(), "site.flea-backup")
+	backupFile := filepath.Join(t.TempDir(), "site.itsy-backup")
 	if err = os.WriteFile(backupFile, buf.Bytes(), 0600); err != nil {
 		t.Fatal(err)
 	}

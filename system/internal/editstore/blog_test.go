@@ -22,7 +22,7 @@ func TestBlogLifecycleLocalAndManagedContent(t *testing.T) {
 			}
 			var cfg map[string]any
 			json.Unmarshal(config, &cfg)
-			cfg["apps"] = map[string]any{"blog": map[string]any{"mount": "/blog"}}
+			cfg["apps"] = map[string]any{"blog": map[string]any{"path": "/blog"}}
 			config, _ = json.Marshal(cfg)
 			os.WriteFile(filepath.Join(s.Root, "itsy.config.json"), config, 0644)
 			os.Mkdir(filepath.Join(s.Root, "site", "blog"), 0755)

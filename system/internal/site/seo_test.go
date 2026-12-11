@@ -159,14 +159,14 @@ func TestSEOCustomDiscoveryAndOptIn(t *testing.T) {
 
 func TestSEOBlogSnapshotsAndAppBoundaries(t *testing.T) {
 	root := fixture(t)
-	put(t, root, "itsy.config.json", `{"app":{},"seo":{"url":"https://example.test"},"apps":{"blog":{"mount":"/journal"},"contact":{"mount":"/contact","email":{"to":"admin@example.test"}},"demo":{"mount":"/demo"}}}`)
+	put(t, root, "itsy.config.json", `{"app":{},"seo":{"url":"https://example.test"},"apps":{"blog":{"path":"/journal"},"contact":{"path":"/contact","email":{"to":"admin@example.test"}},"demo":{"path":"/demo","source":"demo"}}}`)
 	put(t, root, "journal/_index.html", "Blog")
 	put(t, root, "journal/_post.html", "{blog.data.post.title}")
 	put(t, root, "contact/index.html", `<html><head><title>Contact</title></head><body><form>{csrf}</form></body></html>`)
 	put(t, root, "contact/thank-you.html", "Receipt")
 	put(t, root, "demo/index.html", "Custom app")
 	put(t, root, "demo/account.html", "Session page")
-	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 2, "demo"))
+	put(t, root, "itsy/apps/demo/app.json", manifest("demo", "1.0.0", 3, "demo"))
 	writeExecutable(t, root, "itsy/apps/demo/demo")
 	content := snips.NewStore()
 	content.Blog = []snips.BlogPost{

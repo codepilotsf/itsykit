@@ -51,7 +51,7 @@ func TestQARecoveryConfirmationAndExpectedState(t *testing.T) {
 		case strings.Contains(cmd, "-export-state"):
 			return json.NewEncoder(c.out).Encode(state)
 		case strings.Contains(cmd, "mktemp"):
-			fmt.Fprintln(c.out, "/tmp/flea-restore.abcdefghij")
+			fmt.Fprintln(c.out, "/tmp/itsy-restore.abcdefghij")
 		case strings.HasPrefix(cmd, "cat >"):
 			_, e := io.Copy(io.Discard, c.in)
 			return e

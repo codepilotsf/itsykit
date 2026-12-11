@@ -69,10 +69,10 @@ func (g *Guard) init() error {
 
 func (g *Guard) cookieName() string {
 	if !g.local {
-		return "__Host-flea-form"
+		return "__Host-itsy-form"
 	}
 	id := sha256.Sum256([]byte(g.site))
-	return fmt.Sprintf("flea_dev_form_%x", id[:8])
+	return fmt.Sprintf("itsy_dev_form_%x", id[:8])
 }
 
 // origin assumes the host router has selected the site in production. Local
@@ -101,7 +101,7 @@ func (g *Guard) origin(r *http.Request) (string, error) {
 
 func (g *Guard) mac(kind, origin string, payload []byte) []byte {
 	h := hmac.New(sha256.New, g.key[:])
-	for _, part := range [][]byte{[]byte("flea-form-v1"), []byte(kind), []byte(g.site), []byte(origin), payload} {
+	for _, part := range [][]byte{[]byte("itsy-form-v1"), []byte(kind), []byte(g.site), []byte(origin), payload} {
 		var size [8]byte
 		binary.BigEndian.PutUint64(size[:], uint64(len(part)))
 		h.Write(size[:])

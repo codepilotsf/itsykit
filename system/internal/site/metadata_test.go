@@ -38,7 +38,7 @@ func TestPageMetadataHTTPAndReloadWithoutWrites(t *testing.T) {
 		{"/visit-us", "visit-us.html", "<!-- itsy\ntitle:\ndescription:\n-->\n", "Visit us", ""},
 		{"/nested/open-hours", "nested/open-hours/index.html", "<!-- itsy\ndescription: Open daily: 9 to 5 {app.site_name}\n-->\n", "Open hours", "Open daily: 9 to 5 {app.site_name}"},
 		{"/details", "details.html", "<!-- itsy\ntitle: Visit <b> & \"bookshop\" {app.site_name}\ndescription: Quote \" onmouseover=\"bad <script>: {render missing}\nlayout: /private/custom.layout.html\n-->\n", "Visit &lt;b&gt; &amp; &#34;bookshop&#34; {app.site_name}", "Quote &#34; onmouseover=&#34;bad &lt;script&gt;: {render missing}"},
-		{"/legacy", "legacy.html", "\ufeff \r\n<!-- flea\r\ntitle: Legacy: {braces}\r\ndescription: Existing spelling\r\n-->\n", "Legacy: {braces}", "Existing spelling"},
+		{"/crlf", "crlf.html", "\ufeff \r\n<!-- itsy\r\ntitle: CRLF: {braces}\r\ndescription: Windows line endings\r\n-->\n", "CRLF: {braces}", "Windows line endings"},
 	} {
 		put(t, root, tc.file, tc.comment+"<p>Ordinary body</p>")
 		if err := s.Reload(root); err != nil {

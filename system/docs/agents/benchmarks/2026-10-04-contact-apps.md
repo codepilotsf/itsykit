@@ -7,7 +7,7 @@ were changed.
 ## Environment and method
 
 - Linux x86-64, one vCPU, 956 MiB RAM, 1 GiB configured host swap.
-- Before upload/testing: live Flea PID 217528, active, zero restarts.
+- Before upload/testing: live ItsyKit PID 217528, active, zero restarts.
   Available host RAM was 709 MiB during preflight and 732 MiB after upload.
 - A transient systemd unit ran as nobody/nogroup, with a private network and
   private temporary directories, ProtectSystem=strict, ProtectHome=yes and
@@ -75,7 +75,7 @@ This checks process exit, not durable cleanup after a crash. Exhaustion of all
 five restart attempts and repeated long-running crash loops were not tested.
 
 Afterward the live service remained active with the original PID 217528 and
-zero restarts; local readiness returned `{"service":"flea","status":"ready"}`.
+zero restarts; local readiness returned `{"service":"itsy","status":"ready"}`.
 Host available memory was 698 MiB. No test processes remained. This is a before/
 after health check, not continuous public uptime monitoring. The disposable
 72 MiB remote test directory was removed after the unit stopped; these generated
@@ -102,7 +102,7 @@ Uploaded hashes matched local SHA-256 values:
 
 ```text
 b2800b4fedeb782402e4fdc93824d149e858f0dd8bf69822291660f715f61d4c  probe
-1101a1b9d21b2e53d483654f1248ae9d2e0ce81d03a71f35c1180da88603cd4e  flea-server
+1101a1b9d21b2e53d483654f1248ae9d2e0ce81d03a71f35c1180da88603cd4e  itsy-server
 0450b49ec88ce3f43094c8502e9a37d7e8763f989f2281843c318f69610e82c8  site.test
 6672c4f3d504eebaacf65f8866b65863779b8495945ce78bdd79bd670f857f8f  runtime.test
 baf9a18870d6375e17a08eaf6db14ec519970328554d8aca65edc7a1bccb3cce  manager.test

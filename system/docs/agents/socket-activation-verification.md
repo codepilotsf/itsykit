@@ -60,7 +60,7 @@ attempt could not acquire `deploy.lock` and made no changes. After that deployme
 finished, a fresh baseline was captured under the same lock used by deployments
 and browser saves. The successful conversion held it throughout validation,
 backup, the journaled swap, service transition and verification. The pinned
-candidate validated all installed sites as the actual `flea` user before downtime.
+candidate validated all installed sites as the actual `itsy` user before downtime.
 
 At 23:56 UTC on November 14, the reviewed procedure installed the canonical
 service/socket units and exact candidate executable. The memory drop-in was
@@ -78,7 +78,7 @@ cutover baseline. The configuration SHA-256 before and after was:
 
 ## Controlled live restart
 
-A further `flea.service` restart ran under `deploy.lock`, with no configuration
+A further `itsy.service` restart ran under `deploy.lock`, with no configuration
 mutation. Six new HTTP/HTTPS connections to ItsyWeb, Cubitalk and Atlas used both
 IPv4 and IPv6 loopback. TCP connected in approximately 0.1–10 ms. Every request
 waited through startup and returned the expected 200 response and hostname/revision
@@ -90,9 +90,9 @@ probes passed again; configuration and content hashes still matched and neither
 deployment nor executable recovery was pending. This prevents connection refusal
 during normal restarts, but clients with shorter deadlines can still time out.
 
-The root-only backup is `/var/backups/flea-socket-activation-9dd6076/`. It retains
+The root-only backup is `/var/backups/itsy-socket-activation-9dd6076/`. It retains
 the previous executable, exact old/new units, memory override, configuration copy,
 manifest, reviewed conversion/recovery script and `restart-proof.json`. The normal
-`/etc/flea/server.binary.previous` also holds the old executable. Saved configuration
+`/etc/itsy/server.binary.previous` also holds the old executable. Saved configuration
 must not be restored over later deployments. Temporary conversion units and remote
 staging were removed; no extra persistent application process was introduced.

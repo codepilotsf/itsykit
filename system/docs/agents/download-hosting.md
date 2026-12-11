@@ -1,16 +1,16 @@
 # Disk-backed release downloads
 
-Flea 0.7.0 supports a host-managed store for its downloadable CLIs. This is not
+ItsyKit 0.7.0 supports a host-managed store for its downloadable CLIs. This is not
 a general public filesystem mount or an upload API. Normal sites need no change.
 
-In administrator-owned `/etc/flea/server.json`, `downloads` maps existing site
+In administrator-owned `/etc/itsy/server.json`, `downloads` maps existing site
 hostnames to a clean absolute directory. Configure all aliases of a site equally:
 
 ```json
 {
   "downloads": {
-    "itsykit.dev": "/var/lib/flea/downloads/itsykit",
-    "www.itsykit.dev": "/var/lib/flea/downloads/itsykit"
+    "itsykit.dev": "/var/lib/itsy/downloads/itsykit",
+    "www.itsykit.dev": "/var/lib/itsy/downloads/itsykit"
   }
 }
 ```
@@ -23,9 +23,9 @@ redirect, content, theme and session settings. Never put this field in site conf
 
 The root contains stable SemVer directories such as `0.7.0/`, each containing
 `SHA256SUMS` and only the binaries listed in that manifest. Allowed names are
-`{itsy,flea}-{darwin,linux}-{amd64,arm64}` to preserve historical downloads.
+`{itsy,itsy}-{darwin,linux}-{amd64,arm64}` to preserve historical downloads.
 New releases publish native-verified `itsy-darwin-arm64` and `itsy-linux-amd64`
-CLIs, with byte-identical `flea-*` aliases for released updaters;
+CLIs, with byte-identical `itsy-*` aliases for released updaters;
 Linux ARM64 CLI downloads are discontinued from 0.18.0.
 The root is administrator-owned and read-only to the service. Use directories
 0755 and files 0644, no symlinks or hardlinked files. Group/world-writable
@@ -55,9 +55,9 @@ rollback control the public update pointer. Published old binaries remain availa
 3. Check `sha256sum -c SHA256SUMS` in staging, exact filenames, permissions, native
    execution and version. Do not replace an existing version directory. For an
    idempotent retry, compare the full existing version and stop if anything differs.
-4. Under `/etc/flea/deploy.lock`, check there are no pending activation/upgrade
+4. Under `/etc/itsy/deploy.lock`, check there are no pending activation/upgrade
    journals. Move the complete directory into the store on the same filesystem,
-   with no overwrite. Validate using `GOMEMLIMIT=320MiB flea-server -validate`.
+   with no overwrite. Validate using `GOMEMLIMIT=320MiB itsy-server -validate`.
    Restart only after successful validation. The running service keeps its old
    catalogue until restarted. A failed validation must not advance latest.txt.
 5. Verify public HTTPS downloads and hashes, including an old version. Verify

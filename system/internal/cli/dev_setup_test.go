@@ -12,7 +12,7 @@ import (
 
 func TestDevOnboardingFirstRun(t *testing.T) {
 	t.Setenv("RESEND_API_KEY", "")
-	t.Setenv("FLEA_EMAIL_FROM", "")
+	t.Setenv("ITSY_EMAIL_FROM", "")
 	for _, tc := range []struct {
 		name                 string
 		input                string

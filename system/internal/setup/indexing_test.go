@@ -21,15 +21,15 @@ func TestServerIndexingWorkflow(t *testing.T) {
 					switch {
 					case strings.Contains(text, "-O exit"):
 						return nil
-					case strings.Contains(text, "FLEA_UID"):
+					case strings.Contains(text, "ITSY_UID"):
 						uid := "0"
 						if nonroot {
 							uid = "1000"
 						}
-						fmt.Fprintf(c.out, "FLEA_UID=%s\nFLEA_DEPLOY=30\n", uid)
+						fmt.Fprintf(c.out, "ITSY_UID=%s\nITSY_DEPLOY=30\n", uid)
 						return nil
 					case strings.Contains(text, "mktemp"):
-						fmt.Fprintln(c.out, "/tmp/flea-state.ABCDE12345")
+						fmt.Fprintln(c.out, "/tmp/itsy-state.ABCDE12345")
 						return nil
 					case strings.Contains(text, "rm -f --"):
 						return nil

@@ -1,4 +1,4 @@
-// Package appapi implements the internal ItsyWeb App Protocol foundation.
+// Package appapi implements the internal ItsyKit App Protocol foundation.
 // It does not discover, launch, or publicly mount services.
 package appapi
 
@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"io"
 	"mime"
+	"net"
 	"net/http"
+	"net/url"
 	"path"
 	"regexp"
 	"strconv"
@@ -19,31 +21,52 @@ import (
 	"itsy/internal/formguard"
 )
 
-// Version is the current ItsyWeb App Protocol. It was 1 before the app-owned
-// session envelope and the managed launch contract were added; v1 services are
+// Version is the current ItsyKit App Protocol. Older protocol versions are
 // rejected explicitly rather than adapted.
-const Version = 2
+const Version = 3
 const FormLimit = 32 << 10
+const RequestLimit = 6*FormLimit + (8 << 10)
 const ResponseLimit = 1 << 20
 const HandshakeLimit = 4 << 10
+const HandshakePath = "/_itsy/handshake"
 
-// App-owned session bridge. ItsyWeb reads its own per-site/per-app cookie and
+// App-owned session bridge. ItsyKit reads its own per-site/per-app cookie and
 // forwards the opaque token as trusted transport metadata; it never forwards a
 // browser Cookie or Authorization header. Token length and lifetime are bounded.
 const (
-	SessionHeader   = "X-Flea-Session"
+	SessionHeader   = "X-Itsy-Session"
 	SessionTokenMin = 16
 	SessionTokenMax = 512
 	SessionMaxAge   = 30 * 24 * 60 * 60 // seconds
 )
 
-// SessionDirective is the validated instruction an app gives ItsyWeb for its
+// SessionDirective is the validated instruction an app gives ItsyKit for its
 // browser cookie. Present is false when the app omitted the key entirely.
 type SessionDirective struct {
 	Present bool
 	Clear   bool
 	Token   string
 	MaxAge  int
+}
+
+// EmailIntent is the bundled Contact app's declarative email delivery request.
+// It is accepted only from the bundled Contact executable and never from custom
+// binaries or external HTTP services.
+type EmailIntent struct {
+	Name    string `json:"name"`
+	Email   string `json:"email"`
+	Message string `json:"message"`
+}
+
+// BinaryRequest is the single JSON object written to a local app binary's stdin.
+type BinaryRequest struct {
+	Name    string         `json:"name"`
+	Method  string         `json:"method"`
+	Path    string         `json:"path"`
+	Query   string         `json:"query,omitempty"`
+	Fields  map[string]any `json:"fields,omitempty"`
+	Session string         `json:"session,omitempty"`
+	Storage string         `json:"storage,omitempty"`
 }
 
 // ValidSessionToken bounds token length and restricts it to cookie-safe
@@ -63,6 +86,45 @@ func ValidSessionToken(token string) bool {
 		}
 	}
 	return true
+}
+
+// ValidateEndpoint checks that an external HTTP service URL is an origin without
+// credentials, path, query or fragment, using HTTPS or an explicit loopback IP.
+func ValidateEndpoint(endpoint string) (*url.URL, error) {
+	u, err := url.Parse(endpoint)
+	if err != nil || u.Hostname() == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.Opaque != "" {
+		return nil, fmt.Errorf("app URL must be a service origin without credentials, path, query or fragment")
+	}
+	ip := net.ParseIP(u.Hostname())
+	if u.Scheme != "https" && !(u.Scheme == "http" && ip != nil && ip.IsLoopback()) {
+		return nil, fmt.Errorf("app URL requires HTTPS or an explicit loopback IP")
+	}
+	return u, nil
+}
+
+// ValidToken validates an external HTTP service bearer token.
+func ValidToken(token string) bool {
+	return len(token) >= 32 && len(token) <= 256 && strings.IndexFunc(token, func(r rune) bool { return r < 33 || r > 126 }) < 0
+}
+
+var envName = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,63}$`)
+
+// ValidEnv validates an environment name used in app source maps and deploy
+// branch settings (for example dev, staging, qa, preview, production).
+func ValidEnv(name string) bool {
+	return envName.MatchString(name)
+}
+
+// ValidPackageName validates a local app package directory name under
+// itsy/apps/<name>/.
+func ValidPackageName(name string) bool {
+	return len(name) <= 64 && appName.MatchString(name)
+}
+
+// DefaultTokenEnv returns the environment variable name for an external
+// app's bearer token, e.g. ITSY_APP_TOKEN_BOOKING.
+func DefaultTokenEnv(name string) string {
+	return "ITSY_APP_TOKEN_" + strings.ToUpper(name)
 }
 
 type Identity struct {
@@ -181,7 +243,7 @@ func ValidateMounts(mounts []Mount, assets, core []string) error {
 		if m.Path == "/" || !publicPath(m.Path) {
 			return fmt.Errorf("app mount must be a canonical public path below the site root")
 		}
-		for _, reserved := range append([]string{"/admin", "/_flea"}, core...) {
+		for _, reserved := range append([]string{"/admin", "/_itsy"}, core...) {
 			if under(m.Path, reserved) || under(reserved, m.Path) {
 				return fmt.Errorf("app mount conflicts with a core route")
 			}
@@ -235,7 +297,7 @@ type RequestError struct {
 
 func (e *RequestError) Error() string { return e.Message }
 
-// DecodeForm keeps query values separate, removes only ItsyWeb's verified field,
+// DecodeForm keeps query values separate, removes only ItsyKit's verified field,
 // and otherwise preserves literal names, empty strings, and repeated values.
 func DecodeForm(w http.ResponseWriter, r *http.Request, guard *formguard.Guard) (map[string]any, error) {
 	if r.Method != http.MethodPost {
@@ -274,6 +336,168 @@ func DecodeForm(w http.ResponseWriter, r *http.Request, guard *formguard.Guard) 
 		}
 	}
 	return fields, nil
+}
+
+// MarshalFields validates and serializes the flat form fields object.
+func MarshalFields(fields map[string]any) ([]byte, error) {
+	if fields == nil {
+		fields = map[string]any{}
+	}
+	if _, exists := fields["_csrf"]; exists {
+		return nil, ErrUnavailable
+	}
+	for _, value := range fields {
+		switch value.(type) {
+		case string, []string:
+		default:
+			return nil, ErrUnavailable
+		}
+	}
+	payload, err := json.Marshal(fields)
+	if err != nil || len(payload) > 6*FormLimit {
+		return nil, ErrUnavailable
+	}
+	return payload, nil
+}
+
+// ValidateEnvelope enforces the status and envelope invariants shared by both
+// HTTP service responses and one-shot local binary responses.
+func ValidateEnvelope(raw map[string]json.RawMessage, envelope Envelope, status int, mount Mount, method string) error {
+	for key, value := range raw {
+		if key == "session" || key == "status" || key == "email" {
+			continue
+		}
+		if string(bytes.TrimSpace(value)) == "null" {
+			return ErrUnavailable
+		}
+		if key == "flash" && len(value) > 4096 {
+			return ErrUnavailable
+		}
+		if key == "redirect" {
+			if _, err := mount.Redirect(envelope.Redirect); err != nil || status != 200 || method != "POST" {
+				return ErrUnavailable
+			}
+		}
+	}
+	if status != 200 && status != 422 && status != 503 {
+		return ErrUnavailable
+	}
+	directive, err := envelope.SessionDirective()
+	if err != nil || (directive.Present && status != 200) {
+		return ErrUnavailable
+	}
+	if (status == 200 && (len(envelope.Invalid) != 0 || envelope.Error != "")) ||
+		(status == 422 && (len(envelope.Invalid) == 0 || envelope.Error != "")) ||
+		(status == 503 && (envelope.Error == "" || len(envelope.Invalid) != 0)) {
+		return ErrUnavailable
+	}
+	return nil
+}
+
+// DecodeBinaryResponse strictly decodes and validates a one-shot local binary's
+// stdout JSON response. allowEmail is true only for the bundled Contact app.
+func DecodeBinaryResponse(body []byte, mount Mount, method string, allowEmail bool) (Envelope, int, *EmailIntent, error) {
+	var empty Envelope
+	trimmed := bytes.TrimSpace(body)
+	if !utf8.Valid(body) || len(trimmed) == 0 || trimmed[0] != '{' {
+		return empty, 503, nil, ErrUnavailable
+	}
+	d := json.NewDecoder(bytes.NewReader(body))
+	d.UseNumber()
+	if err := checkJSON(d, 0); err != nil {
+		return empty, 503, nil, ErrUnavailable
+	}
+	if _, err := d.Token(); err != io.EOF {
+		return empty, 503, nil, ErrUnavailable
+	}
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(body, &raw); err != nil {
+		return empty, 503, nil, ErrUnavailable
+	}
+	allowed := map[string]bool{
+		"status": true, "data": true, "invalid": true,
+		"error": true, "flash": true, "redirect": true, "session": true,
+	}
+	if allowEmail {
+		allowed["email"] = true
+	}
+	status := 200
+	var emailIntent *EmailIntent
+	envelopeRaw := make(map[string]json.RawMessage, len(raw))
+	for key, value := range raw {
+		if !allowed[key] {
+			return empty, 503, nil, ErrUnavailable
+		}
+		if key == "status" {
+			clean := bytes.TrimSpace(value)
+			if len(clean) == 0 || !bareInteger.Match(clean) {
+				return empty, 503, nil, ErrUnavailable
+			}
+			parsed, err := strconv.Atoi(string(clean))
+			if err != nil || (parsed != 200 && parsed != 422 && parsed != 503) {
+				return empty, 503, nil, ErrUnavailable
+			}
+			status = parsed
+			continue
+		}
+		if key == "email" {
+			intent, err := decodeEmailIntent(value)
+			if err != nil {
+				return empty, 503, nil, ErrUnavailable
+			}
+			emailIntent = intent
+			continue
+		}
+		envelopeRaw[key] = value
+	}
+	if emailIntent != nil && (status != 200 || method != "POST") {
+		return empty, 503, nil, ErrUnavailable
+	}
+	// Re-encode only the envelope keys so decode checks strict types cleanly.
+	envBytes, err := json.Marshal(envelopeRaw)
+	if err != nil {
+		return empty, 503, nil, ErrUnavailable
+	}
+	var envelope Envelope
+	if err := decode(envBytes, &envelope); err != nil {
+		return empty, 503, nil, ErrUnavailable
+	}
+	if err := ValidateEnvelope(raw, envelope, status, mount, method); err != nil {
+		return empty, 503, nil, ErrUnavailable
+	}
+	return envelope, status, emailIntent, nil
+}
+
+func decodeEmailIntent(raw json.RawMessage) (*EmailIntent, error) {
+	trimmed := bytes.TrimSpace(raw)
+	if len(trimmed) == 0 || trimmed[0] != '{' {
+		return nil, fmt.Errorf("invalid email intent")
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(trimmed, &fields); err != nil || len(fields) != 3 {
+		return nil, fmt.Errorf("invalid email intent")
+	}
+	var intent EmailIntent
+	for _, key := range []string{"name", "email", "message"} {
+		v, ok := fields[key]
+		clean := bytes.TrimSpace(v)
+		if !ok || len(clean) == 0 || clean[0] != '"' {
+			return nil, fmt.Errorf("invalid email intent")
+		}
+		var text string
+		if err := json.Unmarshal(clean, &text); err != nil {
+			return nil, fmt.Errorf("invalid email intent")
+		}
+		switch key {
+		case "name":
+			intent.Name = text
+		case "email":
+			intent.Email = text
+		case "message":
+			intent.Message = text
+		}
+	}
+	return &intent, nil
 }
 
 // Walk once to reject duplicate keys and excessive nesting before decoding

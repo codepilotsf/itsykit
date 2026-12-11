@@ -24,8 +24,8 @@ overwrite refusal, public install/reinstall, update from 0.20.3 and already-curr
 checks. Normal Kirin/Mac CLIs now match the public 0.20.4 checksums:
 
 ```text
-38bec9013fa3c224648b2c84dc63896b5982042efe6d43eecf1420c3dbea8760  flea-darwin-arm64
-05698c04913aca2839ab657a6153ac24dc8410ee41f2bab88786647eea2d256c  flea-linux-amd64
+38bec9013fa3c224648b2c84dc63896b5982042efe6d43eecf1420c3dbea8760  itsy-darwin-arm64
+05698c04913aca2839ab657a6153ac24dc8410ee41f2bab88786647eea2d256c  itsy-linux-amd64
 ```
 
 The validated immutable download catalogue was made live with a service restart.

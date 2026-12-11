@@ -31,8 +31,8 @@ func TestMaskedSecret(t *testing.T) {
 
 func TestOptionalEmailSkip(t *testing.T) {
 	t.Setenv("RESEND_API_KEY", "")
-	t.Setenv("FLEA_EMAIL_NAME", "")
-	t.Setenv("FLEA_EMAIL_FROM", "")
+	t.Setenv("ITSY_EMAIL_NAME", "")
+	t.Setenv("ITSY_EMAIL_FROM", "")
 	root := t.TempDir()
 	os.Mkdir(filepath.Join(root, "_"), 0755)
 	os.WriteFile(filepath.Join(root, "itsy.config.json"), []byte(`{"app":{"site_name":"Test"}}`), 0644)

@@ -1,11 +1,8 @@
 // Package contact is the included, storage-free Contact mini app.
-// Delivery is a narrow capability supplied by Flea, not provider access.
+// Delivery is a narrow capability performed by ItsyKit, not provider access.
 package contact
 
 import (
-	"context"
-	"encoding/json"
-	"net/http"
 	"net/mail"
 	"strings"
 	"unicode"
@@ -24,6 +21,17 @@ type Submission struct {
 
 func (s Submission) Data() map[string]any {
 	return map[string]any{"name": s.Name, "email": s.Email, "message": s.Message}
+}
+
+// Response is the one-shot JSON response written by the Contact binary.
+type Response struct {
+	Status   int                 `json:"status"`
+	Data     map[string]any      `json:"data,omitempty"`
+	Invalid  map[string]string   `json:"invalid,omitempty"`
+	Error    string              `json:"error,omitempty"`
+	Flash    map[string]string   `json:"flash,omitempty"`
+	Redirect string              `json:"redirect,omitempty"`
+	Email    *appapi.EmailIntent `json:"email,omitempty"`
 }
 
 // Redisplay excludes unrecognized fields, repeated values and the spam trap.
@@ -68,44 +76,29 @@ func Validate(fields map[string]any) (Submission, map[string]string, bool) {
 	return s, invalid, values["website"] != ""
 }
 
-type Handler struct {
-	Notify func(context.Context, Submission) error
-}
-
-func reply(w http.ResponseWriter, status int, e appapi.Envelope) {
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "no-store")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(e)
-}
-
-// Authentication is supplied by the managed-service wrapper, including the
-// private handshake. This handler implements only the app's POST / operation.
-func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" || r.URL.RawPath != "" || r.URL.RawQuery != "" {
-		reply(w, 400, appapi.Envelope{Error: "Unsupported contact request."})
-		return
+// Handle processes one Contact POST / request and returns the JSON response
+// envelope, including an email capability intent for non-spam submissions.
+func Handle(req appapi.BinaryRequest) Response {
+	if req.Path != "/" || req.Query != "" {
+		return Response{Status: 400, Error: "Unsupported contact request."}
 	}
-	if r.Method != "POST" {
-		w.Header().Set("Allow", "POST")
-		reply(w, 405, appapi.Envelope{Error: "Use POST to submit a message."})
-		return
+	if req.Method != "POST" {
+		return Response{Status: 405, Error: "Use POST to submit a message."}
 	}
-	fields, err := appapi.ReadFields(w, r)
-	if err != nil {
-		reply(w, 400, appapi.Envelope{Error: "The contact request is invalid."})
-		return
+	if req.Fields == nil {
+		return Response{Status: 400, Error: "The contact request is invalid."}
 	}
-	s, invalid, spam := Validate(fields)
+	s, invalid, spam := Validate(req.Fields)
 	if len(invalid) != 0 {
-		reply(w, 422, appapi.Envelope{Data: Redisplay(fields), Invalid: invalid})
-		return
+		return Response{Status: 422, Data: Redisplay(req.Fields), Invalid: invalid}
+	}
+	resp := Response{
+		Status:   200,
+		Redirect: "thank-you",
+		Flash:    map[string]string{"notice": "Your message was sent."},
 	}
 	if !spam {
-		if h.Notify == nil || h.Notify(r.Context(), s) != nil {
-			reply(w, 503, appapi.Envelope{Data: s.Data(), Error: "We couldn't confirm delivery. Please try again later or contact us directly."})
-			return
-		}
+		resp.Email = &appapi.EmailIntent{Name: s.Name, Email: s.Email, Message: s.Message}
 	}
-	reply(w, 200, appapi.Envelope{Redirect: "thank-you", Flash: map[string]string{"notice": "Your message was sent."}})
+	return resp
 }

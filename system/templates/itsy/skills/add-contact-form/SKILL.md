@@ -17,7 +17,7 @@ Reuse an existing `apps.contact` entry. Otherwise merge this fragment into
 `itsy.config.json`, preserving other fields:
 
 ```json
-{"apps":{"contact":{"mount":"/contact","email":{"to":"owner@example.com"}}}}
+{"apps":{"contact":{"path":"/contact","email":{"to":"owner@example.com"}}}}
 ```
 
 The address is a placeholder: obtain the real recipient from the user or existing
@@ -33,7 +33,7 @@ At `/contact`, create `site/contact/index.html` and
 arbitrary child pages and custom redirects are not supported. Add the form link
 to existing navigation (often `site/_navigation.html`). Starter sites include the
 two pages; clean sites may need them added. Restart dev after changing app settings.
-No `{app ...}` tag, old `contact` config or `/_flea/contact` alias is needed.
+No `{app ...}` tag or separate form endpoint is needed.
 
 ## Exact form contract
 

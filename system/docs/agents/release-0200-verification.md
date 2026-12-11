@@ -32,8 +32,8 @@ normal Kirin/Mac CLIs report 0.20.0. Deployment protocol is 28; app protocol is 
 Anonymous HTTPS downloads match the final signed-byte manifest:
 
 ```text
-f9820e1ca70976f2489b4149839173052e1cd160cf0c074a83f8a98229d05826  flea-darwin-arm64
-2a9411fd9d243c58be201dcd10d048a8724fd855bb1ce9550f5139e3f31bf1f9  flea-linux-amd64
+f9820e1ca70976f2489b4149839173052e1cd160cf0c074a83f8a98229d05826  itsy-darwin-arm64
+2a9411fd9d243c58be201dcd10d048a8724fd855bb1ce9550f5139e3f31bf1f9  itsy-linux-amd64
 ```
 
 The version directory was staged on disk, checked for ownership, modes and
@@ -46,13 +46,13 @@ On both supported native platforms, public fresh install, reinstall,
 0.19.0-to-0.20.0 update and already-current checks passed in isolated directories,
 including paths with spaces. Installed hashes and exact CLI smoke checks passed.
 The public installer is byte-identical to canonical source. Normal Kirin/Mac
-CLIs were then updated through `flea update`, with prior executables retained.
-Kirin's `.local/bin/flea` symlink still resolves to the project `bin/flea`.
+CLIs were then updated through `itsy update`, with prior executables retained.
+Kirin's `.local/bin/itsy` symlink still resolves to the project `bin/itsy`.
 Existing user dev processes were not restarted.
 
 ## Shared server and preservation
 
-Supported `flea update-server` completed against root@itsykit.dev with its normal
+Supported `itsy update-server` completed against root@itsykit.dev with its normal
 interactive confirmation. The installed server SHA-256 is
 `138829102b581dc9e70e05338f1a6fa54effabad5401e007c0401eb73b6482f8`.
 No recovery was needed; the service is active with no pending recovery journal.
@@ -65,7 +65,7 @@ No existing live site had a `seo` setting; the upgrade did not opt sites in.
 
 After website deployment, every live content hash and all 16 unaffected site
 roots/source hashes still match. Host indexing, TLS, WWW redirects, download
-mappings and site/branch ownership are unchanged. The Flea website changed only
+mappings and site/branch ownership are unchanged. The ItsyKit website changed only
 `site/docs.html`, `site/_docs-toc.html`, `site/index.html` and
 `site/releases/latest.txt` in its deployed source.
 
@@ -88,11 +88,11 @@ Private artifacts and evidence are retained under
 `/home/sean/itsykit-releases/0.20.0-candidate2` and the corresponding Mac path
 `/Users/sean/itsykit-releases/0.20.0-candidate2`. The first candidate and website
 backup remain under the adjacent `0.20.0` archive. Previous remote config and
-executable are retained in `/var/backups/flea-0200.XcBnqhIR`; supported upgrade
+executable are retained in `/var/backups/itsy-0200.XcBnqhIR`; supported upgrade
 recovery also retains its previous executable.
 
 Native ARM64 Linux server execution, clean-Mac acceptance, Apple notarization,
 real email delivery and hosted crawler/Search Console acceptance were not tested.
-Source browser cases requiring FLEA_TEST_BROWSER were not run. HTTP/browser
+Source browser cases requiring ITSY_TEST_BROWSER were not run. HTTP/browser
 checks do not establish search indexing or rankings. Task-owned dev servers and
 temporary network transport were stopped after verification.

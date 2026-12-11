@@ -57,9 +57,9 @@ func TestSessionTransport(t *testing.T) {
 		if r.Header.Get("Cookie") != "" {
 			t.Error("browser cookie leaked to the app")
 		}
-		if r.URL.Path == "/_flea/handshake" {
+		if r.URL.Path == "/_itsy/handshake" {
 			w.Header().Set("Content-Type", "application/json")
-			io.WriteString(w, `{"name":"contact","version":"1","protocol":2}`)
+			io.WriteString(w, `{"name":"contact","version":"1","protocol":3}`)
 			return
 		}
 		seen = r.Header.Get(SessionHeader)

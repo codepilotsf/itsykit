@@ -36,7 +36,7 @@ authorized by this note. Managed custom app packages and app-owned sessions
 shipped in public 0.17.0, with a stable
 per-site runtime storage root and service-readable package extraction. The
 deployment protocol is
-`FLEA_DEPLOY=26` (`internal/release/protocol.go`) and the app wire protocol is
+`ITSY_DEPLOY=26` (`internal/release/protocol.go`) and the app wire protocol is
 `2`; an older server rejects a package-bearing archive, and the matching 0.17.0
 server is published and running protocol 26. Remote services, config-declared read routes,
 databases, storage moves and ZJAX remain separate work. No additional server
@@ -61,9 +61,9 @@ and real client workloads still need their own capacity checks.
   verified public downloads. Intel Mac remains deferred.
 - Support single-server Ubuntu deployments. Multi-developer permissions,
   clustering, high availability and separate per-site runtimes are deferred.
-- Add `flea update` for the local CLI and its bundled server executables.
-  Rename `flea upgrade` to `flea update-server`, including
-  `flea update-server --recover`, with no old-command alias.
+- Add `itsy update` for the local CLI and its bundled server executables.
+  Rename `itsy upgrade` to `itsy update-server`, including
+  `itsy update-server --recover`, with no old-command alias.
   Local updates only remind about server updates; never trigger one automatically.
 - Build and run itsykit.dev on ItsyKit. Use Mobbin references and the requested
   design skill to develop a professional, intentional visual design.
@@ -72,7 +72,7 @@ and real client workloads still need their own capacity checks.
   will do real-device checks; the agent handles automated and available browser
   checks. Existing checklist answers must remain intact.
 
-Local code now provides `flea update` and `flea update-server`, with no upgrade
+Local code now provides `itsy update` and `itsy update-server`, with no upgrade
 alias, plus the installer. Public download hosting is not configured or verified.
 The local website scaffold and packaging scripts are not published releases.
 
@@ -122,11 +122,11 @@ the recorded failures have a verified retest result.
 - [x] Implement a one-line installer with OS/architecture detection, verified
   HTTPS downloads, checksum checks and a writable user installation directory.
   Decide PATH setup deliberately; do not silently overwrite shell configuration.
-- [x] Implement `flea update` using the same release metadata and verification.
+- [x] Implement `itsy update` using the same release metadata and verification.
   Preserve the installed executable on failed downloads or validation and replace
   it safely only after checks succeed. Report already-current versions clearly.
 - [x] Explain that local updates include bundled servers but remote servers are
-  changed only by an explicit `flea update-server`.
+  changed only by an explicit `itsy update-server`.
 - [ ] Provide versioned public artifacts and release metadata while keeping the
   source repository private. Select hosting and the exact installer URL.
 - [ ] Build and test the macOS ARM64 and Linux AMD64 CLIs, each with required
@@ -176,10 +176,10 @@ Do not claim optional platforms work solely because they cross-compile.
   pull passed on September 29. Interrupted/failure and version-change checks remain.
 - [ ] Record exact tested versions/platforms and outcomes. Track certificate
   renewal monitoring separately; initial issuance does not prove long-term renewal.
-- [ ] Exercise `flea server list` and `flea server remove` on the disposable host:
+- [ ] Exercise `itsy server list` and `itsy server remove` on the disposable host:
   multi-site/aliases, exact-name cancellation, stale-review rejection including
   a commit-only change, restart/probe failure rollback and interrupted recovery
-  with `flea-server -recover`. Confirm new connections queue through service
+  with `itsy-server -recover`. Confirm new connections queue through service
   restarts on socket-activated installations, that removing the last HTTPS hostname
   disables automatic HTTPS with cached certificates retained, and that redeploying the same name does not
   silently restore retained content. The shared host was upgraded to protocol 23
@@ -236,14 +236,14 @@ the original design brief; it does not authorize redesign or redeployment.
   not found in installed skills. This does not block the other sprint stages.
 - [x] Use Mobbin to select a small set of relevant developer-product references.
   Inspect actual screens, retain canonical reference links, and explain which
-  typography, layout and navigation choices suit Flea. Do not copy brand assets.
+  typography, layout and navigation choices suit ItsyKit. Do not copy brand assets.
   Proposed direction and reference links: `website/design-direction.md`.
 - [ ] Present a concrete homepage visual direction for Sean's review before
   extending it across the website. Preserve the selected Skip logo.
 - [ ] Establish coherent typography, spacing, color, responsive layouts and
-  restrained motion. Use actual Flea screenshots/examples and specific copy;
+  restrained motion. Use actual ItsyKit screenshots/examples and specific copy;
   avoid generic feature-card filler, invented testimonials or unsupported claims.
-- [ ] Build in Flea using the project’s Prewind conventions. No separate frontend
+- [ ] Build in ItsyKit using the project’s Prewind conventions. No separate frontend
   framework or build system. Review rendered desktop and mobile pages.
 - [ ] Cover the product, installation, developer quickstart, owner guide,
   limitations, release notes and a way to report problems.
@@ -281,7 +281,7 @@ they appear in this roadmap.
 
 - [ ] Print a terminal QR code for the LAN URL so a phone can open the dev site
   without typing its address. The phone must be on the same reachable network.
-- Decide whether it appears automatically with `flea dev --lan` / `-l` or requires
+- Decide whether it appears automatically with `itsy dev --lan` / `-l` or requires
   an explicit `--qr` option; handle multiple network addresses sensibly.
 - Encode only the site URL, never credentials or a sign-in bypass. Preserve the
   existing LAN Host/peer gate and admin authentication. Keep the plain URL visible.

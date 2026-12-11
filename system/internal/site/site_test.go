@@ -50,7 +50,7 @@ func mustLoad(t *testing.T, root string) *Project {
 func TestConfigurationRequiresJSONFilename(t *testing.T) {
 	root := fixture(t)
 	current := filepath.Join(root, "itsy.config.json")
-	old := filepath.Join(root, "itsy/flea.config")
+	old := filepath.Join(root, "itsy/site.config")
 	if err := os.Rename(current, old); err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,7 @@ func TestConfigurationRequiresJSONFilename(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := mustLoad(t, root)
-	for _, route := range []string{"/itsy.config.json", "/flea/flea.config"} {
+	for _, route := range []string{"/itsy.config.json", "/itsy/site.config"} {
 		if got := request(NewProductionServer(p, nil), "GET", route).Code; got != 404 {
 			t.Fatalf("private configuration route %s returned %d", route, got)
 		}
@@ -424,7 +424,7 @@ func TestConfinedReads(t *testing.T) {
 	if err := os.Symlink(filepath.Join(root, "_"), filepath.Join(root, "link")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := readFile(boundary, "link/flea.config.json"); err == nil {
+	if _, err := readFile(boundary, "link/itsy.config.json"); err == nil {
 		t.Fatal("followed a private directory symlink")
 	}
 	if err := os.Symlink(filepath.Join(root, "itsy.config.json"), filepath.Join(root, "secret")); err != nil {

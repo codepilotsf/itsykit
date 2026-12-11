@@ -117,7 +117,7 @@ func TestLANExecutableFlags(t *testing.T) {
 			}
 			get(network, "/")
 			get(network, "/admin")
-			get(network, "/_flea/reload")
+			get(network, "/_itsy/reload")
 			if hostname == "" {
 				t.Fatal("missing hostname URL")
 			}

@@ -23,7 +23,7 @@ updating the binary. Mark each result **Pass**, **Fail**, or **Skipped**, and ad
 notes inline. For failures, include what you did and what happened. Do not paste
 API keys, login codes, cookies, or other secrets here.
 
-Start with `flea new breakfast-qa`, enter that folder, and run `flea dev`.
+Start with `itsy new breakfast-qa`, enter that folder, and run `itsy dev`.
 These are manual acceptance checks, not a claim that live delivery, deployment,
 or every browser has already been tested.
 
@@ -86,7 +86,7 @@ the simplified page, normal dev 404 and opening-line locations for unclosed
 conditionals. The executable smoke test verifies recovery after an invalid edit.
 Chrome's PublicPreviewBrowser check passed with Theme accordion sections closed
 on entry. Full Go tests, vet and race checks passed. The bundled CLI build and
-a fresh generated site's `flea status` also passed. This does not replace Safari, Firefox,
+a fresh generated site's `itsy status` also passed. This does not replace Safari, Firefox,
 real-phone or live Ubuntu acceptance.
 
 Installer/updater tests use synthetic local fixtures: installation/reinstallation,
@@ -136,7 +136,7 @@ contain the revised preference and drag logic. The saved heading and uploaded
 Sean photo remain intact. Live theme SHA-256 matches the fresh pre-update backup:
 `4b6cbfa8aab5306d7164dba106938caf1d96490d046f939dd7f6680cb7270fe2`.
 Its current `--black: #112` was already present before the update.
-Backup: `/tmp/flea-live-qa.YOhVfCy1/before-editor-controls.flea-backup`.
+Backup: `/tmp/itsy-live-qa.YOhVfCy1/before-editor-controls.itsy-backup`.
 Safari and real-device acceptance remain pending.
 
 ### Photo picker redesign, September 29, 2026
@@ -155,9 +155,9 @@ SHA-256 `1fc05c95c5335d3ff9eeb3810e8a33b864daa25c6b1061bf925d9f75c75a3577`.
 
 ### Live reset verification, September 28, 2026
 
-With Sean's explicit approval, `flea setup` replaced the existing Bookworm
+With Sean's explicit approval, `itsy setup` replaced the existing Bookworm
 installation on root@itsykit.dev (Ubuntu 26.04 LTS, x86-64). The previous
-installation was moved to `/var/backups/flea.D4DGw28rgk`, mode 0700 root:root.
+installation was moved to `/var/backups/itsy.D4DGw28rgk`, mode 0700 root:root.
 It was not permanently deleted. The replacement service is active, its readiness
 check passes, and it reports protocol 22. Configuration has zero sites. Public
 HTTP returns the expected 404 for this empty host. Certificate and lock ownership
@@ -166,7 +166,7 @@ These were the immediate post-reset results; deployment results follow.
 
 ### Live deployment verification, September 29, 2026
 
-Fresh site `/tmp/flea-live-qa.YOhVfCy1/v1-acceptance` deployed successfully to
+Fresh site `/tmp/itsy-live-qa.YOhVfCy1/v1-acceptance` deployed successfully to
 https://bookworm.itsykit.dev using protocol 22. Sean authorized test-repository
 commits, certificate terms/contact and reuse of the backed-up mail configuration.
 Framework changes were not committed. First deployment correctly refused the
@@ -177,7 +177,7 @@ Public HTTPS returned 200 with successful certificate verification. HTTP returne
 308 preserving `/contact?qa=1`. Config, snips, private mail templates, AGENTS.md
 and the development email-preview route returned 404; /admin returned 200.
 Baseline backup downloaded and validated successfully at
-`/tmp/flea-live-qa.YOhVfCy1/baseline.flea-backup`.
+`/tmp/itsy-live-qa.YOhVfCy1/baseline.itsy-backup`.
 Sean confirmed receiving the login email and reaching the signed-in toolbar.
 Safari did not offer email-code autofill despite Apple Mail on the same device.
 At Sean's request, keep the six-box UI unchanged; autofill remains a known
@@ -188,7 +188,7 @@ unverified compatibility limitation, not a release-blocking UI change.
 Final-workflow follow-up: a live contact submission labelled ItsyKit V1 acceptance
 test returned HTTP 303 to /thank-you after the sender accepted it. Inbox receipt,
 rendering and Reply-To still need Sean's confirmation. Fresh backup saved at
-`/tmp/flea-live-qa.YOhVfCy1/before-final-workflow-checks.flea-backup` before further
+`/tmp/itsy-live-qa.YOhVfCy1/before-final-workflow-checks.itsy-backup` before further
 preservation/recovery testing.
 
 Sean confirmed receipt and said the contact email looks good. Inbox delivery and
@@ -198,11 +198,11 @@ Starter refresh: fresh generated site validates with 21 snips. Desktop (1360px)
 and narrow (500px) Chrome screenshots reviewed for the contact layout. Full Go
 tests, vet and bundled build passed; physical phone review is not implied.
 
-Clean/starter follow-up: `flea new` validates with one page; `--starter` and `-s`
+Clean/starter follow-up: `itsy new` validates with one page; `--starter` and `-s`
 create six fictional team members. Reset cancellation, active-dev lock refusal,
 non-site/symlink/worktree refusal, Git preservation and private-backup retention
 pass automated tests. The rebuilt executable reset a disposable local site and
-its recovery copy remains under `/tmp/flea-modes-qa.kZ0pQG/`.
+its recovery copy remains under `/tmp/itsy-modes-qa.kZ0pQG/`.
 Full tests, vet, race suite and bundled build passed. Chrome at 390px verified
 native mobile menu open/Escape close, including signed-in Bookworm with Team,
 Contact and Admin links. Bookworm's team replacement was explicitly synchronized;
@@ -214,7 +214,7 @@ at 189px; backdrop also begins at 189px. Hamburger is 30px inside a borderless
 Reduced motion disables these transitions. Full tests, vet and build passed.
 
 Created a fresh pre-test backup at
-`/tmp/flea-live-qa.YOhVfCy1/before-recovery-checks.flea-backup`.
+`/tmp/itsy-live-qa.YOhVfCy1/before-recovery-checks.itsy-backup`.
 Deployed a disposable `/qa-recovery` marker, verified it publicly, then rolled
 back. Marker changed from 200 to 404; rollback reported live snips/theme retained.
 Restored the pre-test backup successfully (release
@@ -234,7 +234,7 @@ renewal remain pending. Successful restart alone does not prove these checks.
 Sean saved the homepage heading as `This is new.` through the live editor while
 the local committed snip still contained `Welcome to ItsyKit.`. Normal deployment
 activated `20260929-145335-f17626a5a64018277be12471`; a fresh public HTTPS fetch
-confirmed the edited heading remained. `flea pull --snips-only` then retrieved
+confirmed the edited heading remained. `itsy pull --snips-only` then retrieved
 that same edit locally. This verifies live owner text save, deploy preservation
 and pull with genuinely differing local/live content. Media, collections,
 metadata and theme preservation remain separate acceptance checks.
@@ -249,7 +249,7 @@ Sean saved `--black: blue` through Theme while the local stylesheet retained the
 original OKLCH value. Normal deployment activated
 `20260929-145802-6317b9b2085bd44cc1a57de1`. Public theme SHA-256 was identical
 before and after: `63b33afae4ca09dee3b32ec355e3b845792d9578cf800829a98d9cbcbf5bac51`.
-`flea pull --theme-only` retrieved the same stylesheet and the local hash matched.
+`itsy pull --theme-only` retrieved the same stylesheet and the local hash matched.
 This verifies live Theme save, byte-for-byte preservation on ordinary deploy,
 and pull. The six-box code-entry UI remains unchanged.
 
@@ -303,7 +303,7 @@ and pull. The six-box code-entry UI remains unchanged.
     Check Save/Cancel and refresh. Remove all items: Add must remain available,
     and a saved empty collection must stay empty. Test two groups independently;
     controls must never appear in saved content.
-    Inspect the page's multisnip array in `flea/snips.json`.
+    Inspect the page's multisnip array in `itsy/snips.json`.
     - Result:
     - Notes:
 
@@ -357,12 +357,12 @@ and pull. The six-box code-entry UI remains unchanged.
 11. **Invalid uploads.** Try a non-MP4, an MP4 without fast start, unsupported
     video/audio codecs and a file over 25 MiB. Check clear rejection and retained
     form values. Tiny valid/invalid samples are in `internal/video/testdata/` in
-    the framework checkout. Do not expect Flea to optimize or repair files.
+    the framework checkout. Do not expect ItsyKit to optimize or repair files.
     - Result:
     - Notes:
 
-12. **Storage and Git.** Confirm metadata is in `flea/snips.json` and hash-named
-    bytes are in `flea/media/`. Git should list metadata/template changes but
+12. **Storage and Git.** Confirm metadata is in `itsy/snips.json` and hash-named
+    bytes are in `itsy/media/`. Git should list metadata/template changes but
     not video bytes. Library limits are 50 entries and 64 MiB of retained files.
     Confirm replacing an image snip still works after a video has been uploaded.
     - Result:
@@ -392,7 +392,7 @@ upgrade experiments against a live customer site. Record skipped checks honestly
     - Result:
     - Notes:
 
-16. **Pull and fresh clone.** Run `flea pull --snips-only` with dev stopped and
+16. **Pull and fresh clone.** Run `itsy pull --snips-only` with dev stopped and
     verify content, photo and video files arrive together. Repeat from a fresh
     clone whose committed video metadata has no local MP4 files. Start dev and
     confirm playback. Check `--theme-only` affects only the theme.
@@ -407,7 +407,7 @@ upgrade experiments against a live customer site. Record skipped checks honestly
     - Notes:
 
 18. **Rollback.** Deploy two distinguishable template revisions, edit live
-    content and run `flea rollback`. Confirm the code returns to the prior
+    content and run `itsy rollback`. Confirm the code returns to the prior
     revision while current content, theme, photos and videos remain intact.
     - Result:
     - Notes:
@@ -425,9 +425,9 @@ upgrade experiments against a live customer site. Record skipped checks honestly
     - Result:
     - Notes:
 
-21. **Distribution.** Once implemented, test the one-line installer and `flea update`
+21. **Distribution.** Once implemented, test the one-line installer and `itsy update`
     on clean Apple Silicon macOS and x86-64 Linux environments. Check installation
-    without sudo, PATH, `flea version`, creating a site, reinstall and updating.
+    without sudo, PATH, `itsy version`, creating a site, reinstall and updating.
     Verify failed downloads/checksums retain the working CLI and that local updates
     do not change the remote server. Test the actual public artifacts and Mac
     platform trust requirements. Homebrew/native packages are deferred for V1.
@@ -436,9 +436,9 @@ upgrade experiments against a live customer site. Record skipped checks honestly
 
 22. **Project structure.** Create a fresh site. Confirm pages/layouts/assets are
     under site/, mailers use *.email.html/txt with main.layout.html, config is
-    .flea.config.json, and content/skills live under flea/. Start dev, edit a page
+    itsy.config.json, and content/skills live under itsy/. Start dev, edit a page
     and an admin template, and confirm reloads. Add text/image/video snips,
-    and confirm flea/snips.json, unified flea/media/ and ignored flea/runtime/.
+    and confirm itsy/snips.json, unified itsy/media/ and ignored itsy/runtime/.
     Public routes must still be /, /contact and /css/global.css, without /site/.
     On a disposable deployment, confirm deploy.branches is saved in config and
     not present in a backup. Protocol 22 needs the matching server binary.

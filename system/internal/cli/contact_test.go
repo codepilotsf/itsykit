@@ -26,7 +26,7 @@ func enableTestContact(t *testing.T, root string) {
 	if err = json.Unmarshal(data, &cfg); err != nil {
 		t.Fatal(err)
 	}
-	cfg["apps"] = map[string]any{"contact": map[string]any{"mount": "/contact", "email": map[string]any{"to": "contact@example.test"}}}
+	cfg["apps"] = map[string]any{"contact": map[string]any{"path": "/contact", "email": map[string]any{"to": "contact@example.test"}}}
 	data, err = json.Marshal(cfg)
 	if err != nil {
 		t.Fatal(err)
@@ -41,7 +41,7 @@ func enableTestContact(t *testing.T, root string) {
 func submitTestContact(t *testing.T, h http.Handler, origin, peer, message string) bool {
 	t.Helper()
 	if !appbundle.Available() {
-		if os.Getenv("FLEA_REQUIRE_APP_BUNDLE") == "1" {
+		if os.Getenv("ITSY_REQUIRE_APP_BUNDLE") == "1" {
 			t.Fatal("Contact bundle missing")
 		}
 		t.Log("Contact process check requires scripts/build.sh")

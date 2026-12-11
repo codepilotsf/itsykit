@@ -7,9 +7,9 @@ a material product, architecture, security or authorization decision.
 
 ## Objective
 
-A small optional Flea blog with a documented JSON format and ordinary template
+A small optional ItsyKit blog with a documented JSON format and ordinary template
 value tokens. CodePilot Hub agents can author it through site files. A basic
-admin interface is included for independent Flea users, reusing existing login,
+admin interface is included for independent ItsyKit users, reusing existing login,
 rich text and photo selection/upload rather than introducing another editor.
 
 Hostname indexing shipped in 0.19.0; see [verification](../release-0190-verification.md).
@@ -25,7 +25,7 @@ not complete or authorize those tasks.
 - New posts start as drafts. Publish makes a post public; Unpublish hides it
   from public routes and listings. Saving a published post updates it immediately,
   without a separate pending revision or approval state. Cancel discards unsaved
-  edits. Hub owns any approval workflow outside Flea.
+  edits. Hub owns any approval workflow outside ItsyKit.
 - Post fields are title, slug, excerpt, rich body, publication date and one
   optional cover photo. Defer inline body photos.
 
@@ -53,7 +53,7 @@ public URL returns the normal site 404; its admin edit view remains available.
 
 ## Implementation decisions
 
-Implementation uses the optional `blog` array in `flea/snips.json`, reusing one
+Implementation uses the optional `blog` array in `itsy/snips.json`, reusing one
 atomic content snapshot rather than adding another persistence transaction.
 `apps.blog.mount` selects private `_index.html`/`_post.html` templates beneath the
 mount. Drafts remain private; photos are public website assets. Existing

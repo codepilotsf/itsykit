@@ -2,12 +2,7 @@
 
 <img src="docs/branding/logo.svg" alt="ItsyKit" width="180" height="50">
 
-Flea is now ItsyKit. Use `itsy` for all commands. Existing Flea users can run
-`flea update` twice or use the installer to install the new command. Other `flea`
-commands show the rename notice and stop.
-New sites use `itsy.config.json` and `itsy/`. Existing `.flea.config.json`
-and `flea/` continue working, with no conversion. Installed server paths stay
-compatible. Version 0.22.0 removes the page CMS and adds comment metadata.
+Sites use `itsy.config.json`, `itsy/`, and the `itsy` command. Version 0.22.0 removes the page CMS and adds comment metadata.
 It requires protocol 30. Existing page-CMS sites must be explicitly converted
 with verified backups before upgrading their shared server; there is no automatic
 conversion. Blog posts, cover photos and ordinary source CSS remain supported.
@@ -107,7 +102,7 @@ replacing **all local files and settings except `.git`**, including uploads,
 custom pages, `.env`, admin access, theme changes and deployment destinations.
 Stop `itsy dev` first. Git history is retained, but reset does not create a commit.
 
-Old files are moved to a private `.flea-reset-backup-*` folder beside the site;
+Old files are moved to a private `.itsy-reset-backup-*` folder beside the site;
 the command prints its location. Keep it safe: it may contain credentials and
 private content. Nothing is deployed or changed remotely. Linked Git worktrees
 and symlinked site roots are refused. If interrupted, stop and recover from the
@@ -362,8 +357,7 @@ There are no expressions, comparisons, functions, filters, array indexes, or arb
 ItsyKit recognizes exact command words (`icon`, `render`, `slot`, `csrf`,
 `#if`, `#unless`, `#each`, `:else` and their closing commands),
 followed by whitespace, a brace or the end of input. Recognizable commands retain
-argument, nesting and file/line validation. The retired `flea` command remains
-rejected. Prefixes and unknown phrases such as `{rendering header}` or
+argument, nesting and file/line validation. Prefixes and unknown phrases such as `{rendering header}` or
 `{#iff app.email}` are literal; typos outside the recognized vocabulary cannot be
 diagnosed reliably.
 
@@ -430,14 +424,15 @@ cookie, independent of admin login. Tokens last up to 24 hours; after a server
 restart an open form must be reloaded. Token-bearing pages are private/no-store.
 Ordinary pages do not create visitor cookies.
 
-The bundled Contact app uses this directive. Configure its mount under
+The bundled Contact app uses this directive. Configure its path under
 `apps.contact`; form values and feedback use `contact.data.*`,
 `contact.invalid.*`, `contact.error` and `contact.flash.*`. Admin CSRF fields
 remain unchanged. ItsyKit is not a general form handler, but you can register a
-managed local app under `apps.<name>` with a validated package at
-`itsy/apps/<name>/`; it can own its own sessions. See
+custom app under `apps.<name>` with `path` and `source` (a local one-shot binary
+package name under `itsy/apps/<package>/`, an HTTP/HTTPS service origin, or an
+environment map); either can own its own sessions. See
 [ItsyKit apps](docs/apps.md) for the model, the exact request and response JSON,
-custom packages and app-owned sessions, and
+local packages, external HTTP services and app-owned sessions, and
 [Contact](apps/contact/README.md) for the included app's operational contract.
 
 ## JSON configuration and content
@@ -468,8 +463,7 @@ layout: /custom.layout.html
 
 Each value is single-line plain text, without surrounding quotation marks. Split
 at the first colon; later colons and braces stay literal. `layout` is optional and
-must name an existing site-relative private `*.layout.html` file. The existing
-`<!-- flea` spelling is also supported. Unknown and duplicate settings fail
+must name an existing site-relative private `*.layout.html` file. Unknown and duplicate settings fail
 validation, including duplicate empty values. This is not YAML.
 
 `{page.title}` and `{page.description}` render with contextual escaping, for
@@ -503,6 +497,29 @@ as described under routing. Unknown top-level settings are ignored; `deploy`
 settings are used only by the CLI. JSON comments and trailing commas are errors.
 Structured data lives in `itsy/data/*.json` and uses `data.*`. Blog storage is
 separate from developer-owned data and ordinary page HTML.
+
+### Basic authentication
+
+Protect a site with HTTP Basic Auth per environment using top-level `basic_auth`
+in `itsy.config.json`:
+
+```json
+{
+  "basic_auth": {
+    "staging": {
+      "username": "preview",
+      "password": "change-me"
+    }
+  }
+}
+```
+
+Keys are environment names (lowercase letters, digits, and hyphens). `itsy dev`
+uses `"dev"`; deployed sites use `deploy.branches.<branch>.env` (defaulting to
+`"production"`). Only environments listed in `basic_auth` require credentials.
+When active, Basic Auth gates pages, assets, mounted apps, and `/admin` while
+leaving `/_itsy/health` and ACME challenges accessible. Credentials are checked
+in constant time; omit an environment to leave it public.
 
 ## Blog administration
 
@@ -542,11 +559,11 @@ variables taking precedence, and prompts for any missing key or address. The
 sender name is included when configured. Existing server mail settings are not
 overwritten by `itsy email`. Subsequent
 deployments reuse them. Settings are shared across sites on that server and stored
-in `/etc/flea/mail.env` (root-owned, mode 0600), outside site archives and Git.
+in `/etc/itsy/mail.env` (root-owned, mode 0600), outside site archives and Git.
 systemd reads that file and passes the values to the unprivileged service. The key
 travels over SSH stdin to a private temporary file, never as a command argument.
 The temporary file is removed on normal completion; an interrupted connection may
-leave a mode-0600 file in its mode-0700 `/tmp/flea-mail.*` directory.
+leave a mode-0600 file in its mode-0700 `/tmp/itsy-mail.*` directory.
 
 From your site folder, run:
 
@@ -557,7 +574,7 @@ itsy email
 The wizard asks for a masked Resend API key, a sender name (such as MySite
 Support), and a separate from address (such as hello@your-verified-domain.com).
 It checks the Resend connection without sending email, then saves
-`RESEND_API_KEY`, `FLEA_EMAIL_NAME`, and `FLEA_EMAIL_FROM` to `.env` with
+`RESEND_API_KEY`, `ITSY_EMAIL_NAME`, and `ITSY_EMAIL_FROM` to `.env` with
 owner-only permissions. Unrelated settings are preserved and `.env` is excluded
 from Git. A tracked `.env` must be removed from Git tracking first.
 
@@ -576,28 +593,28 @@ Never place keys in `itsy.config.json` or commit them. No restart is needed for
 admin access or sign-in email changes. Contact forms still need a dev restart.
 Authentication still requires an emailed code.
 
-To rotate server credentials, edit `/etc/flea/mail.env` as root, keeping the
-following quoted assignments and mode 0600, then restart `flea.service`:
+To rotate server credentials, edit `/etc/itsy/mail.env` as root, keeping the
+following quoted assignments and mode 0600, then restart `itsy.service`:
 
 ```dotenv
 RESEND_API_KEY="re_your_key_here"
-FLEA_EMAIL_NAME="MySite Support"
-FLEA_EMAIL_FROM="login@your-verified-domain.com"
+ITSY_EMAIL_NAME="MySite Support"
+ITSY_EMAIL_FROM="login@your-verified-domain.com"
 ```
 
 Production admin access requires HTTPS. An admin-enabled HTTP-only deployment is
 refused. Protocol 27 requires both the updated server binary and systemd unit, a
-service-owned `/etc/flea/deploy.lock`, and writable managed content/runtime directories.
+service-owned `/etc/itsy/deploy.lock`, and writable managed content/runtime directories.
 Fresh setup installs these. Existing servers need an administrator-reviewed upgrade;
 do not use setup's destructive reset to upgrade a server with sites. Existing
-content directories must be owned by `flea:flea` (0750); release directories
+content directories must be owned by `itsy:itsy` (0750); release directories
 and host config remain root-owned. Each site's `itsy/` runtime directory must be
-owned by `flea:flea` (0700). Redeployment prepares content and runtime directories.
+owned by `itsy:itsy` (0700). Redeployment prepares content and runtime directories.
 Back up your server before changing installation permissions.
 
 ## Blog
 
-Enable `apps.blog` with `{"mount":"/blog"}` for a minimal blog with an admin post
+Enable `apps.blog` with `{"path":"/blog"}` for a minimal blog with an admin post
 list and rich-text editor at `/admin/blog`. New posts are drafts; Publish/Unpublish
 is explicit, and saving a published post updates it immediately. Optional covers
 reuse the photo library. Posts use the `blog` array in `itsy/snips.json` and ordinary
@@ -611,7 +628,7 @@ Enable Contact by merging this into `itsy.config.json`:
 {
   "apps": {
     "contact": {
-      "mount": "/contact",
+      "path": "/contact",
       "email": {"to": "owner@example.com"}
     }
   }
@@ -630,24 +647,24 @@ disable preview and run `itsy email`. Restart dev after app/email changes.
 Production requires HTTPS and Resend. Site-owned HTML/text email templates
 remain private in `mailers/`. Provider acceptance is not a delivery guarantee.
 
-ItsyKit bundles and starts Contact on a private OS-assigned port; no compiler or
-port configuration is needed on the VPS. Ordinary form submissions are converted
-to authenticated JSON requests. Email credentials stay in ItsyKit, not the child
-or browser. Contact has no database, queue, uploads or automatic replies.
-Invalid requests, delivery failures and unavailable apps do not retry a POST.
+ItsyKit bundles Contact as a one-shot local binary; no background daemon,
+compiler or port configuration is needed on the VPS. Ordinary form submissions
+are passed as JSON over `stdin` and validated responses are returned on `stdout`.
+Email credentials stay in ItsyKit, not the child or browser. Contact has no
+database, queue, uploads or automatic replies. Invalid requests, delivery
+failures and unavailable apps do not retry a POST.
 
 See the [Contact README](apps/contact/README.md) for form markup, field rules,
-JSON responses, flash, limits and process behavior, [ItsyKit apps](docs/apps.md)
-for the general model, the full app JSON contract, custom managed packages and
+JSON responses, flash, limits and execution behavior, [ItsyKit apps](docs/apps.md)
+for the general model, local one-shot binaries, external HTTP services and
 app-owned sessions, and
 [email templates](docs/email-templates.md) for message customization.
 
-This replaces top-level `contact` configuration and `/_flea/contact`, without
-aliases or automatic migration. Update existing forms/config explicitly, add
-`{csrf}`, and move the thank-you page beneath the chosen mount. Deployment
-protocol 27 requires the matching server. Nothing is deployed by a local build.
-Remote services, package registries and config-declared read routes remain
-planned. Blog is a built-in content application, described above.
+Contact is configured under `apps.contact` with `{csrf}` and a mount-relative
+`thank-you` page. Deployment protocol 30 requires the matching server. Nothing
+is deployed by a local build.
+Package registries and config-declared read routes remain unsupported. Blog is
+a built-in content application, described above.
 
 ## Styling with Prewind
 
@@ -753,7 +770,7 @@ signs cannot be redirect sources. Standard percent encoding is decoded once by
 Go's HTTP parser and then validated; encoded private names are still private.
 Filenames that cannot produce an accepted URL fail validation.
 
-Files and directories beginning with `_` or `.` are private, including configuration and Blog content. `/admin` is reserved and cannot be a page or asset. `/_flea/reload` is a development-only version endpoint, not a filesystem route. Symlinks and nonregular files in the included site tree are rejected. Reads use confined directory handles with file identity checks. Requests serve only validated route maps, never request-derived filesystem paths.
+Files and directories beginning with `_` or `.` are private, including configuration and Blog content. `/admin` is reserved and cannot be a page or asset. `/_itsy/reload` is a development-only version endpoint, not a filesystem route. Symlinks and nonregular files in the included site tree are rejected. Reads use confined directory handles with file identity checks. Requests serve only validated route maps, never request-derived filesystem paths.
 
 Assets larger than 64 KiB and managed photos stream from pinned file handles,
 keeping their full contents off the Go heap. Smaller assets and theme CSS remain
@@ -902,7 +919,7 @@ disk-backed scratch space (check that `/var/tmp` is disk-backed first):
 
 ```sh
 (
-  scratch=$(mktemp -d /var/tmp/flea-job.XXXXXXXX) || exit 1
+  scratch=$(mktemp -d /var/tmp/itsy-job.XXXXXXXX) || exit 1
   trap 'rm -rf -- "$scratch"' EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
@@ -1054,7 +1071,7 @@ symlinks, hard links, special files, duplicates, and traversal paths are rejecte
 On the server, each release gets a new directory:
 
 ```text
-/var/lib/flea/sites/my-site/releases/<timestamp-random-id>/
+/var/lib/itsy/sites/my-site/releases/<timestamp-random-id>/
 ```
 
 The installed server validates the extracted site, atomically replaces its JSON
@@ -1069,22 +1086,22 @@ restarts; older direct-binding installations briefly close their ports. If
 activation or certificate verification fails, ItsyKit restores the previous
 configuration and restarts it. Concurrent operations are locked. Prior releases are retained,
 and the previous successful configuration is saved as
-`/etc/flea/server.previous.json`. Failed staged releases are retained too;
+`/etc/itsy/server.previous.json`. Failed staged releases are retained too;
 automatic pruning and a user-facing rollback command remain future work.
 
 An interrupted SSH session can leave an unfinished transaction. Inspect the
-service and `/etc/flea/deploy.pending.json` on the server. If the journal
+service and `/etc/itsy/deploy.pending.json` on the server. If the journal
 exists, restore the previous configuration with:
 
 ```sh
-sudo /usr/local/bin/flea-server -recover
+sudo /usr/local/bin/itsy-server -recover
 ```
 
 Further deployments refuse to proceed until recovery succeeds. Do not delete
 the recovery journal to bypass that check.
 
 Normal deployment preserves live Blog posts and cover photos by ID. Content stays
-outside code releases at `/var/lib/flea/sites/<site>/content/<release-id>.json`.
+outside code releases at `/var/lib/itsy/sites/<site>/content/<release-id>.json`.
 Aliases of one release must select one content snapshot. The deployment lock and
 recovery journal switch code/content together; failed activation leaves previous
 content untouched. Backups and rollback retain their documented safety checks.
@@ -1129,7 +1146,7 @@ HTTP requests for enabled domains redirect to HTTPS with status 308, preserving
 the path and query. Other sites stay on HTTP. Challenges and the generic health
 endpoint remain available on HTTP. HSTS is not enabled in this first version.
 
-Certificates and ACME account keys live under `/var/lib/flea/certs` with
+Certificates and ACME account keys live under `/var/lib/itsy/certs` with
 restrictive permissions. Preserve this directory across server updates and back
 it up securely. A restart reuses cached certificates. The service account can
 write certificates but cannot modify deployed releases or host configuration.
@@ -1137,7 +1154,7 @@ write certificates but cannot modify deployed releases or host configuration.
 Activation waits up to two minutes for readiness and certificate verification,
 using a locally dialed HTTPS connection with normal certificate/hostname checks.
 A failure restores the previous configuration. Diagnose DNS, firewall, CAA, and
-ACME errors with `sudo journalctl -u flea -n 100 --no-pager` before retrying;
+ACME errors with `sudo journalctl -u itsy -n 100 --no-pager` before retrying;
 repeated issuance attempts can hit CA rate limits. Previously enabled HTTPS is
 controlled by the saved branch preference on later deploys. Explicitly changing
 that preference to false and redeploying disables TLS for that site's aliases;
@@ -1151,7 +1168,7 @@ and the generated `revision`:
   "listen": ":443",
   "email": "you@example.com",
   "agree_tos": true,
-  "cache_dir": "/var/lib/flea/certs",
+  "cache_dir": "/var/lib/itsy/certs",
   "domains": ["example.com"]
 }
 ```
@@ -1196,16 +1213,16 @@ architecture, then uploads it. Extraction is limited to 100 MiB. No server downl
 compiler or registry is needed during setup. Verification happens before upload
 or reset confirmation. There is no download or compiler fallback.
 
-`itsy version` prints the CLI version; `flea-server -version` prints the
+`itsy version` prints the CLI version; `itsy-server -version` prints the
 server version. The current version is recorded in `internal/buildinfo/version.go`;
 see [CHANGELOG.md](CHANGELOG.md) for release notes. `bash scripts/build.sh`
 produces a build of that version with both
 servers from the same source. Plain `go build` does not refresh embedded servers
 and is not the supported installation build. See [RELEASING.md](docs/agents/releasing.md).
 
-Setup installs `/usr/local/bin/flea-server`, `/etc/flea/server.json`, and
-`/etc/systemd/system/flea.service` and `flea.socket`. It creates a dedicated
-non-login `flea` account and `/var/lib/flea`. Both units start at boot; systemd
+Setup installs `/usr/local/bin/itsy-server`, `/etc/itsy/server.json`, and
+`/etc/systemd/system/itsy.service` and `itsy.socket`. It creates a dedicated
+non-login `itsy` account and `/var/lib/itsy`. Both units start at boot; systemd
 keeps the web listeners open across service restarts. The server inherits them
 without a low-port bind capability. The service restarts on failure.
 Setup verifies systemd activity and HTTP readiness before reporting success.
@@ -1220,7 +1237,7 @@ and configuration already exist, it warns that all sites will go offline and
 requires typing `DESTROY` to reset the installation. The replacement binary is
 extracted and verified before this confirmation; extraction failures leave the
 existing installation unchanged. Old files are moved into a
-root-only `/var/backups/flea.*` directory, including certificates and releases.
+root-only `/var/backups/itsy.*` directory, including certificates and releases.
 
 Setup and deploy automatically trust and save previously unseen SSH host keys.
 Changed or revoked keys stop the connection with a friendly explanation.
@@ -1243,12 +1260,12 @@ The host listens publicly on HTTP port 80 and has no sites configured:
 ```
 
 The `sites` object maps hostnames to absolute site directories, for example
-`"example.com": "/var/lib/flea/sites/example"`. The service account must be
+`"example.com": "/var/lib/itsy/sites/example"`. The service account must be
 able to read them. Sites/configuration load at startup; restart after changes.
 The host serves validated snapshots without browser reload scripts, file watching,
 or icon downloads. Resolve icons locally before copying a site. Unknown hosts
 return 404, including requests to the server IP unless that IP is a configured
-site key. `/_flea/health` publicly reports only the service name and readiness.
+site key. `/_itsy/health` publicly reports only the service name and readiness.
 The empty listen address binds all available interfaces; explicit IPv4/IPv6
 addresses and numeric ports 1-65535 are also accepted. The service remains
 non-root, with only `CAP_NET_BIND_SERVICE` granted for binding low ports.
@@ -1259,27 +1276,27 @@ either firewall, and its local readiness check does not prove public reachabilit
 From your Mac, test public access (replace the example IP):
 
 ```sh
-curl http://1.2.3.4/_flea/health
+curl http://1.2.3.4/_itsy/health
 ```
 
 On the server:
 
 ```sh
-sudo systemctl status flea --no-pager
-sudo journalctl -u flea -f
-sudo systemctl restart flea
+sudo systemctl status itsy --no-pager
+sudo journalctl -u itsy -f
+sudo systemctl restart itsy
 ```
 
 Existing installations are not upgraded by rerunning setup. Deployment requires
 the current server executable (deployment protocol 30).
 For an older installation,
 update the executable and systemd unit deliberately, preserve server.json and all
-sites, and create `/var/lib/flea/certs` owned by `flea:flea` with mode
+sites, and create `/var/lib/itsy/certs` owned by `itsy:itsy` with mode
 0700. The data directory itself should be root-owned, mode 0755. The current
 unit permits writes within certificates, managed site state and the deployment
 lock; filesystem ownership still protects releases and site parents. Preserve
-content directories (flea-owned 0750) and create each managed site's private
-`itsy/` directory (flea-owned 0700) before starting the new server. Reload systemd and restart
+content directories (itsy-owned 0750) and create each managed site's private
+`itsy/` directory (itsy-owned 0700) before starting the new server. Reload systemd and restart
 after replacing the unit. For executable-only updates on a current installation,
 use `itsy update-server`; it does not migrate service units or configuration.
 After confirmation, a terminal spinner shows that the update is running; redirected
@@ -1325,15 +1342,15 @@ release and never repeats the domains as plain lines, and is read-only.
 affected domains and asking you to type the site name. Omit the site name to see
 the managed sites installed on the server and enter one by its exact name.
 It only stops routing:
-site files stay under `/var/lib/flea/sites/<name>` and cached certificates stay
-under `/var/lib/flea/certs`. Removal rewrites the shared server config and
+site files stay under `/var/lib/itsy/sites/<name>` and cached certificates stay
+under `/var/lib/itsy/certs`. Removal rewrites the shared server config and
 restarts the service; new connections queue on socket-activated installations.
 Other sites' routing and settings are preserved, except that when no HTTPS
 hostnames remain afterwards, automatic HTTPS is disabled while cached certificates
 stay on disk. Retained files are not restored automatically: re-deploying the same site name starts from
 the current project and cannot recover content left behind, so back up or pull
 the site first if a later deployment must keep its current content. An interrupted
-removal is recovered with `sudo flea-server -recover`. Both commands reject
+removal is recovered with `sudo itsy-server -recover`. Both commands reject
 servers running an older ItsyKit protocol; update the server first.
 
 ## Local installation details
@@ -1344,7 +1361,6 @@ For a persistent local installation, from `system/`:
 mkdir -p "$HOME/.local/bin"
 bash scripts/build.sh
 cp bin/itsy "$HOME/.local/bin/itsy"
-ln -sf itsy "$HOME/.local/bin/flea"
 export PATH="$HOME/.local/bin:$PATH"
 ```
 

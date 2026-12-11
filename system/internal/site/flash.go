@@ -24,9 +24,9 @@ type flashStore struct {
 
 func (s *Server) flashCookie(name, value string, age int) *http.Cookie {
 	id := sha256.Sum256([]byte(s.forms.SiteID()))
-	prefix := "__Host-flea-flash-"
+	prefix := "__Host-itsy-flash-"
 	if !s.production {
-		prefix = fmt.Sprintf("flea_dev_flash_%x_", id[:8])
+		prefix = fmt.Sprintf("itsy_dev_flash_%x_", id[:8])
 	}
 	return &http.Cookie{Name: prefix + name, Value: value, Path: "/", HttpOnly: true, Secure: s.production, SameSite: http.SameSiteLaxMode, MaxAge: age}
 }

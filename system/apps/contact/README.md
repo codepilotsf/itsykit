@@ -1,14 +1,13 @@
 # Contact
 
 Send a visitor's message to one email address using an ordinary HTML form.
-Contact uses the current Flea App Protocol (version 2). It has no database, inbox, uploads, automatic
-replies or delivery queue. Admin sign-in and editing remain in Flea core.
+Contact uses the ItsyKit App Protocol (version 3). It runs as a bundled local
+one-shot binary with no database, inbox, uploads, automatic replies, persistent
+daemon or open port. Admin sign-in and editing remain in ItsyKit core.
 
-This is the included app's operational contract. For the general app model, the
-exact request and response JSON, custom managed app packages, and app-owned
-sessions, see [Flea apps](../../docs/apps.md). Contact is bundled; other apps are
-managed local executables, and remote or registry-based registration is not
-supported.
+This is the included app's operational contract. For the general app model,
+local one-shot binaries, external HTTP services, and app-owned sessions, see
+[ItsyKit apps](../../docs/apps.md).
 
 ## Enable it
 
@@ -18,7 +17,7 @@ Merge this into `itsy.config.json`, preserving your other settings:
 {
   "apps": {
     "contact": {
-      "mount": "/contact",
+      "path": "/contact",
       "email": {"to": "owner@example.com"}
     }
   }
@@ -31,13 +30,13 @@ Resend. The visitor's address is Reply-To only. Credentials never belong here.
 Remove the `apps.contact` entry to disable the app. No `{app ...}` tag is needed.
 
 Create `site/contact/index.html` and `site/contact/thank-you.html`, using your
-normal layout. `flea new example --starter` includes both, but leaves apps
+normal layout. `itsy new example --starter` includes both, but leaves apps
 disabled until you choose a recipient. Do not also create `site/contact.html`.
 Restart dev after changing app settings; deployment activates production settings.
-There is no old `contact` config or `/_flea/contact` route alias.
+Configure Contact under `apps.contact` with `path` and `email`.
 
 With `dev.email_preview` on, local submissions open as private browser previews
-without being sent. For real delivery, turn preview off and run `flea email`.
+without being sent. For real delivery, turn preview off and run `itsy email`.
 Production requires HTTPS and Resend. Provider acceptance does not guarantee
 inbox delivery. Local tests/previews do not establish real delivery acceptance.
 
@@ -62,11 +61,11 @@ inbox delivery. Local tests/previews do not establish real delivery acceptance.
 </form>
 ```
 
-`{csrf}` writes the whole hidden `_csrf` input. Flea does not scan forms or inject
-it automatically. It checks the visitor cookie, token and exact Origin before
-forwarding, then removes `_csrf` from the JSON. Tokens expire after 24 hours or
-a full Flea restart; reload an expired form. Template reloads keep tokens valid.
-Admin forms have their own unchanged protection.
+`{csrf}` writes the whole hidden `_csrf` input. ItsyKit does not scan forms or
+inject it automatically. It checks the visitor cookie, token and exact Origin
+before invoking Contact, then removes `_csrf` from the JSON. Tokens expire after
+24 hours or a full ItsyKit restart; reload an expired form. Template reloads
+keep tokens valid. Admin forms have their own unchanged protection.
 
 | Field | Rule |
 | --- | --- |
@@ -82,94 +81,80 @@ query-supplied form settings or nested field decoding.
 
 ## Routes and JSON
 
-| Browser request | Service request | Result |
+| Browser request | Binary call | Result |
 | --- | --- | --- |
 | `GET /contact` | None | Render empty form |
-| `POST /contact` | `POST /` | Validate and attempt delivery |
+| `POST /contact` | `POST /` via `stdin` | Validate and attempt delivery |
 | `GET /contact/thank-you` | None | Render thank-you and available flash |
 
-HEAD renders without a body and never consumes flash. Other routes below this
-mount return 404. Read-only Contact pages do not depend on a healthy child.
-Contact's two read-only routes are fixed in Flea; a general read-route registry
-for future apps is not implemented.
+`HEAD` renders without a body and never consumes flash. Other routes below this
+mount return `404`. Read-only Contact pages never execute the binary.
 
 At mount `/deep/contact`, use the corresponding templates and form action.
-Success always goes to `/deep/contact/thank-you`, not `/thank-you`. Destinations are
-app behavior, not expressions in config and not selected by visitor input.
+Success always goes to `/deep/contact/thank-you`, not `/thank-you`. Destinations
+are app behavior, not expressions in config and not selected by visitor input.
 
-The service receives flat JSON, without a `data` wrapper:
-
-```json
-{"name":"Alex","email":"alex@example.com","message":"Hello","website":""}
-```
-
-On success the service returns HTTP 200:
+On `POST`, ItsyKit passes one JSON object on `stdin`:
 
 ```json
-{"redirect":"thank-you","flash":{"notice":"Your message was sent."}}
+{"name":"contact","method":"POST","path":"/","fields":{"name":"Alex","email":"alex@example.com","message":"Hello","website":""}}
 ```
 
-Flea turns this into a browser 303. The thank-you page may display
+On valid non-spam submission, Contact writes one JSON object to `stdout`:
+
+```json
+{"status":200,"redirect":"thank-you","flash":{"notice":"Your message was sent."},"email":{"name":"Alex","email":"alex@example.com","message":"Hello"}}
+```
+
+For a spam-trap submission, Contact omits `email` and returns the same `200`
+redirect and flash.
+
+ItsyKit delivers the validated email through its own site-bound capability, then
+turns the `200` response into a browser `303`. The thank-you page may display
 `{contact.flash.notice}` alongside a static acknowledgment. Flash is private,
-bound to the visitor, host, app and destination, and consumed only by a successful
-GET render. Failed renders, HEAD and unrelated pages do not consume it. It
-expires after five minutes or restart. Storage is capped at 256 messages/site;
-when full, success still redirects without flash. Concurrent tabs share one
-app flash cookie: the last response cookie wins. These pages are private/no-store.
+bound to the visitor, host, app and destination, and consumed only by a
+successful `GET` render. Failed renders, `HEAD` and unrelated pages do not
+consume it. It expires after five minutes or restart. Storage is capped at 256
+messages/site; when full, success still redirects without flash. Concurrent tabs
+share one app flash cookie (`__Host-itsy-flash-contact` in production): the last
+response cookie wins. These pages are `private, no-store`.
 
-Validation returns HTTP 422, with named messages and safe values:
+Validation returns status `422`, with named messages and safe values:
 
 ```json
-{"data":{"name":"Alex","email":"invalid","message":"Hello"},"invalid":{"email":"Enter a valid email address."}}
+{"status":422,"data":{"name":"Alex","email":"invalid","message":"Hello"},"invalid":{"email":"Enter a valid email address."}}
 ```
 
-Flea re-renders the same page with status 422. Operational failures return 503
-and an `error` string. Flea preserves bounded name/email/message fields; it never
-redisplays spam traps, provider errors or credentials. App data is escaped as
-values, never compiled as template source. There are no automatic POST retries:
-an uncertain timeout can mean a later manual retry sends a duplicate.
+ItsyKit re-renders the same page with status `422`. Operational delivery
+failures return `503` and an `error` string. ItsyKit preserves bounded
+`name`/`email`/`message` fields; it never redisplays spam traps, provider errors
+or credentials. App data is escaped as values, never compiled as template
+source.
 
 ## Email and process boundaries
 
-Flea renders the site's private `mailers/contact.email.html` and `.email.txt`.
+ItsyKit renders the site's private `mailers/contact.email.html` and `.email.txt`.
 They receive `email.name`, `email.address`, `email.message` and public `app.*`
 values. They cannot select recipients, sender, subject or Reply-To.
 
-The build bundles a separate Contact executable for its own platform. Flea
-extracts one checksum-verified private copy shared by its enabled sites, starts
-one child per site and passes an already-bound `127.0.0.1:0` listener on fd 3.
-The OS chooses an available port without a close/rebind race. There is no VPS
-compiler, per-site executable copy or site-config port to manage.
+The build bundles a separate Contact executable for its own platform. ItsyKit
+extracts one checksum-verified private copy (`0500`) shared by its enabled sites
+and executes it on demand only when a `POST` arrives. There is no persistent
+background Contact process, no open port, no VPS compiler and no per-site
+executable copy. The child receives `LANG=C` only, no provider environment and
+no network listener; `stderr` is discarded. Normal shutdown removes the
+extracted executable once all sites release it.
 
-Fd 4 carries independent app and capability credentials; fd 5 signals parent
-liveness. Credentials never enter argv, environment, site files or logs. The
-child receives no provider environment. Private `GET /_flea/handshake` must
-return matching name/protocol before the app becomes ready. Handshake and
-service calls use `Authorization: Bearer <app-token>`; browser credentials are
-never forwarded. Loopback HTTP is not a sandbox against other code with the
-same account privileges. No remote app registration is supported yet.
-
-The child requests mail with authenticated JSON POST to private
-`/_flea/capabilities/contact-email`, using a separate bearer token. Its body has
-exactly `name`, `email`, `message`. Flea requires an identical, currently admitted
-submission and permits only one attempt. It chooses all email settings itself.
-Success is 204; invalid/unauthorized/unavailable requests are 422/403/503.
-This endpoint is never mounted publicly.
+ItsyKit enforces the site-bound email capability directly after Contact returns
+a validated `email` intent: the intent must match the currently admitted
+submission exactly and is single-use. Custom binaries and external HTTP apps
+cannot use the `email` capability field.
 
 Limits are three valid submissions/IP/site/15 minutes, 20/site/hour, one active
-submission/site, and a shared four active sends/200 sends per server hour.
-At most 1,024 IP buckets/site are retained. Site/IP admission failures return
-429; unavailable global delivery capacity returns a safe 503. Aliases share
-limits; forwarded headers never select the IP. Limits reset on Flea restart.
-Login mail has separate limits but shares provider quota. Delivery has a
-10-second deadline, callback calls 12 seconds and Flea-to-app calls 15 seconds.
-Bodies, responses and concurrent protocol calls are bounded; there is no queue.
-
-Flea allows five process attempts with 1/2/4/8-second restart delays, then leaves
-Contact unavailable until restart. Other pages remain usable. Shutdown closes
-the parent-liveness pipe, waits briefly and kills a stuck child. No migration
-runs on startup or recovery. Normal shutdown removes the extracted executable;
-abrupt termination can leave its private temporary directory. Processes are not
-OS sandboxes. The [initial Linux capacity check](../../docs/agents/benchmarks/2026-10-04-contact-apps.md)
-covered 30 lightweight Contact sites; heavier workloads and longer soaks still
-need measurement before making production-capacity guarantees.
+submission/site, and a shared four active sends/200 sends per server hour. At
+most 1,024 IP buckets/site are retained. Site/IP admission failures return `429`;
+unavailable global delivery capacity returns a safe `503`. Aliases share limits;
+forwarded headers never select the IP. Limits reset on ItsyKit restart. Login
+mail has separate limits but shares provider quota. Delivery has a 10-second
+deadline and binary execution has a 15-second deadline. Bodies, responses and
+concurrent calls are bounded; there is no queue. Processes are not OS sandboxes.

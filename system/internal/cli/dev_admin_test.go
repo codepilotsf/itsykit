@@ -19,7 +19,7 @@ import (
 )
 
 func TestDevAdminReloadsAccessAndMail(t *testing.T) {
-	for _, key := range []string{"RESEND_API_KEY", "FLEA_EMAIL_FROM", "FLEA_EMAIL_NAME"} {
+	for _, key := range []string{"RESEND_API_KEY", "ITSY_EMAIL_FROM", "ITSY_EMAIL_NAME"} {
 		old, present := os.LookupEnv(key)
 		os.Unsetenv(key)
 		t.Cleanup(func() {
@@ -56,8 +56,8 @@ func TestDevAdminReloadsAccessAndMail(t *testing.T) {
 		t.Fatal(err)
 	}
 	get("Email is not configured")
-	values := map[string]string{"RESEND_API_KEY": "re_test12345678", "FLEA_EMAIL_FROM": "hello@example.com"}
-	if err := localenv.Save(root, values, []string{"RESEND_API_KEY", "FLEA_EMAIL_FROM"}); err != nil {
+	values := map[string]string{"RESEND_API_KEY": "re_test12345678", "ITSY_EMAIL_FROM": "hello@example.com"}
+	if err := localenv.Save(root, values, []string{"RESEND_API_KEY", "ITSY_EMAIL_FROM"}); err != nil {
 		t.Fatal(err)
 	}
 	get("Send sign-in code")
@@ -76,7 +76,7 @@ func (p previewInbox) Send(_ context.Context, m mailer.Message) error { p <- m; 
 
 func TestDevPreviewSignsInAndRendersContactWithoutCredentials(t *testing.T) {
 	t.Setenv("RESEND_API_KEY", "")
-	t.Setenv("FLEA_EMAIL_FROM", "")
+	t.Setenv("ITSY_EMAIL_FROM", "")
 	root := filepath.Join(t.TempDir(), "site")
 	if err := createSite(root, true); err != nil {
 		t.Fatal(err)
@@ -114,7 +114,7 @@ func TestDevPreviewSignsInAndRendersContactWithoutCredentials(t *testing.T) {
 	w := request(h, "GET", "/admin", nil, nil)
 	var login *http.Cookie
 	for _, c := range w.Result().Cookies() {
-		if c.Name == "flea_dev_login" {
+		if c.Name == "itsy_dev_login" {
 			login = c
 		}
 	}

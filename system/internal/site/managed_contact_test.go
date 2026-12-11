@@ -24,13 +24,13 @@ func (f appSender) Send(ctx context.Context, m mailer.Message) error { return f(
 
 func TestManagedContact(t *testing.T) {
 	if !appbundle.Available() {
-		if os.Getenv("FLEA_REQUIRE_APP_BUNDLE") == "1" {
+		if os.Getenv("ITSY_REQUIRE_APP_BUNDLE") == "1" {
 			t.Fatal("missing Contact bundle")
 		}
 		t.Skip("run scripts/build.sh for the managed-process integration test")
 	}
 	root := fixture(t)
-	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"contact":{"mount":"/deep/contact","email":{"to":"owner@example.test","from":"support@example.test"}}}}`)
+	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"contact":{"path":"/deep/contact","email":{"to":"owner@example.test","from":"support@example.test"}}}}`)
 	put(t, root, "deep/contact/index.html", `<form method="post" action="/deep/contact">{csrf}<input name="name" value="{contact.data.name}"><input name="email" value="{contact.data.email}"><textarea name="message">{contact.data.message}</textarea><p>{contact.invalid.email}</p><p>{contact.error}</p></form>`)
 	put(t, root, "deep/contact/thank-you.html", `<h1>Thanks</h1><p>{contact.flash.notice}</p>`)
 	put(t, root, "mailers/main.layout.html", `<html>{slot}</html>`)
@@ -59,7 +59,7 @@ func TestManagedContact(t *testing.T) {
 	deadline := time.Now().Add(8 * time.Second)
 	for {
 		_, running, _ := s.appFor(p, "/deep/contact")
-		if running != nil && running.manager != nil && running.manager.Client() != nil {
+		if running != nil && running.manager != nil && running.manager.Ready() {
 			break
 		}
 		if time.Now().After(deadline) {
@@ -122,7 +122,7 @@ func TestManagedContact(t *testing.T) {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	before := calls.Load()
-	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"contact":{"mount":"/deep/contact","email":{"to":"changed@example.test"}}}}`)
+	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"contact":{"path":"/deep/contact","email":{"to":"changed@example.test"}}}}`)
 	if err := s.Reload(root); err != nil {
 		t.Fatal(err)
 	}
@@ -141,7 +141,7 @@ func TestManagedContact(t *testing.T) {
 func managedContactRoot(t *testing.T) string {
 	t.Helper()
 	root := fixture(t)
-	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"contact":{"mount":"/deep/contact","email":{"to":"owner@example.test","from":"support@example.test"}}}}`)
+	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"contact":{"path":"/deep/contact","email":{"to":"owner@example.test","from":"support@example.test"}}}}`)
 	put(t, root, "deep/contact/index.html", `<form method="post" action="/deep/contact">{csrf}<input name="name" value="{contact.data.name}"><input name="email" value="{contact.data.email}"><textarea name="message">{contact.data.message}</textarea><p>{contact.invalid.email}</p><p>{contact.error}</p></form>`)
 	put(t, root, "deep/contact/thank-you.html", `<h1>Thanks</h1><p>{contact.flash.notice}</p>`)
 	put(t, root, "mailers/main.layout.html", `<html>{slot}</html>`)
@@ -161,7 +161,7 @@ func waitForContact(t *testing.T, s *Server, p *Project) *runningApp {
 	}
 	deadline := time.Now().Add(8 * time.Second)
 	for {
-		if running.manager.Client() != nil {
+		if running.manager.Ready() {
 			return running
 		}
 		if time.Now().After(deadline) {
@@ -207,7 +207,7 @@ func contactSubmit(ctx context.Context, s *Server, cookie *http.Cookie, token st
 // submission must never be attempted a second time.
 func TestManagedContactShutdownDuringSubmission(t *testing.T) {
 	if !appbundle.Available() {
-		if os.Getenv("FLEA_REQUIRE_APP_BUNDLE") == "1" {
+		if os.Getenv("ITSY_REQUIRE_APP_BUNDLE") == "1" {
 			t.Fatal("missing Contact bundle")
 		}
 		t.Skip("run scripts/build.sh for the managed-process integration test")
@@ -269,7 +269,7 @@ func TestManagedContactShutdownDuringSubmission(t *testing.T) {
 	if got := calls.Load(); got != 1 {
 		t.Fatalf("delivery attempts = %d, want exactly 1", got)
 	}
-	if running.manager.Client() != nil {
+	if running.manager.Ready() {
 		t.Fatal("app client still published after shutdown")
 	}
 }
@@ -279,7 +279,7 @@ func TestManagedContactShutdownDuringSubmission(t *testing.T) {
 // site keeps serving while the mount renders its form but fails submissions closed.
 func TestOrdinaryPagesUsableWhenContactUnavailable(t *testing.T) {
 	if !appbundle.Available() {
-		if os.Getenv("FLEA_REQUIRE_APP_BUNDLE") == "1" {
+		if os.Getenv("ITSY_REQUIRE_APP_BUNDLE") == "1" {
 			t.Fatal("missing Contact bundle")
 		}
 		t.Skip("run scripts/build.sh for the managed-process integration test")
@@ -298,7 +298,7 @@ func TestOrdinaryPagesUsableWhenContactUnavailable(t *testing.T) {
 	// Stop the child but keep the site running with the app still registered.
 	cancel()
 	deadline := time.Now().Add(8 * time.Second)
-	for running.manager.Client() != nil {
+	for running.manager.Ready() {
 		if time.Now().After(deadline) {
 			t.Fatal("Contact client stayed published after shutdown")
 		}

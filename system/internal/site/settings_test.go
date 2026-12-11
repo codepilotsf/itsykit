@@ -13,10 +13,10 @@ func TestCustomLayout(t *testing.T) {
 	put(t, root, "main.layout.html", `<html><body>Default {slot}</body></html>`)
 	put(t, root, "shell/_brand.html", `<header>Custom header</header>`)
 	put(t, root, "shell/admin.layout.html", `<html><body>{render brand}{slot}</body></html>`)
-	put(t, root, "custom.html", "<!-- flea\nlayout: /shell/admin.layout.html\n-->\n<h1>{app.site_name}</h1>")
+	put(t, root, "custom.html", "<!-- itsy\nlayout: /shell/admin.layout.html\n-->\n<h1>{app.site_name}</h1>")
 	s := NewServer(mustLoad(t, root))
 	got := request(s, "GET", "/custom").Body.String()
-	if !strings.Contains(got, "Custom header") || strings.Contains(got, "Default") || strings.Contains(got, "<!-- flea") {
+	if !strings.Contains(got, "Custom header") || strings.Contains(got, "Default") || strings.Contains(got, "<!-- itsy") {
 		t.Fatal(got)
 	}
 	if request(s, "GET", "/shell/admin.layout.html").Code != 404 {
@@ -34,7 +34,7 @@ func TestCustomLayout(t *testing.T) {
 func TestCustomLayoutLoadPreservesSettings(t *testing.T) {
 	root := fixture(t)
 	put(t, root, "custom.layout.html", `<html><body>{slot}</body></html>`)
-	const settings = "<!-- flea\nlayout: /custom.layout.html\n-->\n"
+	const settings = "<!-- itsy\nlayout: /custom.layout.html\n-->\n"
 	put(t, root, "custom.html", settings+`<h1>Ordinary</h1>`)
 	if _, err := LoadDev(context.Background(), root); err != nil {
 		t.Fatal(err)
@@ -49,12 +49,12 @@ func TestInvalidPageSettings(t *testing.T) {
 	for _, settings := range []string{
 		"layout: /missing.html", "layout: ../../outside.html", "layout: /../_outside.html",
 		"layout: /custom.layout.html\nlayout: /custom.layout.html", "unknown: value", "layout: /public.html",
-		"layout: /custom.layout.html\n-->\n<!-- flea\nlayout: /custom.layout.html",
+		"layout: /custom.layout.html\n-->\n<!-- itsy\nlayout: /custom.layout.html",
 	} {
 		t.Run(settings, func(t *testing.T) {
 			root := fixture(t)
 			put(t, root, "custom.layout.html", `<html>{slot}</html>`)
-			put(t, root, "custom.html", "<!-- flea\n"+settings+"\n-->\nBody")
+			put(t, root, "custom.html", "<!-- itsy\n"+settings+"\n-->\nBody")
 			if _, err := Load(root); err == nil {
 				t.Fatal("accepted", settings)
 			}
@@ -64,8 +64,8 @@ func TestInvalidPageSettings(t *testing.T) {
 
 func TestLayoutsCannotNestOrBeIncluded(t *testing.T) {
 	root := fixture(t)
-	put(t, root, "custom.html", "<!-- flea\nlayout: /custom.layout.html\n-->Body")
-	put(t, root, "custom.layout.html", "<!-- flea\nlayout: /main.layout.html\n-->{slot}")
+	put(t, root, "custom.html", "<!-- itsy\nlayout: /custom.layout.html\n-->Body")
+	put(t, root, "custom.layout.html", "<!-- itsy\nlayout: /main.layout.html\n-->{slot}")
 	put(t, root, "main.layout.html", `<html>{slot}</html>`)
 	if _, err := Load(root); err == nil {
 		t.Fatal("accepted nested layout")

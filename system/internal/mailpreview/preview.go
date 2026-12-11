@@ -24,7 +24,7 @@ import (
 	"itsy/internal/mailer"
 )
 
-const Path = "/_flea/email-preview/"
+const Path = "/_itsy/email-preview/"
 const lifetime = 10 * time.Minute
 const maxMessages = 20
 

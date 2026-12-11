@@ -59,7 +59,7 @@ func appRelease(t *testing.T, base, revision string, withApp bool) (string, stri
 	root := filepath.Join(base, "releases", revision)
 	config := `{"app":{"site_name":"Example"}}`
 	if withApp {
-		config = `{"app":{"site_name":"Example"},"apps":{"demo":{"mount":"/demo"}}}`
+		config = `{"app":{"site_name":"Example"},"apps":{"demo":{"path":"/demo","source":"demo"}}}`
 	}
 	files := map[string]string{
 		"itsy.config.json":     config,
@@ -67,7 +67,7 @@ func appRelease(t *testing.T, base, revision string, withApp bool) (string, stri
 		"site/demo/index.html": "<p>Demo</p>",
 	}
 	if withApp {
-		files["itsy/apps/demo/app.json"] = `{"name":"demo","version":"1.0.0","protocol":2,"executable":{"` + runtime.GOOS + "-" + runtime.GOARCH + `":"demo"}}`
+		files["itsy/apps/demo/app.json"] = `{"name":"demo","version":"1.0.0","protocol":3,"executable":{"` + runtime.GOOS + "-" + runtime.GOARCH + `":"demo"}}`
 	}
 	for name, body := range files {
 		file := filepath.Join(root, filepath.FromSlash(name))
@@ -139,6 +139,30 @@ func TestCustomAppRequiresManagedContent(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, "itsy", "runtime")); !os.IsNotExist(err) {
 		t.Fatal("read-only load created runtime state inside the release")
 	}
+
+	// External HTTP apps do not use local runtime storage and load without managed content.
+	extRoot := filepath.Join(dir, "external")
+	for name, body := range map[string]string{
+		"itsy.config.json":    `{"app":{"site_name":"Example"},"apps":{"api":{"path":"/api","source":"https://api.example.test"}}}`,
+		"site/index.html":     "<h1>Home</h1>",
+		"site/api/index.html": "<p>{api.data.ok}</p>",
+	} {
+		target := filepath.Join(extRoot, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(target, []byte(body), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	extCfg, _ := json.Marshal(Config{Listen: "127.0.0.1:8080", Sites: map[string]string{"ext.test": extRoot}})
+	extFile := filepath.Join(dir, "ext-server.json")
+	if err := os.WriteFile(extFile, extCfg, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := Load(extFile, nil); err != nil {
+		t.Fatalf("external HTTP app rejected without managed content: %v", err)
+	}
 }
 
 // TestCustomAppStorageSurvivesReleaseChange proves two releases of the same site
@@ -207,7 +231,7 @@ func sampleReleaseFiles(t *testing.T, base, revision, binary string, files map[s
 	for name, body := range files {
 		write(name, []byte(body), 0644)
 	}
-	write("itsy/apps/session/app.json", []byte(`{"name":"session","version":"0.1.0","protocol":2,"executable":{"`+runtime.GOOS+"-"+runtime.GOARCH+`":"session"}}`), 0644)
+	write("itsy/apps/session/app.json", []byte(`{"name":"session","version":"0.1.0","protocol":3,"executable":{"`+runtime.GOOS+"-"+runtime.GOARCH+`":"session"}}`), 0644)
 	body, err := os.ReadFile(binary)
 	if err != nil {
 		t.Fatal(err)
@@ -249,7 +273,7 @@ func sampleReleaseFiles(t *testing.T, base, revision, binary string, files map[s
 func sampleRelease(t *testing.T, base, revision, binary, page string) (string, string) {
 	t.Helper()
 	return sampleReleaseFiles(t, base, revision, binary, map[string]string{
-		"itsy.config.json":        `{"app":{"site_name":"Example"},"apps":{"session":{"mount":"/session"}}}`,
+		"itsy.config.json":        `{"app":{"site_name":"Example"},"apps":{"session":{"path":"/session","source":"session"}}}`,
 		"site/session/index.html": page,
 	})
 }
@@ -389,7 +413,7 @@ func TestCustomAppHostLifecycleAcrossReleases(t *testing.T) {
 	if w.Code != 200 {
 		t.Fatalf("login: %d %s", w.Code, w.Body.String())
 	}
-	session := hostCookie(w, "__Host-flea-session-session")
+	session := hostCookie(w, "__Host-itsy-session-session")
 	if session == nil || session.Value == "" {
 		t.Fatalf("login set no session cookie: %v", w.Result().Cookies())
 	}
@@ -469,7 +493,7 @@ func TestBlogSaveKeepsCustomAppSessionAndManagedRuntime(t *testing.T) {
 		`<p id="state">{session.data.authenticated}</p>` +
 		`<form method="post" action="/session">{csrf}<input name="action" value="login"></form>`
 	root, content := sampleReleaseFiles(t, base, "first", binary, map[string]string{
-		"itsy.config.json":        `{"app":{"site_name":"Example"},"apps":{"blog":{"mount":"/blog"},"session":{"mount":"/session"}}}`,
+		"itsy.config.json":        `{"app":{"site_name":"Example"},"apps":{"blog":{"path":"/blog"},"session":{"path":"/session","source":"session"}}}`,
 		"site/session/index.html": page,
 		"site/blog/_index.html":   `<main id="posts">{#each blog.data.posts as post}<a href="{post.url}">{post.title}</a>{/each}</main>`,
 		"site/blog/_post.html":    `<main id="post"><h1>{blog.data.post.title}</h1>{blog.data.post.body}</main>`,
@@ -510,7 +534,7 @@ func TestBlogSaveKeepsCustomAppSessionAndManagedRuntime(t *testing.T) {
 	if w.Code != 200 {
 		t.Fatalf("login: %d %s", w.Code, w.Body.String())
 	}
-	session := hostCookie(w, "__Host-flea-session-session")
+	session := hostCookie(w, "__Host-itsy-session-session")
 	if session == nil || session.Value == "" {
 		t.Fatalf("login set no session cookie: %v", w.Result().Cookies())
 	}
@@ -564,5 +588,76 @@ func TestBlogSaveKeepsCustomAppSessionAndManagedRuntime(t *testing.T) {
 	}
 	if body := hostGet(reloaded, "demo.test", "/blog/reconciled").Body.String(); !strings.Contains(body, "Reconciled") {
 		t.Fatalf("blog post lost after reload: %s", body)
+	}
+}
+
+// TestHostSiteEnvsSelectAppSources proves one server can host staging and
+// production copies of the same site, each resolving its own app source from
+// the shared environment map.
+func TestHostSiteEnvsSelectAppSources(t *testing.T) {
+	const token = "shared-host-env-token-0123456789abcdef01"
+	newAPI := func(label string) *httptest.Server {
+		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Header.Get("Authorization") != "Bearer "+token {
+				http.Error(w, "unauthorized", 401)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			if r.URL.Path == "/_itsy/handshake" {
+				_, _ = w.Write([]byte(`{"name":"crm","version":"1.0.0","protocol":3}`))
+				return
+			}
+			_, _ = w.Write([]byte(`{"data":{"env":"` + label + `"}}`))
+		}))
+	}
+	stagingAPI := newAPI("staging")
+	defer stagingAPI.Close()
+	prodAPI := newAPI("production")
+	defer prodAPI.Close()
+
+	dir := t.TempDir()
+	siteCfg := `{"app":{"site_name":"Example"},"apps":{"crm":{"path":"/crm","source":{"staging":"` + stagingAPI.URL + `","production":"` + prodAPI.URL + `"}}}}`
+	writeSite := func(siteName string) string {
+		root := filepath.Join(dir, "sites", siteName, "releases", "r1")
+		for name, body := range map[string]string{
+			"itsy.config.json":    siteCfg,
+			"site/index.html":     "<h1>Home</h1>",
+			"site/crm/index.html": "<p>{crm.data.env}</p>",
+		} {
+			target := filepath.Join(root, filepath.FromSlash(name))
+			if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(target, []byte(body), 0644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return root
+	}
+	stagingRoot := writeSite("app-staging")
+	prodRoot := writeSite("app-prod")
+
+	t.Setenv("ITSY_APP_TOKEN_CRM", token)
+	cfgData, _ := json.Marshal(Config{
+		Listen:   "127.0.0.1:8080",
+		Sites:    map[string]string{"staging.example.test": stagingRoot, "example.test": prodRoot},
+		SiteEnvs: map[string]string{"app-staging": "staging"},
+	})
+	cfgFile := filepath.Join(dir, "server.json")
+	if err := os.WriteFile(cfgFile, cfgData, 0644); err != nil {
+		t.Fatal(err)
+	}
+	_, handler, err := Load(cfgFile, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop := handler.(*runtimeHandler).start(context.Background())
+	defer stop()
+
+	if body := hostGet(handler, "staging.example.test", "/crm").Body.String(); !strings.Contains(body, "<p>staging</p>") {
+		t.Fatalf("staging site resolved wrong source: %s", body)
+	}
+	if body := hostGet(handler, "example.test", "/crm").Body.String(); !strings.Contains(body, "<p>production</p>") {
+		t.Fatalf("production site resolved wrong source: %s", body)
 	}
 }

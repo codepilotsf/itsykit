@@ -45,12 +45,12 @@ func upgradeServer(ctx context.Context, root string, recover bool, in io.Reader,
 		if err != nil {
 			return err
 		}
-		local, err := os.MkdirTemp("", "flea-upgrade-")
+		local, err := os.MkdirTemp("", "itsy-upgrade-")
 		if err != nil {
 			return err
 		}
 		defer os.RemoveAll(local)
-		binary := filepath.Join(local, "flea-server")
+		binary := filepath.Join(local, "itsy-server")
 		if err = run(ctx, command{name: "extract-server", args: []string{arch, binary}}); err != nil {
 			return err
 		}
@@ -78,11 +78,11 @@ func upgradeServer(ctx context.Context, root string, recover bool, in io.Reader,
 		}
 		progress = newCommandProgress(out, terminal, "Updating server...")
 		result.Reset()
-		if err = r.ssh(ctx, "umask 077; mktemp /tmp/flea-upgrade.XXXXXXXXXX", false, &result); err != nil {
+		if err = r.ssh(ctx, "umask 077; mktemp /tmp/itsy-upgrade.XXXXXXXXXX", false, &result); err != nil {
 			return err
 		}
 		stage := strings.TrimSpace(result.String())
-		if !regexp.MustCompile(`^/tmp/flea-upgrade\.[A-Za-z0-9]{10}$`).MatchString(stage) {
+		if !regexp.MustCompile(`^/tmp/itsy-upgrade\.[A-Za-z0-9]{10}$`).MatchString(stage) {
 			return fmt.Errorf("unexpected upgrade staging path")
 		}
 		defer func() {

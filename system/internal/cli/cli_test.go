@@ -95,7 +95,7 @@ func TestHelpWithoutSite(t *testing.T) {
 			if code := Run(context.Background(), []string{command, flag}, &out, &errOut); code != 0 || errOut.Len() != 0 || !strings.Contains(out.String(), "Usage: itsy "+command) || !strings.HasSuffix(out.String(), "\n\n") {
 				t.Fatalf("%s %s: code=%d stdout=%q stderr=%q", command, flag, code, out.String(), errOut.String())
 			}
-			if strings.Contains(out.String(), "ItsyWeb") || strings.Contains(out.String(), "FleaCMS") || strings.Contains(out.String(), "fleacms.com") {
+			if strings.Contains(out.String(), "ItsyWeb") {
 				t.Errorf("%s %s uses retired branding: %q", command, flag, out.String())
 			}
 		}

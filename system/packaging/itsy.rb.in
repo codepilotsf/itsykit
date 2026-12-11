@@ -5,19 +5,18 @@ class Itsy < Formula
 
   on_macos do
     on_arm do
-      url "@BASE@/flea-darwin-arm64"
+      url "@BASE@/itsy-darwin-arm64"
       sha256 "@ARM_SHA@"
     end
     on_intel do
-      url "@BASE@/flea-darwin-amd64"
+      url "@BASE@/itsy-darwin-amd64"
       sha256 "@INTEL_SHA@"
     end
   end
 
   def install
-    binary = Hardware::CPU.arm? ? "flea-darwin-arm64" : "flea-darwin-amd64"
+    binary = Hardware::CPU.arm? ? "itsy-darwin-arm64" : "itsy-darwin-amd64"
     bin.install binary => "itsy"
-    bin.install_symlink "itsy" => "flea"
   end
 
   test do

@@ -73,12 +73,12 @@ if [[ -n "$output" ]]; then cp "$FIXTURES/$name" "$output"; else cat "$FIXTURES/
 			if err := os.WriteFile(filepath.Join(fake, "curl"), []byte(curl), 0755); err != nil {
 				t.Fatal(err)
 			}
-			target := filepath.Join(destination, "flea")
+			target := filepath.Join(destination, "itsy")
 			if err := os.WriteFile(target, []byte("old installation"), 0755); err != nil {
 				t.Fatal(err)
 			}
 			cmd := exec.Command("bash", installer)
-			cmd.Env = append(os.Environ(), "HOME="+dir, "SHELL=/bin/bash", "PATH="+fake+":"+os.Getenv("PATH"), "FIXTURES="+fixtures, "FLEA_INSTALL_DIR="+destination)
+			cmd.Env = append(os.Environ(), "HOME="+dir, "SHELL=/bin/bash", "PATH="+fake+":"+os.Getenv("PATH"), "FIXTURES="+fixtures, "ITSY_INSTALL_DIR="+destination)
 			out, err := cmd.CombinedOutput()
 			if (err != nil) != (scenario.bad || scenario.missing || scenario.unsupported || scenario.name == "wrong version") {
 				t.Fatal(err, string(out))
@@ -98,24 +98,15 @@ if [[ -n "$output" ]]; then cp "$FIXTURES/$name" "$output"; else cat "$FIXTURES/
 				if string(got) != string(payload) || !strings.Contains(string(out), "export PATH=") {
 					t.Fatal("install/PATH instructions failed", string(out))
 				}
-				link, linkErr := os.Readlink(target)
-				canonical, canonicalErr := os.ReadFile(filepath.Join(destination, "itsy"))
-				if linkErr != nil || link != "itsy" || canonicalErr != nil || string(canonical) != string(payload) {
-					t.Fatal("missing canonical itsy installation", link, linkErr, canonicalErr)
-				}
 				// Reinstalling is also safe and leaves no staging directories.
 				cmd = exec.Command("bash", installer)
-				cmd.Env = append(os.Environ(), "HOME="+dir, "SHELL=/bin/bash", "PATH="+fake+":"+os.Getenv("PATH"), "FIXTURES="+fixtures, "FLEA_INSTALL_DIR="+destination)
+				cmd.Env = append(os.Environ(), "HOME="+dir, "SHELL=/bin/bash", "PATH="+fake+":"+os.Getenv("PATH"), "FIXTURES="+fixtures, "ITSY_INSTALL_DIR="+destination)
 				if out, err = cmd.CombinedOutput(); err != nil {
 					t.Fatal(err, string(out))
 				}
 			}
 			entries, _ := os.ReadDir(destination)
-			wantEntries := 2
-			if scenario.bad || scenario.missing || scenario.unsupported || scenario.name == "wrong version" {
-				wantEntries = 1
-			}
-			if len(entries) != wantEntries {
+			if len(entries) != 1 {
 				t.Fatal("installer left staging files", entries)
 			}
 		})

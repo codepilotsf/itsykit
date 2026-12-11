@@ -52,7 +52,7 @@ func TestQABackupLiveOverlaysRestoreStaleAndRecovery(t *testing.T) {
 	if p.Content.Blog[0].Body != "Saved owner text" || string(p.AssetData["/css/theme.css"]) != css {
 		t.Fatal("backup used stale release seeds")
 	}
-	file := filepath.Join(t.TempDir(), "site.flea-backup")
+	file := filepath.Join(t.TempDir(), "site.itsy-backup")
 	if e = os.WriteFile(file, buf.Bytes(), 0600); e != nil {
 		t.Fatal(e)
 	}

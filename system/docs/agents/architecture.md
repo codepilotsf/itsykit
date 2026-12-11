@@ -28,8 +28,7 @@ layout: /custom.layout.html
 
 Each value is single-line plain text, without surrounding quotation marks. Split
 at the first colon; later colons and braces stay literal. `layout` is optional and
-must name an existing site-relative private `*.layout.html` file. The existing
-`<!-- flea` spelling is also supported. Unknown and duplicate settings fail
+must name an existing site-relative private `*.layout.html` file. Unknown and duplicate settings fail
 validation, including duplicate empty values. This is not YAML.
 
 `{page.title}` and `{page.description}` render with contextual escaping, for
@@ -89,7 +88,7 @@ unit. Customized units/overrides require manual review before conversion.
 
 `internal/serverunit` owns the canonical systemd service/socket files used by
 setup and updates. Systemd retains wildcard TCP listeners on 80/443 across
-`flea.service` restarts. The service requires `flea.socket` and starts with
+`itsy.service` restarts. The service requires `itsy.socket` and starts with
 `-socket-activation`; `host` validates LISTEN_PID, exactly two distinct wildcard
 TCP listening descriptors and their ports, closes the originals after duplication,
 and clears activation metadata before launching apps. Invalid handoffs fail closed.
@@ -130,17 +129,23 @@ and explicit confirmation. Retained files are never pruned automatically.
 `sitefiles` shares runtime inclusion and confined package rules across loading,
 watching, Git snapshots and archives. Dotpaths, agent guidance and private runtime
 are excluded. `site/`, `mailers/`, selected config, developer data, Blog content,
-media and icon caches are included. Legacy filenames are selected once per operation;
-never rename/migrate automatically. No directory traversal or symlink fallback.
+media and icon caches are included. No directory traversal or symlink fallback.
 
 Contact and custom apps retain `appapi`, `appruntime`, `appmanager` and private
 capability delivery. Never forward browser cookies/Authorization as service credentials.
-Anonymous visitor CSRF and app-owned sessions remain separate from admin sessions.
-Child executables use validated packages, target hashes, inherited credential pipes,
-liveness and bounded restart/response behavior. Loading/status never launch them.
-Managed runtime is stable outside immutable releases. Apps do not authorize admins.
+Anonymous visitor CSRF and app-owned sessions (`X-Itsy-Session`, `__Host-itsy-session-<app>`)
+remain separate from admin sessions. Custom apps configure `path` and `source`
+(a local package name, an HTTP/HTTPS origin, or a per-environment map resolved
+using `"dev"` in `itsy dev` and `site_envs` / default `"production"` on the server).
+Local binaries (bundled Contact and custom `itsy/apps/<package>/` packages) use
+validated packages, target hashes, frozen copies, and bounded one-shot
+`stdin`/`stdout` JSON execution with zero idle processes or ports. External HTTP
+apps require HTTPS or explicit loopback IP, `ITSY_APP_TOKEN_<UPPERCASE_NAME>`,
+and `GET /_itsy/handshake` verification. Loading/status never execute binaries
+or contact external URLs. Managed runtime is stable outside immutable releases.
+Apps do not authorize admins.
 
-SEO/redirects and exact host indexing remain independent policies; never derive
+SEO/redirects, per-environment `basic_auth`, and exact host indexing remain independent policies; never derive
 production origins from requests, overwrite custom discovery/canonicals, discard
 host policy on deploy/recovery, or weaken Host/TLS readiness. Native fsnotify watches
 included directories with debounce and overflow recovery, never idle polling.

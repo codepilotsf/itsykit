@@ -1,7 +1,7 @@
 # Multi-site VPS capacity check
 
 October 4, 2026, 16:30:45–16:31:41 UTC. Authorized isolated test alongside the
-existing Flea service on `itsykit.dev`; no production configuration or binaries
+existing ItsyKit service on `itsykit.dev`; no production configuration or binaries
 were replaced.
 
 ## Environment
@@ -53,7 +53,7 @@ just server RSS. Low process RSS does not mean the workload used only 21 MiB
 of host memory. The host still had 708 MiB available after completion.
 
 The live service retained PID 217528 and zero restarts, and its local readiness
-endpoint returned `{"service":"flea","status":"ready"}` afterward. The
+endpoint returned `{"service":"itsy","status":"ready"}` afterward. The
 benchmark unit exited successfully. This does not constitute continuous public
 uptime monitoring.
 

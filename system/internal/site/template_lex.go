@@ -84,7 +84,7 @@ func commandStart(s string) bool {
 		end++
 	}
 	switch s[:end] {
-	case "flea", "snip", "icon", "render", "slot", "csrf", "#if", "#unless", "#each", "#multisnip", ":else", "/if", "/unless", "/each", "/multisnip":
+	case "snip", "icon", "render", "slot", "csrf", "#if", "#unless", "#each", "#multisnip", ":else", "/if", "/unless", "/each", "/multisnip":
 		return true
 	}
 	return false

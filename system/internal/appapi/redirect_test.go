@@ -13,7 +13,7 @@ func TestJSONRedirectPolicy(t *testing.T) {
 		destination string
 		valid       bool
 	}{
-		{"thanks", true}, {"nested/thanks", true}, {"", false}, {"/thanks", false}, {"//evil.test", false}, {"https://evil.test", false}, {"../thanks", false}, {"%2e%2e/thanks", false}, {"thanks?next=x", false}, {"thanks#x", false}, {"_flea/handshake", false}, {"thanks\\other", false},
+		{"thanks", true}, {"nested/thanks", true}, {"", false}, {"/thanks", false}, {"//evil.test", false}, {"https://evil.test", false}, {"../thanks", false}, {"%2e%2e/thanks", false}, {"thanks?next=x", false}, {"thanks#x", false}, {"_itsy/handshake", false}, {"thanks\\other", false},
 	} {
 		t.Run(tc.destination, func(t *testing.T) {
 			c := testClient(t, func(w http.ResponseWriter, r *http.Request) {

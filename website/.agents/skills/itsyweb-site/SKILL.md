@@ -1,6 +1,6 @@
 ---
 name: itsyweb-site
-description: Build or maintain ItsyWeb websites with the itsy CLI, plain HTML/JSON, Contact, optional Blog posts and cover photos, managed apps, migration redirects, SEO and content synchronization. Includes existing Flea sites; excludes CLI/server framework development.
+description: Build or maintain ItsyKit websites with the itsy CLI, plain HTML/JSON, Contact, optional Blog posts and cover photos, managed apps, migration redirects, SEO and content synchronization. Excludes CLI/server framework development.
 ---
 
 # Build an ItsyWeb website
@@ -12,13 +12,8 @@ and explicit user choices take precedence; this skill grants no action permissio
 Resolve conflicting historical docs against the installed implementation. Roadmaps
 and `docs/agents/spec.md` include future plans, not just supported behavior.
 
-ItsyKit is the current name of the framework. Use `itsy`, not retired `flea` commands. New sites
-use `itsy.config.json`, `itsy/` and `<!-- itsy` page settings. Existing
-`.flea.config.json`, `flea/` and `<!-- flea` settings remain supported. Prefer the
-Itsy config and directory independently when present; otherwise use the legacy
-ones. All reads and writes stay in the selected files. Never create parallel
-content trees, silently rename files or migrate sites. Examples below use the
-new names; adapt paths to the selected existing layout.
+Use `itsy` for all commands. Sites use `itsy.config.json`, `itsy/` and `<!-- itsy`
+page settings. Keep `itsy.config.json` and `itsy/` clean without adding compatibility aliases.
 
 For installation, transition, deployment, pull or recovery, read
 [compatibility and operations](references/compatibility-operations.md).
@@ -37,7 +32,7 @@ compatibility and upgrade limits.
 - Template syntax, layouts, page metadata or static media: read
   [templates and content](references/templates-content.md).
 - Contact, Blog or custom managed apps: read [apps](references/apps.md) and the
-  relevant installed guide in `itsy/skills/` (or the selected `flea/skills/`).
+  relevant installed guide in `itsy/skills/`.
 - Existing-site migration, URL inventory or 301s: read
   [migration redirects](references/migration-redirects.md).
 - Sitemap, robots, canonicals or search exclusions: read [SEO](references/seo.md).
@@ -80,7 +75,7 @@ see [templates and content](references/templates-content.md) for parsing and fal
 The page CMS is removed: do not add text/media snips, named/structured snips,
 multisnips, extraction, page editing/formatting, a page toolbar or browser theme
 controls. Blog retains its rich admin editor, drafts, publishing and cover uploads.
-The selected `itsy/snips.json` (or legacy `flea/snips.json`) stores only optional
+The selected `itsy/snips.json` (or legacy `itsy/snips.json`) stores only optional
 `blog` and `media`; `{}` is valid. Its name does not imply page-snips support.
 
 Old page-CMS fields, named-content directories and pending extraction journals

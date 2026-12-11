@@ -28,7 +28,7 @@ Only `title`, `description` and `layout` are supported. Values are trimmed,
 single-line plain text, split at the first colon. Braces, quotes, HTML characters
 and later colons remain data, never template source; do not add YAML quoting.
 Unknown, malformed and duplicate settings fail, including duplicate empty values.
-The existing `<!-- flea` spelling remains supported; no new aliases are added.
+Use `<!-- itsy` for leading page settings comments.
 Layout paths must name existing site-root-relative private `*.layout.html` files;
 retain confinement and traversal checks. Layouts cannot select another layout;
 partials cannot select layouts. `_500.html` remains standalone.
@@ -83,7 +83,7 @@ Public pages have no authenticated CMS state or global page-media namespace.
 Blog covers use `blog.data.post.cover` and the private admin photo list; see
 [apps](apps.md) for post/photo records, upload limits and administration.
 
-Keep the selected `itsy/snips.json` or supported legacy `flea/snips.json` for
+Keep `itsy/snips.json` for
 Blog storage. Its only optional top-level fields are `blog` and `media`; `{}` is
 valid empty storage. Do not cosmetically rename this file, `internal/snips` or
 synchronization `Snips` wire fields: these retain active Blog uses. Rejection

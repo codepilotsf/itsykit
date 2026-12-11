@@ -24,6 +24,7 @@ type DeploySettings struct {
 	Target          string            `json:"target"`
 	Domain          string            `json:"domain"`
 	Name            string            `json:"name"`
+	Env             string            `json:"env,omitempty"`
 	HTTPS           bool              `json:"https"`
 	Email           string            `json:"email"`
 	AgreeTOS        bool              `json:"agree_tos"`
@@ -31,6 +32,13 @@ type DeploySettings struct {
 	DomainRedirects map[string]string `json:"domain_redirects,omitzero"`
 	ExpectedIPs     []string          `json:"expected_ips,omitempty"`
 	Branch          string            `json:"-"`
+}
+
+func (s DeploySettings) EffectiveEnv() string {
+	if s.Env != "" {
+		return s.Env
+	}
+	return "production"
 }
 
 func Deploy(ctx context.Context, root string, s DeploySettings, httpsOnly bool, in io.Reader, out, errOut io.Writer) error {
@@ -67,7 +75,7 @@ func deployWithSetup(ctx context.Context, root string, s DeploySettings, httpsOn
 	if s.Name == "" {
 		s.Name = filepath.Base(root)
 	}
-	opts := admin.Options{Name: s.Name, Domains: s.domains(), HTTPS: s.HTTPS || httpsOnly, Email: s.Email, AgreeTOS: s.AgreeTOS, Branch: state.Branch, Commit: state.Commit, DomainRedirects: s.DomainRedirects}
+	opts := admin.Options{Name: s.Name, Domains: s.domains(), HTTPS: s.HTTPS || httpsOnly, Email: s.Email, AgreeTOS: s.AgreeTOS, Branch: state.Branch, Commit: state.Commit, Env: s.Env, DomainRedirects: s.DomainRedirects}
 	if s.WWWRedirect {
 		opts.Canonical = s.Domain
 	}
@@ -77,7 +85,7 @@ func deployWithSetup(ctx context.Context, root string, s DeploySettings, httpsOn
 	if err = opts.Validate(); err != nil {
 		return err
 	}
-	temp, err := os.MkdirTemp("", "flea-deploy-")
+	temp, err := os.MkdirTemp("", "itsy-deploy-")
 	if err != nil {
 		return temporaryStorageError(os.TempDir(), err)
 	}
@@ -97,7 +105,7 @@ func deployWithSetup(ctx context.Context, root string, s DeploySettings, httpsOn
 		if err = committedSnapshot(ctx, root, committed, state); err != nil {
 			return err
 		}
-		p, err := site.LoadDev(ctx, committed)
+		p, err := site.LoadDevEnv(ctx, committed, opts.EffectiveEnv())
 		if err != nil {
 			return err
 		}
@@ -150,7 +158,7 @@ func deployWithSetup(ctx context.Context, root string, s DeploySettings, httpsOn
 		if err != nil {
 			return err
 		}
-		if _, err = site.Load(snapshot); err != nil {
+		if _, err = site.LoadEnv(snapshot, opts.EffectiveEnv()); err != nil {
 			return fmt.Errorf("packaged site: %w", err)
 		}
 	}
@@ -192,7 +200,7 @@ func deployWithSetup(ctx context.Context, root string, s DeploySettings, httpsOn
 		_ = runCommand(c, command{name: "ssh", args: args, out: io.Discard, errOut: io.Discard})
 	}()
 	var output bytes.Buffer
-	serverProbe := probe + `; if test -x /usr/local/bin/flea-server; then /usr/local/bin/flea-server -protocol || printf 'FLEA_OUTDATED=1\n'; elif test -e /usr/local/bin/flea-server; then printf 'FLEA_OUTDATED=1\n'; else printf 'FLEA_MISSING=1\n'; fi`
+	serverProbe := probe + `; if test -x /usr/local/bin/itsy-server; then /usr/local/bin/itsy-server -protocol || printf 'ITSY_OUTDATED=1\n'; elif test -e /usr/local/bin/itsy-server; then printf 'ITSY_OUTDATED=1\n'; else printf 'ITSY_MISSING=1\n'; fi`
 	checkServer := func() error { output.Reset(); return ssh(ctx, "sh -c "+shellQuote(serverProbe), false, &output) }
 	if err = checkServer(); err != nil {
 		if errors.Is(err, errHostKeyChanged) {
@@ -213,7 +221,7 @@ func deployWithSetup(ctx context.Context, root string, s DeploySettings, httpsOn
 			return err
 		}
 	}
-	if strings.Contains(output.String(), "FLEA_MISSING=1\n") {
+	if strings.Contains(output.String(), "ITSY_MISSING=1\n") {
 		fmt.Fprint(out, "\nItsyKit isn't installed on this server yet.\nSetup will install the server and start its service.\n\n")
 		confirmed, err := confirmSetup(ctx, in, out)
 		if err != nil {
@@ -266,7 +274,7 @@ func deployWithSetup(ctx context.Context, root string, s DeploySettings, httpsOn
 		}
 	}
 	fmt.Fprintln(out, "Checking DNS from the target server...")
-	dnsCommand := "/usr/local/bin/flea-server -check-dns -domain " + shellQuote(strings.Join(opts.Domains, ","))
+	dnsCommand := "/usr/local/bin/itsy-server -check-dns -domain " + shellQuote(strings.Join(opts.Domains, ","))
 	if len(s.ExpectedIPs) > 0 {
 		dnsCommand += " -expected-ips " + shellQuote(strings.Join(s.ExpectedIPs, ","))
 	}
@@ -285,14 +293,14 @@ func deployWithSetup(ctx context.Context, root string, s DeploySettings, httpsOn
 			return err
 		}
 	}
-	text := "/usr/local/bin/flea-server"
+	text := "/usr/local/bin/itsy-server"
 	if !httpsOnly {
 		output.Reset()
-		if err = ssh(ctx, "umask 077; mktemp -d /tmp/flea-deploy.XXXXXXXXXX", false, &output); err != nil {
+		if err = ssh(ctx, "umask 077; mktemp -d /tmp/itsy-deploy.XXXXXXXXXX", false, &output); err != nil {
 			return err
 		}
 		stage := strings.TrimSpace(output.String())
-		if !regexp.MustCompile(`^/tmp/flea-deploy\.[A-Za-z0-9]{10}$`).MatchString(stage) {
+		if !regexp.MustCompile(`^/tmp/itsy-deploy\.[A-Za-z0-9]{10}$`).MatchString(stage) {
 			return fmt.Errorf("unexpected remote staging path %q", stage)
 		}
 		defer func() {
@@ -327,6 +335,9 @@ func deployWithSetup(ctx context.Context, root string, s DeploySettings, httpsOn
 		text += " -domain-redirects " + shellQuote(string(rules))
 	}
 	text += " -branch " + shellQuote(state.Branch) + " -commit " + shellQuote(state.Commit)
+	if opts.Env != "" {
+		text += " -env " + shellQuote(opts.Env)
+	}
 	if opts.Canonical != "" {
 		text += " -canonical " + shellQuote(opts.Canonical)
 	}
@@ -345,7 +356,7 @@ func deployWithSetup(ctx context.Context, root string, s DeploySettings, httpsOn
 	}
 	fmt.Fprintln(out, "Activating and checking release...")
 	if err = ssh(ctx, text, true, out); err != nil {
-		return fmt.Errorf("remote activation failed: %w (if SSH disconnected, inspect the server; use sudo flea-server -recover if a recovery journal remains)", err)
+		return fmt.Errorf("remote activation failed: %w (if SSH disconnected, inspect the server; use sudo itsy-server -recover if a recovery journal remains)", err)
 	}
 	scheme := "http"
 	if opts.HTTPS {

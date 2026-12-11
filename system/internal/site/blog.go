@@ -18,7 +18,7 @@ func (p *Project) loadBlog() error {
 	if !enabled {
 		return nil
 	}
-	dir := strings.TrimPrefix(cfg.Mount, "/")
+	dir := strings.TrimPrefix(cfg.Path, "/")
 	index, err := p.buildTemplate(dir+"/_index.html", true)
 	if err != nil {
 		return fmt.Errorf("blog index: %w", err)
@@ -27,24 +27,24 @@ func (p *Project) loadBlog() error {
 	if err != nil {
 		return fmt.Errorf("blog post: %w", err)
 	}
-	if p.Pages[cfg.Mount] != nil || p.Assets[cfg.Mount] != "" {
+	if p.Pages[cfg.Path] != nil || p.Assets[cfg.Path] != "" {
 		return fmt.Errorf("blog mount conflicts with a site route")
 	}
 	// Blog owns its subtree, including unpublished and future slugs.
 	for route := range p.Pages {
-		if strings.HasPrefix(route, cfg.Mount+"/") {
+		if strings.HasPrefix(route, cfg.Path+"/") {
 			return fmt.Errorf("blog subtree conflicts with page %s", route)
 		}
 	}
 	for route := range p.Assets {
-		if strings.HasPrefix(route, cfg.Mount+"/") {
+		if strings.HasPrefix(route, cfg.Path+"/") {
 			return fmt.Errorf("blog subtree conflicts with asset %s", route)
 		}
 	}
-	p.Pages[cfg.Mount] = index
+	p.Pages[cfg.Path] = index
 	for _, v := range p.Content.Blog {
 		if v.Status == "published" {
-			p.Pages[cfg.Mount+"/"+v.Slug] = post
+			p.Pages[cfg.Path+"/"+v.Slug] = post
 		}
 	}
 	return nil
@@ -74,10 +74,10 @@ func (p *Project) blogData(route string) map[string]any {
 	for _, v := range published {
 		date, _ := time.Parse(time.RFC3339, v.PublishedAt)
 		body := ""
-		if route == cfg.Mount+"/"+v.Slug {
+		if route == cfg.Path+"/"+v.Slug {
 			body, _ = snips.Sanitize(v.Body)
 		} // Validate once; sanitize only the current body.
-		view := map[string]any{"title": v.Title, "slug": v.Slug, "excerpt": v.Excerpt, "body": body, "url": cfg.Mount + "/" + v.Slug, "published_at": v.PublishedAt, "published_label": date.Format("January 2, 2006"), "cover": nil}
+		view := map[string]any{"title": v.Title, "slug": v.Slug, "excerpt": v.Excerpt, "body": body, "url": cfg.Path + "/" + v.Slug, "published_at": v.PublishedAt, "published_label": date.Format("January 2, 2006"), "cover": nil}
 		if photo, ok := p.Content.Media[v.Cover]; ok {
 			view["cover"] = map[string]any{"src": "/media/" + photo.File, "alt": photo.Alt, "width": photo.Width, "height": photo.Height}
 		}
@@ -86,7 +86,7 @@ func (p *Project) blogData(route string) map[string]any {
 			current = view
 		}
 	}
-	return map[string]any{"posts": posts, "post": current, "url": cfg.Mount}
+	return map[string]any{"posts": posts, "post": current, "url": cfg.Path}
 }
 
 // This is the only rich blog directive. The compiler checks its HTML context;

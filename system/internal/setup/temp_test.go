@@ -46,9 +46,9 @@ func TestInvalidTemporaryStorage(t *testing.T) {
 
 func TestTemporarySpaceDiagnostics(t *testing.T) {
 	for _, cause := range []error{syscall.ENOSPC, syscall.EDQUOT} {
-		original := &os.PathError{Op: "write", Path: "/scratch/flea-deploy-test/site.tar.gz", Err: cause}
-		err := explainTemporaryStorageError("/scratch/flea-deploy-test", original)
-		if !errors.Is(err, cause) || !errors.Is(err, original) || !strings.Contains(err.Error(), "Set TMPDIR") || !strings.Contains(err.Error(), "/scratch/flea-deploy-test") {
+		original := &os.PathError{Op: "write", Path: "/scratch/itsy-deploy-test/site.tar.gz", Err: cause}
+		err := explainTemporaryStorageError("/scratch/itsy-deploy-test", original)
+		if !errors.Is(err, cause) || !errors.Is(err, original) || !strings.Contains(err.Error(), "Set TMPDIR") || !strings.Contains(err.Error(), "/scratch/itsy-deploy-test") {
 			t.Fatal(err)
 		}
 	}

@@ -11,7 +11,7 @@ import (
 
 func TestLiteralTemplateBraces(t *testing.T) {
 	literals := []string{
-		`Use { and } to group items.`, `{}`, `{not a Flea expression}`, `{x | x > 0}`, `{1, 2, {3, 4}}`, `{`, `}`,
+		`Use { and } to group items.`, `{}`, `{not an ItsyKit expression}`, `{x | x > 0}`, `{1, 2, {3, 4}}`, `{`, `}`,
 		`{rendering header}`, `{snipp missing}`, `{#iff app.site_name}`, `{app.site_name + 1}`,
 		`{"value":"{app.site_name}","snip":"{snip a7Km2pQ9xB}","media":"{snip a7Km2pQ9xB.src}","block":"{#multisnip team}{/multisnip}"}`,
 		`{"a":[{},[],{"b":[1,2]}],"quote":"escaped \" } { ","slash":"\\"}`,

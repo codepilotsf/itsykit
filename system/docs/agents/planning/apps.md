@@ -1,8 +1,8 @@
-# Flea mini apps: design handoff
+# ItsyKit mini apps: design handoff
 
 Status: managed Contact and protocol/CSRF implemented locally; broader apps remain planned
 Date: 2026-10-04
-Scope: the included Contact app and future Flea mini apps
+Scope: the included Contact app and future ItsyKit mini apps
 
 ## Current decisions (October 4, supersedes older sections below)
 
@@ -12,9 +12,9 @@ managed Contact batches below.
 Current supported behavior is in [Contact's README](../../../apps/contact/README.md).
 That README supersedes proposed launch/email details in older sections here.
 Service workflow details are being worked
-out separately; Rails is not the default backend for Flea apps.
+out separately; Rails is not the default backend for ItsyKit apps.
 
-- Apps extend a mostly static website. Flea handles routing, form forwarding,
+- Apps extend a mostly static website. ItsyKit handles routing, form forwarding,
   and rendering; it is not a Rails replacement or a framework for arbitrary
   application workflows. Complex forms are a reason to reconsider an app's
   scope before expanding the core contract.
@@ -40,12 +40,12 @@ out separately; Rails is not the default backend for Flea apps.
 - Destinations are fixed in app behavior and documented in its README, not
   programmed in site configuration. They are relative to the mount: contact at
   `/deeply/nested/route/contact` redirects to
-  `/deeply/nested/route/contact/thank-you`. Flea resolves against the mount explicitly,
+  `/deeply/nested/route/contact/thank-you`. ItsyKit resolves against the mount explicitly,
   independent of browser trailing-slash behavior. See the response contract
   below; remaining registration and transport details are still open.
 - Prefer flat durable storage: `storage/snips.json`, `storage/blog.json`,
   `storage/events.sqlite`, and shared `storage/media/`. App directories are
-  optional when needed. Whether storage is at project root or under `flea/`
+  optional when needed. Whether storage is at project root or under `itsy/`
   remains open. No existing files have moved.
 - SQLite WAL/SHM companion files belong to the same database. Exclude databases
   and companions from Git; back up through consistent SQLite snapshots.
@@ -67,23 +67,23 @@ out separately; Rails is not the default backend for Flea apps.
   with tests covering both sides of the contract. Source layout and distribution
   packaging are not yet fixed. Inclusion does not enable every app on every site.
 - Packages may be discovered automatically, but only entries in the main
-  `.flea.config.json` enable them and assign public mounts. Discovery alone must
+  `itsy.config.json` enable them and assign public mounts. Discovery alone must
   not execute code or register routes.
 - A per-app `app.json` describes the package, not site-specific routing. The
   agreed fields are `name`, app release `version`, and integer `protocol`.
   Executable declaration details remain proposed.
-- The contract is named **Flea App Protocol**: for example, Flea App Protocol v1
+- The contract is named **ItsyKit App Protocol**: for example, ItsyKit App Protocol v1
   is declared as `"protocol": 1`. App release versions are separate. Verify the
   running service's protocol, not just the manifest; reject mismatches clearly,
   without compatibility fallbacks. See the authenticated handshake below.
-- Flea manages local apps as child processes in development and production,
+- ItsyKit manages local apps as child processes in development and production,
   passing an already-open private listener and storage location. It owns startup,
   shutdown, bounded crash-restart backoff, and useful redacted logs. This
   supersedes the historical proposal for a systemd unit per app.
 - Unavailable apps return a friendly 503 on affected routes; unrelated site
   pages remain available. Migrations do not run during crash recovery.
 - Separately managed services, local or remote, use a configured `url` and are
-  not supervised by Flea. See the connection contract below. Readiness timing,
+  not supervised by ItsyKit. See the connection contract below. Readiness timing,
   resource limits, and process cleanup still need design. Child processes are
   not security sandboxes. Always-running process policy remains subject to
   measuring real app overhead; the static-site benchmark did not test apps.
@@ -91,7 +91,7 @@ out separately; Rails is not the default backend for Flea apps.
   helpers for request decoding, response envelopes, and service startup. Do not
   create a config-driven business-logic language or require an ORM. Start with
   contact and extract helpers justified by actual use.
-- Flea retains email credentials, rendering, delivery, and development previews.
+- ItsyKit retains email credentials, rendering, delivery, and development previews.
   Contact validates submissions and calls a narrow private capability to send
   this site's contact notification, not arbitrary mail. Authorization is scoped
   to the app and site. Capability transport and remote-service access remain
@@ -104,10 +104,10 @@ out separately; Rails is not the default backend for Flea apps.
 
 ### Connections and local launch contract
 
-Two modes share the same Flea App Protocol. These settings are proposed, not
+Two modes share the same ItsyKit App Protocol. These settings are proposed, not
 supported by the current server.
 
-**Managed package:** the site's main `.flea.config.json` enables an installed
+**Managed package:** the site's main `itsy.config.json` enables an installed
 app with a mount, without a service URL or port:
 
 ```json
@@ -118,14 +118,14 @@ app with a mount, without a service URL or port:
 }
 ```
 
-Flea asks the OS for an available port by binding to `127.0.0.1:0`. Port zero
+ItsyKit asks the OS for an available port by binding to `127.0.0.1:0`. Port zero
 means automatic assignment, not a literal destination port or custom `:auto`
-syntax. Flea keeps the listener open and passes it to the child; it must not
+syntax. ItsyKit keeps the listener open and passes it to the child; it must not
 probe a free port, close it, and race to reopen it. The Go helper accepts that
-inherited listener. Flea records its address and completes an authenticated
+inherited listener. ItsyKit records its address and completes an authenticated
 identity/protocol handshake before forwarding app requests.
 
-On shutdown, both Flea and the child must release their listener references.
+On shutdown, both ItsyKit and the child must release their listener references.
 A restart may receive a new port without changing the public mount. Exact
 descriptor handoff, launch arguments, and credential delivery remain to be
 specified. This local launch contract is separate from the HTTP/JSON protocol.
@@ -146,7 +146,7 @@ whose process and port are managed independently:
 
 For example, a Python/Flask service can implement the protocol without Go helpers
 or listener inheritance. It binds its own port; an occupied port causes its
-startup to fail. Flea verifies the expected app identity and supported protocol,
+startup to fail. ItsyKit verifies the expected app identity and supported protocol,
 not merely that something accepts connections. It never starts, stops, or
 reassigns ports for external services.
 
@@ -164,7 +164,7 @@ For a service on another machine, use HTTPS:
 ```
 
 If this is foobar.com's config, requests to `https://foobar.com/custom` go
-through Flea to that endpoint. `apps.example.com` can resolve to the remote
+through ItsyKit to that endpoint. `apps.example.com` can resolve to the remote
 server's IP. A hostname simplifies certificate management; an IP URL would
 still need a valid certificate for that IP. Response values appear under
 `custom.data.*`. Mount stripping and query forwarding follow the same rules as
@@ -172,13 +172,13 @@ managed apps. The service address and credentials are never sent to the browser.
 
 ### Connection security
 
-- Browser-to-Flea traffic uses production HTTPS. Flea-to-remote-app traffic
+- Browser-to-ItsyKit traffic uses production HTTPS. ItsyKit-to-remote-app traffic
   also requires HTTPS with certificate verification.
 - Local calls use ordinary HTTP on loopback. Documentation may call this
   "localhost HTTP", but the managed listener and caller use `127.0.0.1`
   explicitly to avoid IPv4/IPv6 resolution mismatches. Never bind managed apps
   to `0.0.0.0`. Localhost is not an authentication boundary.
-- Flea generates a random credential scoped to one managed app and site for
+- ItsyKit generates a random credential scoped to one managed app and site for
   authenticated calls/handshake. The app receives a separate credential for
   any authorized callback capability, such as sending a contact notification.
 - External services use explicitly provisioned credentials outside committed
@@ -190,16 +190,16 @@ managed apps. The service address and credentials are never sent to the browser.
   alone or fall back to an unauthenticated service.
 - This assumes a trusted server without untrusted tenants running arbitrary
   code. Loopback plus tokens is not isolation from privileged local processes.
-- Remote callback access to Flea's private capabilities remains unresolved.
+- Remote callback access to ItsyKit's private capabilities remains unresolved.
   Registering a remote app does not expose a public mail endpoint automatically.
 
 ### Authenticated handshake
 
-Before forwarding submissions or data requests, Flea calls the service's
-private `GET /_flea/handshake` endpoint with its app/site-scoped credential:
+Before forwarding submissions or data requests, ItsyKit calls the service's
+private `GET /_itsy/handshake` endpoint with its app/site-scoped credential:
 
 ```http
-GET /_flea/handshake
+GET /_itsy/handshake
 Authorization: Bearer <secret-token>
 ```
 
@@ -213,21 +213,21 @@ The app authenticates the request before returning HTTP 200 with JSON:
 }
 ```
 
-Flea checks the expected app name and supported protocol. `version` identifies
-the app release; it need not equal Flea's version. An open port or a readable
+ItsyKit checks the expected app name and supported protocol. `version` identifies
+the app release; it need not equal ItsyKit's version. An open port or a readable
 manifest is not sufficient. A missing or incorrect credential denies access
 before any app operation. The local Go helper handles the authentication checks;
 external services implement the same contract.
 
-The same authorization header accompanies subsequent Flea-to-app requests.
+The same authorization header accompanies subsequent ItsyKit-to-app requests.
 The token is a long, cryptographically random secret: possession grants its
-defined access, not proof of a human identity. Flea supplies managed apps with
+defined access, not proof of a human identity. ItsyKit supplies managed apps with
 the secret privately during launch. External services require matching credentials
 provisioned on both sides. Browser authorization headers must not be passed
 through as app credentials.
 
 The handshake is service-internal and must never be forwarded through a public
-mount, including a visitor request to `/contact/_flea/handshake`. Callback mail
+mount, including a visitor request to `/contact/_itsy/handshake`. Callback mail
 access uses a separate token with narrower permissions, not this service token.
 Handshake timing, response limits, and exact rejection statuses still need to
 be specified before implementation.
@@ -235,14 +235,14 @@ be specified before implementation.
 ### Human-facing setup and errors
 
 The normal managed-app setup is to enable Contact, choose its public page and
-recipient, and let Flea handle listener assignment, secrets, and connection
+recipient, and let ItsyKit handle listener assignment, secrets, and connection
 checks. This describes the intended experience, not an implemented setup UI.
 Keep protocol mechanics out of routine prompts while retaining useful, redacted
 diagnostics for developers.
 
 Explain what failed and the next action. For an app whose newer protocol is
 unsupported, say "Contact couldn't start because it needs a newer version of
-Flea." Do not use that explanation for every mismatch: wrong app identity,
+ItsyKit." Do not use that explanation for every mismatch: wrong app identity,
 rejected credentials, and an unavailable service need their own accurate messages.
 Never expose tokens or internal service details to public website visitors.
 
@@ -262,7 +262,7 @@ SQL belongs in Git; databases do not. Contact requires neither.
 
 ### Form request contract
 
-Flea converts ordinary form submissions to a flat JSON object and forwards it
+ItsyKit converts ordinary form submissions to a flat JSON object and forwards it
 to the registered app. There is no request `data` wrapper:
 
 ```html
@@ -282,8 +282,8 @@ to the registered app. There is no request `data` wrapper:
 - Missing fields stay absent, including unchecked checkboxes. A submitted empty
   field remains an empty string.
 - Names are literal: `address.city` or `sessions[a].date` remain exactly those
-  JSON keys. Flea does not interpret dots, brackets, or indexes as nested data.
-- Flea validates and removes its `_csrf` field before forwarding. Existing
+  JSON keys. ItsyKit does not interpret dots, brackets, or indexes as nested data.
+- ItsyKit validates and removes its `_csrf` field before forwarding. Existing
   Origin, host isolation, and other applicable security checks remain required.
 - File uploads need a separate contract and are deferred; do not encode files
   into this JSON contract.
@@ -294,7 +294,7 @@ apps repeatedly need it.
 
 ### Site globals and CSRF rendering
 
-Keep `app.*` for site globals, with explicitly documented Flea-owned names
+Keep `app.*` for site globals, with explicitly documented ItsyKit-owned names
 such as existing `app.current_admin`. Reject configuration that defines a
 reserved name; never silently override it. CSRF adds no reserved global or
 public raw-token binding. This is separate from an installed app's response
@@ -315,12 +315,12 @@ HTML markup directive, not a data expression; permit it only in element-content
 contexts, never within attributes, scripts, or styles. There is no public
 `app.csrf` token binding. This supersedes the earlier raw-token proposal.
 
-Flea does not scan forms and inject hidden fields automatically. The token is
+ItsyKit does not scan forms and inject hidden fields automatically. The token is
 not stored site content or app-service response data. Rendering must not
 mutate the published Project or share a visitor's token through cached HTML.
-Flea checks the token and exact Origin before forwarding a submission; missing
+ItsyKit checks the token and exact Origin before forwarding a submission; missing
 or invalid tokens are rejected without calling the app. Strip `_csrf` from the
-forwarded JSON. The field name belongs to Flea, not an app's business data.
+forwarded JSON. The field name belongs to ItsyKit, not an app's business data.
 
 This lifecycle is implemented. Contact now requires `{csrf}`; admin forms keep
 their existing controls. Public Contact mounts are enabled only by apps.contact.
@@ -413,18 +413,18 @@ storage moves and ZJAX remain separate work. No deployment has been performed.
 
 ### GET request contract
 
-Flea forwards query parameters to the mounted app as query parameters, without
+ItsyKit forwards query parameters to the mounted app as query parameters, without
 a JSON request body. For example, `/articles?page=2` calls the blog service with
-`?page=2`. The app handles parsing, defaults, and validation; Flea does not convert
+`?page=2`. The app handles parsing, defaults, and validation; ItsyKit does not convert
 query values to numbers or interpret nested field names. Repeated parameters
 remain repeated parameters.
 
-The app returns the response envelope below, and Flea renders the page with
+The app returns the response envelope below, and ItsyKit renders the page with
 that data under the app namespace.
 
 ### Mount-relative service routes
 
-Flea strips the configured public mount when calling the app service. The mount
+ItsyKit strips the configured public mount when calling the app service. The mount
 itself maps to `/`; descendant paths keep their suffix. HTTP methods and query
 parameters are preserved.
 
@@ -442,7 +442,7 @@ not filesystem paths.
 
 ### Response contract
 
-The JSON-only API uses the same structure for reads and writes. Flea exposes
+The JSON-only API uses the same structure for reads and writes. ItsyKit exposes
 renderable response fields under the configured app name:
 
 | API field | Shape and purpose | Template path |
@@ -451,7 +451,7 @@ renderable response fields under the configured app name:
 | `invalid` | Object mapping field names to validation messages | `contact.invalid.email` |
 | `error` | Single operational failure message, a string | `contact.error` |
 | `flash` | Object containing temporary messages | `contact.flash.notice` |
-| `redirect` | Mount-relative destination, handled by Flea as a server instruction | Not exposed as template data |
+| `redirect` | Mount-relative destination, handled by ItsyKit as a server instruction | Not exposed as template data |
 
 Only envelope keys are reserved. Names inside `data` belong to the app; there
 is no `_meta` namespace. `invalid` replaces the proposed `validation` name,
@@ -474,7 +474,7 @@ Operational failure example (HTTP 503):
 }
 ```
 
-Successful submission example (Flea emits HTTP 303):
+Successful submission example (ItsyKit emits HTTP 303):
 
 ```json
 {
@@ -483,7 +483,7 @@ Successful submission example (Flea emits HTTP 303):
 }
 ```
 
-Flea preserves declared redisplayable form fields on failure under `data`, not
+ItsyKit preserves declared redisplayable form fields on failure under `data`, not
 passwords or files. Response data is request-local, never written into shared
 published Projects or compiled as template source.
 
@@ -506,7 +506,7 @@ decision is marked **Decided** it was agreed in the discussion; where marked
 
 ## Goal
 
-Add a "mini apps" capability to Flea: optional small backend services that a
+Add a "mini apps" capability to ItsyKit: optional small backend services that a
 site's templates can read from and submit to.
 
 Motivating features, in the order they came up:
@@ -517,36 +517,36 @@ Motivating features, in the order they came up:
 4. Events calendar.
 5. Micro e-commerce (Stripe).
 
-Constraints carried over from how Flea works today:
+Constraints carried over from how ItsyKit works today:
 
 - Templates stay plain, mostly static HTML/CSS.
 - No npm and no frontend build step.
 - Frontend and backend stay separable; an app is a standalone service.
-- Prefer server-side rendering and reuse the existing Flea template language
+- Prefer server-side rendering and reuse the existing ItsyKit template language
   instead of adding a client template framework.
 - No client reactivity unless a concrete widget forces it.
 
-Note: this direction intentionally breaks Flea's current front-page promise of
+Note: this direction intentionally breaks ItsyKit's current front-page promise of
 "no database, no server-side application code." That is a real identity change
 and should be stated as such, not slipped in.
 
 ## Mental model
 
-> An app is a local JSON service; the Flea server is the only thing that knows
+> An app is a local JSON service; the ItsyKit server is the only thing that knows
 > both the app and the templates. Templates read `api.<app>.*`; forms submit
-> through Flea; Flea blends the app's JSON into the rendered page.
+> through ItsyKit; ItsyKit blends the app's JSON into the rendered page.
 
 Three roles, only one of which knows the other two:
 
-- **Template** (Flea, server-rendered): declares which app it uses, reads JSON
+- **Template** (ItsyKit, server-rendered): declares which app it uses, reads JSON
   under `api.<app>.*`, posts forms to a site URL.
 - **App**: a small local HTTP+JSON service (Go by default; anything that speaks
-  HTTP+JSON works). No HTML, no knowledge of Flea. Owns its own storage.
-- **Flea server**: the adapter. On each request it calls the app, binds the JSON
+  HTTP+JSON works). No HTML, no knowledge of ItsyKit. Owns its own storage.
+- **ItsyKit server**: the adapter. On each request it calls the app, binds the JSON
   to the template, and renders HTML. On a form POST it forwards the submission
   and re-renders with the result.
 
-The browser talks to Flea in HTML and forms; Flea talks to the app in JSON. That
+The browser talks to ItsyKit in HTML and forms; ItsyKit talks to the app in JSON. That
 split is the whole point: no client templating, and zjax needs no JSON handling.
 
 ## Decided
@@ -554,17 +554,17 @@ split is the whole point: no client templating, and zjax needs no JSON handling.
 - **Server-side rendering, live per request.** The main server calls the app on
   each render. No caching initially.
 - **Whole page is the swap payload.** No partial-only rendering and no content
-  negotiation. (Flea calls reusable markup *partials*; for app swaps we return
+  negotiation. (ItsyKit calls reusable markup *partials*; for app swaps we return
   the full page and let zjax extract the target region from it.)
 - **Apps are separate processes, one per site**, each with its own storage
   (none, JSON files, or SQLite).
-- **Hybrid supervision.** `flea dev` starts a site's apps as child processes. On
-  the server, Flea writes a systemd unit per app during setup/deploy; systemd owns
-  restart and health; Flea's server only calls the configured loopback port. Flea
+- **Hybrid supervision.** `itsy dev` starts a site's apps as child processes. On
+  the server, ItsyKit writes a systemd unit per app during setup/deploy; systemd owns
+  restart and health; ItsyKit's server only calls the configured loopback port. ItsyKit
   is a caller, not a supervisor.
 - **Distribution: embedded, added on demand.** Default apps ship inside the
-  `flea` binary (same pattern as starter templates and server bundles).
-  `flea app add <name>` extracts `flea/apps/<name>/`; `flea app remove <name>`
+  `itsy` binary (same pattern as starter templates and server bundles).
+  `itsy app add <name>` extracts `itsy/apps/<name>/`; `itsy app remove <name>`
   reverses it.
 - **Developer writes the site templates.** Apps are JSON-only and do not ship
   templates.
@@ -587,13 +587,13 @@ The contract is the JSON a template reads, plus two wiring rules.
 **Binding.** A page declares the app and operation in its settings comment:
 
 ```html
-<!-- flea
+<!-- itsy
 layout: /main.layout.html
 api: blog#list
 -->
 ```
 
-**Read.** Flea calls the named operation, gets JSON, and exposes it as
+**Read.** ItsyKit calls the named operation, gets JSON, and exposes it as
 `api.<app>`:
 
 ```html
@@ -608,7 +608,7 @@ api: blog#list
 </section>
 ```
 
-**Write.** A form posts to a site URL; Flea forwards the fields to the app's
+**Write.** A form posts to a site URL; ItsyKit forwards the fields to the app's
 operation and re-renders the same template from the returned JSON:
 
 ```html
@@ -641,7 +641,7 @@ Server behavior per outcome (this is what the zjax change below enables):
 **Manifest sketch** (proposed, not final):
 
 ```jsonc
-// flea/apps/blog/app.json
+// itsy/apps/blog/app.json
 {
   "name": "blog",
   "version": "0.1.0",
@@ -658,7 +658,7 @@ Server behavior per outcome (this is what the zjax change below enables):
 
 ## zjax change (required)
 
-Flea's form flow returns honest non-2xx statuses with a renderable page. zjax
+ItsyKit's form flow returns honest non-2xx statuses with a renderable page. zjax
 currently refuses to swap them, which forces servers to lie with `200`.
 
 ```js
@@ -692,7 +692,7 @@ Ship as a major zjax release (changes default behavior). zjax repo:
 Proposed shape for an app in a project:
 
 ```
-flea/apps/
+itsy/apps/
   blog/
     app.json      # name, version, protocol, command, operations, storage
     blog          # the executable (prebuilt for default apps)
@@ -701,40 +701,40 @@ flea/apps/
 ```
 
 A bespoke app is the same shape: you write the service (Go by default) and set
-`app.json`. Flea only needs the manifest to run it and bind it.
+`app.json`. ItsyKit only needs the manifest to run it and bind it.
 
 Current repo state for reference (protocol-pinned today):
 
 ```
 site/                 public views + assets
-flea/snips.json       editable content + page metadata (source of truth, committed)
-flea/data/            developer JSON (data.*)
-flea/media/           managed photos/videos
-flea/icons/           Lucide cache
-flea/skills/          agent guidance
-flea/runtime/         private runtime state
+itsy/snips.json       editable content + page metadata (source of truth, committed)
+itsy/data/            developer JSON (data.*)
+itsy/media/           managed photos/videos
+itsy/icons/           Lucide cache
+itsy/skills/          agent guidance
+itsy/runtime/         private runtime state
 mailers/              private email templates
-.flea.config.json     settings + deploy
+itsy.config.json     settings + deploy
 ```
 
 ## Storage and lifecycle (**Open**)
 
 Three kinds of state, with different Git/deploy rules:
 
-1. Committed + deployed: `site/`, `flea/snips.json`, `flea/data/`, `flea/icons/`, `mailers/`.
-2. Ignored + preserved + backed up: app DBs/uploads (and `flea/media/` video bytes).
-3. Ignored + ephemeral: sessions, locks (`flea/runtime/`).
+1. Committed + deployed: `site/`, `itsy/snips.json`, `itsy/data/`, `itsy/icons/`, `mailers/`.
+2. Ignored + preserved + backed up: app DBs/uploads (and `itsy/media/` video bytes).
+3. Ignored + ephemeral: sessions, locks (`itsy/runtime/`).
 
 Open:
 
-- Do not move `flea/snips.json`: it is wired into the template tooling and the
+- Do not move `itsy/snips.json`: it is wired into the template tooling and the
   server protocol, so moving it is a protocol/version change plus migration.
-- Where does app data live: colocated `flea/apps/<app>/data/` (one dir per app)
+- Where does app data live: colocated `itsy/apps/<app>/data/` (one dir per app)
   or top-level `storage/<app>/` (code and state separated)?
-- Is app data Flea-managed runtime state (Git-ignored, preserved across deploys,
-  included in `flea backup`/`restore`) or fully opaque to Flea?
+- Is app data ItsyKit-managed runtime state (Git-ignored, preserved across deploys,
+  included in `itsy backup`/`restore`) or fully opaque to ItsyKit?
 - Seed vs live: some app data is developer-authored and committed (default
-  categories), some is admin-created (posts, orders). Flea already has this split
+  categories), some is admin-created (posts, orders). ItsyKit already has this split
   for content; decide whether apps inherit it.
 - Directory restructure: incremental (leave `snips.json`; choose an app-data
   home) vs a deliberate v2 (`/storage/` holds all persistent state, `site/` is
@@ -748,7 +748,7 @@ Two domains:
   main server never needs to know them.
 - Owners/admins must be recognized by the main server on every page to show the
   editor and gate `/admin`. Today the main server owns that store
-  (`flea/runtime/sessions.json`). Moving sign-in into an app raises: who owns
+  (`itsy/runtime/sessions.json`). Moving sign-in into an app raises: who owns
   owner sessions, and how does the main server trust a login the app performed?
 
 Options discussed:
@@ -770,7 +770,7 @@ target. Consider proving the runtime on the contact form first (Phase 0).
 3. Owner identity ownership and trust mechanism (see Identity).
 4. Manifest contents and whether it doubles as the source for load-time
    validation of template field references (like snips are validated today).
-5. Protocol/version compatibility between Flea and apps; migration rules.
+5. Protocol/version compatibility between ItsyKit and apps; migration rules.
 6. Port allocation: fixed vs assigned range; uniqueness per (site, app) on a host.
 7. Server <-> app trust: shared secret/bearer, loopback binding, timeouts.
 8. Confirm the operation binding syntax (`api: app#operation`) and how route
@@ -782,7 +782,7 @@ target. Consider proving the runtime on the contact form first (Phase 0).
 
 ## Suggested phasing
 
-- **Phase 0 — prove the loop.** Contract + `flea app add` + rewrite the contact
+- **Phase 0 — prove the loop.** Contract + `itsy app add` + rewrite the contact
   form as an app. No identity, no dynamic routes, no storage. Lowest risk.
 - **Phase 1 — identity.** Move owner sign-in. Security-critical; settles the
   session-trust design.
@@ -794,6 +794,6 @@ target. Consider proving the runtime on the contact form first (Phase 0).
 ## References
 
 - zjax library: `/Users/sean/Projects/zjax`
-- Flea architecture: `../architecture.md`, `../spec.md`, `../next-steps.md`
-- Flea skill references (authoring, commands, deployment): installed at
+- ItsyKit architecture: `../architecture.md`, `../spec.md`, `../next-steps.md`
+- ItsyKit skill references (authoring, commands, deployment): installed at
   `~/.config/opencode/skills/itsykit/references/`

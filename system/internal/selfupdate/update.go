@@ -138,7 +138,7 @@ func (u updater) run(ctx context.Context, current string, out io.Writer) error {
 	defer root.Close()
 	// The installer uses the same portable directory lock. Never remove another
 	// invocation's lock, including after an interrupted installation.
-	const lock = ".flea-install.lock"
+	const lock = ".itsy-install.lock"
 	if err := root.Mkdir(lock, 0700); err != nil {
 		return fmt.Errorf("installation is busy or not writable; check %s and try again", filepath.Join(filepath.Dir(u.executable), lock))
 	}
@@ -161,15 +161,6 @@ func (u updater) run(ctx context.Context, current string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if base == "flea" {
-		if info, err := root.Lstat("itsy"); err == nil {
-			if !info.Mode().IsRegular() || !os.SameFile(original, info) {
-				return fmt.Errorf("itsy already exists in this directory; use itsy update or choose another installation directory")
-			}
-		} else if !os.IsNotExist(err) {
-			return fmt.Errorf("could not inspect the itsy installation: %w", err)
-		}
-	}
 	var latest, manifest strings.Builder
 	if err := u.download(ctx, "latest.txt", &latest, 128); err != nil {
 		return err
@@ -180,13 +171,7 @@ func (u updater) run(ctx context.Context, current string, out io.Writer) error {
 		return err
 	}
 	if !update {
-		if err := installItsyName(root, base, base, original, oldHash, original); err != nil {
-			return err
-		}
-		if err := syncInstallation(root); err != nil {
-			return err
-		}
-		fmt.Fprintf(out, "ItsyKit %s is already up to date.\nUse itsy for all commands from now on.\n", current)
+		fmt.Fprintf(out, "ItsyKit %s is already up to date.\n", current)
 		return nil
 	}
 	name := "itsy-" + u.system + "-" + u.arch
@@ -262,11 +247,7 @@ func (u updater) run(ctx context.Context, current string, out io.Writer) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if base == "flea" {
-		if err := installItsyName(root, base, temp, candidateInfo, want, original); err != nil {
-			return err
-		}
-	} else if err := root.Rename(temp, base); err != nil {
+	if err := root.Rename(temp, base); err != nil {
 		return fmt.Errorf("could not replace the executable; the previous version is intact")
 	}
 	if err := syncInstallation(root); err != nil {
@@ -284,63 +265,6 @@ func syncInstallation(root *os.Root) error {
 	}
 	if err != nil {
 		return fmt.Errorf("CLI installed, but could not sync the installation directory: %w", err)
-	}
-	return nil
-}
-
-// installItsyName promotes an old regular flea installation without replacing
-// an independently installed itsy. A hard link keeps a runnable CLI at both
-// names if publishing the retired-command symlink fails partway through.
-func installItsyName(root *os.Root, base, source string, expected os.FileInfo, want string, original os.FileInfo) error {
-	if base != "flea" {
-		return nil
-	}
-	f, err := root.Open(source)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-	info, err := f.Stat()
-	if err != nil || !os.SameFile(expected, info) {
-		return fmt.Errorf("installed executable changed; run flea update again")
-	}
-	hash, err := fileHash(f)
-	if err != nil || hash != want {
-		return fmt.Errorf("installed executable changed; run flea update again")
-	}
-	if err := root.Link(source, "itsy"); err != nil {
-		if !os.IsExist(err) {
-			return fmt.Errorf("could not install the itsy command: %w", err)
-		}
-		previous, statErr := root.Lstat("itsy")
-		if statErr != nil || !previous.Mode().IsRegular() || !os.SameFile(original, previous) {
-			return fmt.Errorf("itsy changed during installation; no existing command was replaced")
-		}
-		if source != base {
-			if err := root.Rename(source, "itsy"); err != nil {
-				return fmt.Errorf("could not update itsy: %w", err)
-			}
-		}
-	}
-	canonical, err := root.Lstat("itsy")
-	if err != nil || !canonical.Mode().IsRegular() || !os.SameFile(expected, canonical) {
-		return fmt.Errorf("itsy changed during installation; no existing command was replaced")
-	}
-	var token [16]byte
-	if _, err := rand.Read(token[:]); err != nil {
-		return err
-	}
-	alias := ".itsy-alias-" + hex.EncodeToString(token[:])
-	if err := root.Symlink("itsy", alias); err != nil {
-		return fmt.Errorf("itsy is installed, but could not prepare the retired flea command: %w", err)
-	}
-	defer root.Remove(alias)
-	now, err := root.Lstat(base)
-	if err != nil || !os.SameFile(original, now) {
-		return fmt.Errorf("itsy is installed, but flea changed during installation; it was not replaced")
-	}
-	if err := root.Rename(alias, base); err != nil {
-		return fmt.Errorf("itsy is installed, but could not replace the retired flea command: %w", err)
 	}
 	return nil
 }

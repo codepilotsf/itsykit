@@ -5,4 +5,4 @@ package release
 //
 // 30 removes page CMS content and retains Blog posts and cover media.
 // Older servers cannot load new sites; matching clients/servers are required.
-const Protocol = "FLEA_DEPLOY=30"
+const Protocol = "ITSY_DEPLOY=30"

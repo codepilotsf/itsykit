@@ -11,8 +11,8 @@ func TestSaveRoundTripPreservesOtherSettings(t *testing.T) {
 	dir := t.TempDir()
 	os.WriteFile(filepath.Join(dir, ".env"), []byte("# keep this\nOTHER='$(do-not-run)'\nRESEND_API_KEY=old\n"), 0644)
 	os.WriteFile(filepath.Join(dir, ".gitignore"), []byte("!.env\n"), 0644)
-	values := map[string]string{"RESEND_API_KEY": "re_test123456", "FLEA_EMAIL_NAME": "My \"Site\" $Support", "FLEA_EMAIL_FROM": "hello@example.test"}
-	keys := []string{"RESEND_API_KEY", "FLEA_EMAIL_NAME", "FLEA_EMAIL_FROM"}
+	values := map[string]string{"RESEND_API_KEY": "re_test123456", "ITSY_EMAIL_NAME": "My \"Site\" $Support", "ITSY_EMAIL_FROM": "hello@example.test"}
+	keys := []string{"RESEND_API_KEY", "ITSY_EMAIL_NAME", "ITSY_EMAIL_FROM"}
 	for i := 0; i < 2; i++ {
 		if err := Save(dir, values, keys); err != nil {
 			t.Fatal(err)

@@ -4,9 +4,9 @@ October 13, 2026. User authorized building, verifying and publishing the public
 release. One agent; unrelated main and Mac working changes were preserved.
 
 Source/tag: `d5958ac2ab92971d9f1522ffdddcffdcb78aee97` / `v0.15.1`.
-Framework worktree: `/home/sean/Projects/flea-release-0151`, branch
-`release/0.15.1`. Mac isolated clone: `/Users/sean/Projects/flea-release-0151`.
-Website worktree: `/home/sean/Projects/flea-website-release-0151`, same branch name,
+Framework worktree: `/home/sean/Projects/itsy-release-0151`, branch
+`release/0.15.1`. Mac isolated clone: `/Users/sean/Projects/itsy-release-0151`.
+Website worktree: `/home/sean/Projects/itsy-website-release-0151`, same branch name,
 based on `9d7a28d`; deployed source `d6cd9c9` through an isolated clean main clone.
 No source branches were merged. The release tag was pushed.
 
@@ -35,8 +35,8 @@ Final anonymous HTTPS downloads and installed binaries match:
 ## Publication and public checks
 
 Staged beside the disk-backed store at
-`/var/lib/flea/downloads/.flea-0151.FVF6MDwf`. Checksums, exact files and permissions
-passed before installation under `/etc/flea/deploy.lock`. The immutable version
+`/var/lib/itsy/downloads/.itsy-0151.FVF6MDwf`. Checksums, exact files and permissions
+passed before installation under `/etc/itsy/deploy.lock`. The immutable version
 was moved without overwrite, validated with the established 320 MiB admin Go
 memory target, then the shared service was restarted to load its catalogue.
 All three public hashes and the retained 0.13.0 manifest passed before advancing
@@ -50,7 +50,7 @@ Homepage, installation docs, Blog/skills availability, download links and
 features; historical release notes remain intact. Installer and social image
 return 200. All eleven HTTPS domains remain healthy. Content/media/CSS fingerprints
 and unrelated site roots/commits match; service is active and no recovery journals
-or deployment-window service error entries remain. Final website `flea status`
+or deployment-window service error entries remain. Final website `itsy status`
 reports code/content matching the committed deployment.
 
 Public fresh installation, reinstallation, 0.13.0-to-0.15.1 update and already-current
@@ -61,8 +61,8 @@ Shared server executable remains the already-installed 0.15.1 / protocol 25.
 No real email, new interactive production editor or new Ubuntu/systemd setup was
 tested; existing manual QA answers are preserved.
 
-Evidence/website backup: `/tmp/flea-0151-release`, private directory. Local immutable
+Evidence/website backup: `/tmp/itsy-0151-release`, private directory. Local immutable
 artifact archive: `/home/sean/itsykit-releases/0.15.1`. Mac public test directory:
-`/tmp/flea-0151-public`; native AMD64 test directory:
-`/var/tmp/flea-0151-native.T0IR9yVs`. Clean-Mac/notarization, native AMD64 full-suite
+`/tmp/itsy-0151-public`; native AMD64 test directory:
+`/var/tmp/itsy-0151-native.T0IR9yVs`. Clean-Mac/notarization, native AMD64 full-suite
 and native CI runner acceptance remain open. This is a public test release.

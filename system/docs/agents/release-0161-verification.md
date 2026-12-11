@@ -2,14 +2,14 @@
 
 October 18, 2026. Sean authorized committing and releasing the literal-brace fix,
 updating the Mac installation and the shared server. The original checkout at
-`/Users/sean/Projects/flea` is based on 0.10.0 with unrelated uncommitted work;
-it is preserved. The release worktree is `/Users/sean/Projects/flea-release-0.16.1`,
+`/Users/sean/Projects/itsy` is based on 0.10.0 with unrelated uncommitted work;
+it is preserved. The release worktree is `/Users/sean/Projects/itsy-release-0.16.1`,
 branch `release/0.16.1`, based on immutable 0.16.0 tag `1c85aae`.
 Unreleased modular skill changes on main are excluded from this patch release.
 
 ## Scope
 
-A shared lexical scanner distinguishes exact Flea commands and paths from
+A shared lexical scanner distinguishes exact ItsyKit commands and paths from
 literal brace groups in compiler and rich/media/multisnip detection. Original
 source is rendered with Go contextual escaping. Sanitized content stays data;
 no Impeccable code, parameter format or workflow changes are included.
@@ -28,9 +28,9 @@ metadata. Mac ad-hoc signature verification passed; clean-Mac/notarization remai
 Public hashes:
 
 ```text
-8191404446e6025408b0e23f7bf84b740bc2d475a22164418b015635deee2390  flea-darwin-arm64
-d3162dab92e5e3376cb93aaa4f0aad0b8fc2d36ddb320d45424df02d80fe8199  flea-linux-amd64
-37443e9b9c5e24f58fece7d2185d2d38bccad6e1e62eb190d121863f53de4bc5  flea-linux-arm64
+8191404446e6025408b0e23f7bf84b740bc2d475a22164418b015635deee2390  itsy-darwin-arm64
+d3162dab92e5e3376cb93aaa4f0aad0b8fc2d36ddb320d45424df02d80fe8199  itsy-linux-amd64
+37443e9b9c5e24f58fece7d2185d2d38bccad6e1e62eb190d121863f53de4bc5  itsy-linux-arm64
 ```
 
 Actual artifact smoke passed new/status, canonical minimal starter comparison,
@@ -43,14 +43,14 @@ helper/dev processes stopped. Impeccable and site design remain unchanged.
 Public HTTPS downloads and manifest match the immutable local archive at
 `/Users/sean/itsykit-releases/0.16.1`. Fresh installation, reinstallation,
 0.16.0-to-0.16.1 updates and already-current checks passed on all three platforms.
-Normal Mac `/Users/sean/.local/bin/flea` and Linux `/home/sean/.local/bin/flea`
+Normal Mac `/Users/sean/.local/bin/itsy` and Linux `/home/sean/.local/bin/itsy`
 were updated using the public updater, with version and hash verified.
 
-Supported `flea update-server` updated root@itsykit.dev's shared server from
+Supported `itsy update-server` updated root@itsykit.dev's shared server from
 0.15.1 to 0.16.1 / protocol 25. Service active, no recovery journal. The existing
 320 MiB admin/service memory target and swap policy were preserved. All 18
 configured HTTPS hosts return 200. Content hashes, TLS and downloads mappings
-match baseline; only Flea marketing site's release roots changed on deployment.
+match baseline; only ItsyKit marketing site's release roots changed on deployment.
 Private pre-update website backup:
 `/Users/sean/itsykit-backups/itsykit-before-0.16.1-20261018.tar.gz`.
 

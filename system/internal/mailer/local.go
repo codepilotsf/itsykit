@@ -18,5 +18,5 @@ func LocalSettings(directory string) (Settings, error) {
 		}
 		return values[key]
 	}
-	return Settings{APIKey: get("RESEND_API_KEY"), From: get("FLEA_EMAIL_FROM"), Name: get("FLEA_EMAIL_NAME")}, nil
+	return Settings{APIKey: get("RESEND_API_KEY"), From: get("ITSY_EMAIL_FROM"), Name: get("ITSY_EMAIL_NAME")}, nil
 }

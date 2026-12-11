@@ -11,7 +11,7 @@ Contact is bundled and disabled until configured. Merge into the selected config
 preserving other fields and using an approved recipient:
 
 ```json
-{"apps":{"contact":{"mount":"/contact","email":{"to":"owner@example.com"}}}}
+{"apps":{"contact":{"path":"/contact","email":{"to":"owner@example.com"}}}}
 ```
 
 Provide `site/contact/index.html` and `site/contact/thank-you.html`, or the
@@ -28,8 +28,7 @@ feedback through `contact.invalid.name/email/message`, operational failure throu
 `contact.error`, and optional thank-you feedback through `contact.flash.notice`.
 Validation returns 422 with preserved inputs; success redirects to the mount's
 `thank-you`. Messages are emailed, not stored or queued. Visitor email is Reply-To,
-never the sender or recipient. Old top-level `contact` config and `/_flea/contact`
-are not aliases; the rename does not add new routes such as `/_itsy/contact`.
+never the sender or recipient. Configure Contact under `apps.contact` with `path` and `email`.
 
 Private `mailers/*.email.html` and `*.email.txt` use escaped `app.*` and `email.*`
 values; the HTML layout uses `{slot}`. Recipients, subjects and senders are outside
@@ -62,14 +61,14 @@ templates and their version controls.
 ## Blog
 
 Blog is an optional built-in content app, not a child executable. Merge
-`{"apps":{"blog":{"mount":"/blog"}}}` and use private
+`{"apps":{"blog":{"path":"/blog"}}}` and use private
 `site/blog/_index.html` and `_post.html`; no ordinary route/assets may occupy its
 subtree. Admin templates use `/admin/blog` and `/admin/blog/edit`. Older sites may
 need missing templates/CSS from a disposable matching-version site; preserve the
 custom layout instead of resetting it.
 
 Posts live in the optional top-level `blog` array in the selected
-`itsy/snips.json` or legacy `flea/snips.json`. Its only other optional top-level
+`itsy/snips.json`. Its only other optional top-level
 field is `media`; `{}` is valid empty storage. Preserve existing posts/photos.
 A BlogPost has `id`, `title`, `slug`, `excerpt`, sanitized rich `body`, `status`
 (`draft`/`published`), optional `published_at` and `cover`. Post IDs are ten
@@ -112,28 +111,44 @@ resolution; see [operations](compatibility-operations.md).
 Comments, taxonomy, search, scheduling, revisions and inline body images remain
 planned. Authoring instructions do not authorize live publication.
 
-## Custom managed apps
+## Custom apps (local binaries and external HTTP services)
 
-Custom local packages and app-owned sessions are implemented. Read the installed
-app guide, or `system/docs/apps.md` in an available framework checkout, before
-building/registering one. Register `apps.<name>` with a mount and a page there;
-place a validated `app.json` and native platform executables in
-`itsy/apps/<name>/`. The manifest declares exactly `name`, `version`, `protocol: 2`
-and an `executable` platform-to-basename map. Only declared regular files are
-packaged; no symlinks, arbitrary commands, downloads or registry installation.
-Site validation checks packages without starting processes; dev/host supervise
-and handshake with the local child. This confinement is not an OS sandbox.
+Custom local one-shot binaries, external HTTP services and app-owned sessions
+are implemented under ItsyKit App Protocol 3. Read the installed app guide, or
+`system/docs/apps.md` in an available framework checkout, before building or
+registering one.
+
+- **Configuration (`path` and `source`):** Register `apps.<name>` with `path`
+  (public URL path with a template page there) and `source`. `source` is either
+  a single string or a JSON object mapping environment names (`"dev"`,
+  `"staging"`, `"qa"`, `"production"`, etc.) to strings. `itsy dev` resolves
+  `"dev"`; a deployed site resolves its `deploy.branches.<branch>.env` (default
+  `"production"`).
+- **Local one-shot binary (when `source` resolves to a package name):** Place a
+  validated `app.json` (`name`, `version`, `protocol: 3`, `executable`
+  platform-to-basename map) and native platform executables in
+  `itsy/apps/<package>/`. Only declared regular files are packaged; no symlinks,
+  hardlinks, arbitrary commands, downloads or registry installation. ItsyKit
+  freezes the verified binary at startup, scopes private storage by `<name>`,
+  and executes it per request via `stdin`/`stdout` JSON (no idle daemon or open
+  port). This confinement is not an OS sandbox.
+- **External HTTP service (when `source` resolves to an origin URL):** Use a
+  bare origin (`https://` or explicit loopback `http://127.0.0.1:...` /
+  `http://[::1]:...`). Keep bearer tokens in `ITSY_APP_TOKEN_<UPPERCASE_NAME>`
+  in the environment (or `.env` in dev), never in `itsy.config.json`. The
+  service must authenticate `Authorization: Bearer <token>`, answer
+  `GET /_itsy/handshake` with `{"name":<name>,"version":<ver>,"protocol":3}`,
+  and accept/return JSON.
 
 App output uses escaped `<name>.data.*`, `.invalid.*`, `.error` and `.flash.*`
 values, never template source. Preserve reserved-name restrictions, including
 `snip` and `media`; removing the page CMS does not free those namespaces.
-Preserve bearer authentication, exact Origin, visitor CSRF and the separate
-app-session boundary. App sessions never grant admin access. The app owns session expiry/revocation and private storage, which
+Preserve exact Origin, visitor CSRF and the separate app-session boundary
+(`X-Itsy-Session` header for HTTP services, `req.Session` for local binaries,
+`__Host-itsy-session-<app>` production cookies). App sessions never grant admin
+access. The app owns session expiry/revocation and private storage, which
 survives release changes but is excluded from site backups. Arrange a separate
 backup when needed; do not put app data in releases or public assets.
 
-The app wire protocol remains 2 with `/_flea/handshake`, `X-Flea-Session` and
-`__Host-flea-session-<app>` cookies. Do not mechanically rename these to Itsy,
-even where website examples do. Remote services, `url`/port registration,
-config-declared public read routes, a public SDK and framework-provided databases,
-storage helpers or uploads remain unsupported.
+Package registries, automatic downloads, a public SDK and framework-provided
+databases, storage helpers or uploads remain unsupported.

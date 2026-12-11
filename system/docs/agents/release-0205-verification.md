@@ -1,6 +1,6 @@
 # ItsyKit 0.20.5 verification
 
-Published November 9, 2026 after approval of the navy filled flea on a light
+Published November 9, 2026 after approval of the navy filled itsy on a light
 background, including the explicit request to restore the website's light header.
 Primary logos, icons, starter/framework branding and development diagnostics use
 navy `#142b43`. Icons use fixed light `#f5f9ff` backgrounds in all browser themes.
@@ -29,8 +29,8 @@ parity, status, overwrite refusal, fresh install/reinstall, update from 0.20.4
 and already-current checks. Normal Kirin/Mac CLIs match the public manifest:
 
 ```text
-c3870e6d1605da19674fd8ea84a5d795fa9b5703b8a9118f57e31b59f3a7ef34  flea-darwin-arm64
-6be769f644468f56af9189432facb75b3fb896de463dbf73827357b808f26dbb  flea-linux-amd64
+c3870e6d1605da19674fd8ea84a5d795fa9b5703b8a9118f57e31b59f3a7ef34  itsy-darwin-arm64
+6be769f644468f56af9189432facb75b3fb896de463dbf73827357b808f26dbb  itsy-linux-amd64
 ```
 
 The immutable catalogue was validated and made live before advancing the channel.

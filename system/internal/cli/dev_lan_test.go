@@ -22,7 +22,7 @@ import (
 // Only email delivery is captured; authentication and publication are unchanged.
 func TestLANDevWorkflow(t *testing.T) {
 	t.Setenv("RESEND_API_KEY", "")
-	t.Setenv("FLEA_EMAIL_FROM", "")
+	t.Setenv("ITSY_EMAIL_FROM", "")
 	root := filepath.Join(t.TempDir(), "site")
 	if err := createSite(root, true); err != nil {
 		t.Fatal(err)
@@ -84,7 +84,7 @@ func TestLANDevWorkflow(t *testing.T) {
 		t.Fatal("LAN context bypassed production contact HTTPS")
 	}
 	w := req("GET", "/admin", nil, nil)
-	login := cookie(w, "flea_dev_login")
+	login := cookie(w, "itsy_dev_login")
 	w = req("POST", "/admin/code", url.Values{"csrf": {login.Value}, "email": {"owner@example.test"}}, login)
 	if w.Code != 200 {
 		t.Fatal(w.Code, w.Body.String())
@@ -100,7 +100,7 @@ func TestLANDevWorkflow(t *testing.T) {
 	if w.Code != 303 {
 		t.Fatal(w.Code, w.Body.String())
 	}
-	session := cookie(w, "flea_dev_session")
+	session := cookie(w, "itsy_dev_session")
 	if session.Secure || !session.HttpOnly || session.SameSite != http.SameSiteStrictMode {
 		t.Fatal("unexpected dev cookie policy")
 	}
@@ -128,14 +128,14 @@ func TestLANDevWorkflow(t *testing.T) {
 			t.Fatal("missing contact preview")
 		}
 	}
-	before := req("GET", "/_flea/reload", nil, nil).Body.String()
+	before := req("GET", "/_itsy/reload", nil, nil).Body.String()
 	if err := os.WriteFile(filepath.Join(root, "site/test.html"), []byte("<p>LAN reload test</p>"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	if err := public.Reload(root); err != nil {
 		t.Fatal(err)
 	}
-	if w := req("GET", "/_flea/reload", nil, nil); w.Code != 200 || w.Body.String() == before {
+	if w := req("GET", "/_itsy/reload", nil, nil); w.Code != 200 || w.Body.String() == before {
 		t.Fatal("reload revision did not change")
 	}
 	if w := req("POST", "/", nil, nil); w.Code != 405 || !strings.Contains(w.Body.String(), "Check the form") {

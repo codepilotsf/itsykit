@@ -4,44 +4,24 @@ Use the site's installed docs and command-specific `itsy <command> --help`.
 This is site authoring guidance, not permission to install software, change
 access, deploy, restore data or upgrade a shared server.
 
-## Naming transition
+## CLI, server and site layout
 
-The CLI is `itsy`. In the renamed binary, every `flea` invocation prints the
-rename notice and exits with usage status 2, except exact `flea update`. That
-exception verifies the update and installs `itsy` beside the old command, even
-when already current; it refuses to replace an unrelated existing `itsy`.
-Already released Flea binaries need two `flea update` runs: the first installs
-the renamed binary under the old name, the second installs `itsy`. Alternatively
-use the current installer at `https://itsyweb.dev/install.sh`.
+The CLI is `itsy`. The installer puts `itsy` in `~/.local/bin` (or `ITSY_INSTALL_DIR`).
+Sites use `itsy.config.json`, `itsy/` and `<!-- itsy` layout settings.
 
-The installer puts `itsy` in `~/.local/bin` and retains a relative `flea` symlink
-for the notice/update exception. `ITSY_INSTALL_DIR` selects another install
-directory; existing `FLEA_INSTALL_DIR` remains supported. A narrow read-only
-`.flea-update-* version` candidate probe preserves the legacy updater probe string for
-released updaters. This is not a working `flea version` alias.
+Managed servers use `/usr/local/bin/itsy-server`, service/account `itsy`,
+`/etc/itsy`, `/var/lib/itsy`, health path `/_itsy/health`, `.itsy-install.lock`,
+`itsy-sync` baselines and deployment protocol 30 (`ITSY_DEPLOY=30`). Canonical
+release URLs use `https://itsykit.dev/releases/` and `itsy-*` artifacts.
 
-New sites use `itsy.config.json`, `itsy/` and `<!-- itsy` layout settings. Existing
-`.flea.config.json`, `flea/` and `<!-- flea` settings are supported without
-conversion. Select config and directory independently, preferring Itsy when
-present; a missing child in `itsy/` does not fall back to `flea/`. Invalid current
-paths must fail validation, not fall back. Writes, sessions, media and pull keep
-the selected paths. This naming support does not restore retired template syntax,
-extensionless config, old Contact config or removed theme features.
+App protocol is version 3 (`/_itsy/handshake`, `X-Itsy-Session`,
+`__Host-itsy-session-<app>`). Optional top-level `basic_auth` in
+`itsy.config.json` gates a site per environment (`"dev"` in `itsy dev`;
+`deploy.branches.<branch>.env` defaulting to `"production"` on the server)
+across pages, assets, apps, and `/admin` while leaving `/_itsy/health` and ACME
+challenges accessible.
 
-Preserve server binary `/usr/local/bin/flea-server`, service/account `flea`,
-`/etc/flea`, `/var/lib/flea`, health path `/_flea/health`, protocol identifiers,
-cookies and locks. Keep `.flea-install.lock`, development
-locks, `flea-sync` baselines and recovery names; do not rename private state.
-Canonical release URLs use `https://itsyweb.dev/releases/` and `itsy-*` artifacts;
-legacy release URLs and `flea-*` artifact aliases remain for released updaters.
-
-The page-CMS removal contract requires ItsyWeb 0.22.0 or newer and protocol 30
-(`FLEA_DEPLOY=30`). Public 0.21.0 uses protocol 29 and does not contain this
-contract. Earlier feature minimums (host indexing 27, SEO/redirects 28, naming
-29) do not relax this requirement. App protocol remains 2. Existing page-CMS
-sites need an explicitly approved conversion with verified backups before a
-shared-server upgrade; the upgrade validates installed sites and does not convert
-them. A local commit/build authorizes no release, deployment or shared-server
+A local commit/build authorizes no release, deployment or shared-server
 upgrade. `itsy update` updates only
 the local CLI/bundled servers; `itsy update-server` explicitly upgrades the saved
 branch's server executable after confirmation, briefly affecting every hosted
@@ -98,7 +78,7 @@ preserving the local summary; ordinary differences exit 0.
 
 Rollback, backup/restore and executable-only server upgrades are implemented.
 `itsy rollback --list` lists retained code releases; rollback keeps current live
-content and selects the earlier code/CSS. `itsy backup ../site.flea-backup`
+content and selects the earlier code/CSS. `itsy backup ../site.itsy-backup`
 writes a new private archive outside the site; the suffix is not a rename mandate.
 Backups include code/config/live content/media, excluding deploy settings,
 credentials, certificates, sessions, host indexing and custom-app storage.

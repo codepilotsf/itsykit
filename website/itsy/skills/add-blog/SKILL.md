@@ -22,7 +22,7 @@ removal candidate, requiring matching protocol-30 CLI/server support. The public
 Merge this fragment into `itsy.config.json`, preserving all other fields:
 
 ```json
-{"apps":{"blog":{"mount":"/blog"}}}
+{"apps":{"blog":{"path":"/blog"}}}
 ```
 
 Use an existing configured mount when present. Blog owns its entire URL subtree:

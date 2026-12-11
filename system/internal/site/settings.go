@@ -7,7 +7,7 @@ import (
 )
 
 // pageSettings is deliberately a small key:value format, not YAML. Only a
-// leading itsy (or legacy flea) comment is metadata; ordinary comments remain inert.
+// leading itsy comment is metadata; ordinary comments remain inert.
 type pageConfig struct{ Layout, Title, Description string }
 
 func pageSettings(file, source string) (body string, settingsValue pageConfig, err error) {
@@ -79,10 +79,9 @@ func pageSettings(file, source string) (body string, settingsValue pageConfig, e
 }
 
 func settingsCommentPrefix(source string) string {
-	for _, prefix := range []string{"<!-- itsy", "<!-- flea"} {
-		if strings.HasPrefix(source, prefix+"\n") || strings.HasPrefix(source, prefix+"\r\n") {
-			return prefix
-		}
+	const prefix = "<!-- itsy"
+	if strings.HasPrefix(source, prefix+"\n") || strings.HasPrefix(source, prefix+"\r\n") {
+		return prefix
 	}
 	return ""
 }

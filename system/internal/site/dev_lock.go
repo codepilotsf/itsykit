@@ -23,7 +23,7 @@ func LockDevelopment(root string) (func(), error) {
 		return nil, e
 	}
 	h := sha256.Sum256([]byte(absolute))
-	unlock, e := state.Lock(filepath.Join(os.TempDir(), "flea-dev-"+hex.EncodeToString(h[:])+".lock"))
+	unlock, e := state.Lock(filepath.Join(os.TempDir(), "itsy-dev-"+hex.EncodeToString(h[:])+".lock"))
 	if errors.Is(e, state.ErrBusy) {
 		return nil, ErrDevelopmentBusy
 	}

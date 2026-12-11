@@ -97,10 +97,10 @@ func (p *Project) seoPublicPage(route string) bool {
 		return false
 	}
 	for name, app := range p.Apps {
-		if route != app.Mount && !strings.HasPrefix(route, app.Mount+"/") {
+		if route != app.Path && !strings.HasPrefix(route, app.Path+"/") {
 			continue
 		}
-		return name == "blog" || (name == "contact" && route == app.Mount)
+		return name == "blog" || (name == "contact" && route == app.Path)
 	}
 	return true
 }
@@ -126,7 +126,7 @@ func (p *Project) loadSEO() error {
 		p.seoExcluded[route] = true
 	}
 	if app, ok := p.Apps["contact"]; ok {
-		p.seoExcluded[app.Mount+"/thank-you"] = true
+		p.seoExcluded[app.Path+"/thank-you"] = true
 	}
 	// An authored page or asset at either endpoint takes precedence. Do not
 	// overwrite, append to, buffer or reinterpret a custom discovery document.

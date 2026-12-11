@@ -5,19 +5,12 @@ Read this when the task touches this subsystem. Paths in prose and code are
 relative to the repository root unless stated otherwise.
 
 The product is ItsyKit and the command is `itsy`. Normal help, version, setup,
-update and diagnostic output use ItsyKit. Invoking the retired name `flea` prints the rename notice
-and returns usage status 2 without dispatching. Only exact `flea update` remains
-active: show the prominent rename notice, verify the update and install `itsy`,
-even when already current. A private `.flea-update-* version` probe retains the
-exact old version response required by released updaters; it performs no writes.
-Released `.itsy-update-* version` probes similarly retain their historical label.
-New updater candidates use `.itsykit-update-*` and verify `ItsyKit <version>`.
-See [installation](../installation.md) for the two-step path from old binaries.
+update and diagnostic output use ItsyKit. Released `.itsy-update-* version` probes
+retain their historical label; new updater candidates use `.itsykit-update-*` and
+verify `ItsyKit <version>`.
 
-New sites use `itsy.config.json` and `itsy/`. Existing `.flea.config.json`
-and `flea/` remain supported, with the current name preferred when present.
-Writes preserve the selected spelling; no migration or prompt is needed.
-Protocol 29 keeps older servers from accepting a new layout they cannot load.
+Sites use `itsy.config.json` and `itsy/`. Protocol 30 (`ITSY_DEPLOY=30`) is used
+for server administration and deployment.
 
 Core commands include `itsy new <directory>`, `itsy status`,
 `itsy dev [-port 3000]`, `itsy setup`, `itsy version`,
@@ -138,22 +131,31 @@ canonical markup, immutable snapshots, pinned asset streaming and outer host
 indexing enforcement. Read [SEO](../seo.md) for route eligibility, limits and the
 separate production-origin and host-policy boundaries.
 
-Mini apps use internal/appapi and internal/formguard. The included Contact app
-is publicly mounted by apps.contact and launched only during actual dev/host
-startup, never Project loading or status. The developer-facing contract is
-docs/apps.md; see apps/contact/README.md for the included app.
-internal/appmanager supervises children; internal/appruntime implements the
-child transport; internal/appbundle packages the target-specific Contact
-executable. Custom apps are site-local managed executables confined to
-itsy/apps/<name>/. Keep credentials in inherited pipes and an already-bound
-listener handoff. Never pass provider environment to children. Preserve
-parent-liveness cleanup, bounded restarts and per-site process isolation; this is
-not an OS sandbox.
+Mini apps use internal/appapi (protocol 3) and internal/formguard. The included
+Contact app is publicly mounted by apps.contact and prepared only during actual
+dev/host startup, never Project loading or status. The developer-facing contract
+is docs/apps.md; see apps/contact/README.md for the included app.
+internal/appmanager executes one-shot local binaries and manages authenticated
+external HTTP clients; internal/appruntime implements Contact's stdin/stdout
+runner; internal/appbundle packages the target-specific Contact executable.
+Custom apps configure apps.<name>.path and apps.<name>.source (a single string
+or a map of environment name -> string). Itsy dev resolves "dev"; deployed sites
+resolve their per-site env from deploy.branches.<branch>.env (stored in
+server.json site_envs, defaulting to "production"). When source resolves to a
+package name, ItsyKit loads itsy/apps/<package>/, freezes it at startup, scopes
+private storage by the site app key (<runtime>/apps/<name>/), and executes it
+per request over stdin/stdout JSON with LANG=C only, discarded stderr,
+process-group kill on timeout/overflow, and zero idle daemons or ports. Never
+pass provider environment to child binaries; this is not an OS sandbox.
+When source resolves to an HTTP/HTTPS origin (bare HTTPS or explicit loopback
+IP), ItsyKit authenticates with Bearer tokens from
+ITSY_APP_TOKEN_<UPPERCASE_NAME> and verifies GET /_itsy/handshake lazily on
+request and after transport errors. Production never reads .env.
 Contact is bundled; Optional Blog uses the built-in content snapshot/editor.
-Custom managed packages are configurable; remote or registry-based registration
-remains unsupported. App-owned sessions ride a separate per-site/per-app cookie
-and the X-Flea-Session header; validate them strictly and never let an app session
-grant admin access.
+App-owned sessions ride a separate per-site/per-app cookie
+(__Host-itsy-session-<app> in production) plus req.Session (local binaries) or
+X-Itsy-Session (external HTTP services); validate them strictly and never let an
+app session grant admin access.
 Never forward browser cookies or Authorization as service credentials. Keep
 upstream redirects and POST retries disabled, response/deadline/concurrency
 bounds enforced, and app values request-local. Anonymous form cookies are signed,
@@ -163,16 +165,18 @@ inside Projects, logs or archives. Full restart invalidates forms. Only an
 actually evaluated `{csrf}` may issue a cookie after a successful render.
 
 Contact validation lives in apps/contact. internal/contact provides its narrow
-site-bound email capability, with a separate bearer token and an exact single-use
-reservation for the admitted submission. Recipients and optional email.from come
-from apps.contact.email, never request data. Visitor email is Reply-To only.
+site-bound email capability, enforced directly in ItsyKit after Contact returns
+a validated declarative email intent matching the single-use reservation for the
+admitted submission. Custom binaries and external HTTP apps cannot use the email
+capability. Recipients and optional email.from come from apps.contact.email,
+never request data. Visitor email is Reply-To only.
 Aliases share limits; distinct roots cannot share content files, including hardlinks.
 Keep exact Origin/CSRF, production HTTPS, bounded bodies, site/IP limits and the
 shared server budget. Private HTML/text mailers use mailer.Sender, including dev
 preview. Do not store submissions or queue work. No old route/config aliases.
 
-Contact GET/HEAD renders the form or thank-you page without an upstream read;
-POST at the mount invokes the service. Redirects must remain under the mount.
+Contact GET/HEAD renders the form or thank-you page without executing the binary;
+POST at the mount invokes Contact. Redirects must remain under the mount.
 Flash is bounded (256 entries/site, five-minute expiry), visitor/host/app/route
 bound, and consumed only after a successful GET render. HEAD, assets, failed
 renders and other pages cannot consume it. Changed app settings require restart;
@@ -197,6 +201,13 @@ queries unless the destination supplies one (including an explicit empty `?`).
 Never redirect POST/mutations or serve a stale map after a failed reload. Query-
 specific and wildcard matching are unsupported. Protocol 28 prevents deployment
 to older servers that would silently ignore the rules. See README.md for syntax.
+
+Optional `basic_auth` in `itsy.config.json` maps environment names to
+`{"username": "...", "password": "..."}`. It uses the same active environment as
+app sources (`"dev"` in `itsy dev`; `site_envs` / default `"production"` on the
+server). When active, `site.Server.RequireBasicAuth` enforces constant-time HTTP
+Basic Auth across pages, assets, mounted apps, and `/admin`, while `/_itsy/health`
+and ACME HTTP-01 challenges remain unblocked.
 
 Files and directories beginning with `_` or `.` are private. Preserve URL
 validation, confined reads, symlink rejection, and immutable asset snapshots.

@@ -1,10 +1,8 @@
 # ItsyKit
 
-New sites use `itsy.config.json`, `itsy/`, and `<!-- itsy` page settings.
-Existing `.flea.config.json`, `flea/`, and `<!-- flea` projects remain supported
-without conversion. Keep using an existing site's selected files rather than
-creating a second layout. This runtime requires server protocol 30;
-run `itsy update-server` explicitly before deploying to an older server.
+Sites use `itsy.config.json`, `itsy/`, and `<!-- itsy` page settings.
+This runtime requires server protocol 30; run `itsy update-server` explicitly
+before deploying to an older server.
 
 Build pages with HTML, style them with CSS, and optionally manage Blog posts in the admin editor. ItsyKit builds the server, and serves multiple sites with HTTPS directly.
 
@@ -53,7 +51,7 @@ this feature; arrange the framework upgrade separately from website deployment.
 
 ### 1. Start the development server
 
-With the `flea` command installed, run this from your site folder:
+With the `itsy` command installed, run this from your site folder:
 
 ```sh
 itsy dev
@@ -284,7 +282,7 @@ layout: /custom.layout.html
 Each value is single-line plain text, without surrounding quotation marks. Split
 at the first colon; later colons and braces stay literal. `layout` is optional and
 must name an existing site-relative private `*.layout.html` file. The existing
-`<!-- flea` spelling is also supported. Unknown and duplicate settings fail
+Unknown and duplicate settings fail
 validation, including duplicate empty values. This is not YAML.
 
 `{page.title}` and `{page.description}` render with contextual escaping, for
@@ -391,7 +389,7 @@ Store ordinary assets under `site/` and reference their public URLs. Blog covers
 ### Contact forms
 
 The starter includes `site/contact/index.html` and `site/contact/thank-you.html`.
-Merge `"apps": {"contact": {"mount": "/contact", "email": {"to": "owner@example.com"}}}`
+Merge `"apps": {"contact": {"path": "/contact", "email": {"to": "owner@example.com"}}}`
 into `itsy.config.json`, preserving other settings. Local preview mode needs no
 provider credentials. For real delivery, configure email with `itsy email`.
 Restart dev after changing contact settings.
@@ -423,7 +421,7 @@ these templates.
 Preview a sample sign-in email without sending it:
 
 ```sh
-itsy email preview sign-in > /tmp/flea-email-preview.html
+itsy email preview sign-in > /tmp/itsy-email-preview.html
 ```
 
 Open the resulting file in your browser. Use `contact` instead of `sign-in` to
@@ -519,11 +517,11 @@ and explicit confirmation. Retained files are never pruned automatically.
 Before larger changes, create a backup at a new file path outside the site:
 
 ```sh
-itsy backup ../before-redesign.flea-backup
+itsy backup ../before-redesign.itsy-backup
 ```
 
 Use `itsy rollback --list` to see retained code releases. Rolling back code retains
-current admin content. `itsy restore ../before-redesign.flea-backup` restores
+current admin content. `itsy restore ../before-redesign.itsy-backup` restores
 backed-up content too and requires confirmation. Backups exclude credentials and
 sessions.
 
@@ -548,11 +546,11 @@ unrestricted raw HTML rendering are not currently supported.
 
 ## Optional Blog
 
-Merge `"blog": {"mount": "/blog"}` into the configuration’s `apps` object.
+Merge `"blog": {"path": "/blog"}` into the configuration’s `apps` object.
 The private `site/blog/_index.html` and `_post.html` templates supply the listing
 and posts. Sign in, then open `/admin/blog` for drafts, rich text, cover selection
 and explicit Publish/Unpublish. Posts use the top-level `blog` array in
 `itsy/snips.json`. Normal deploy preserves live posts; pull before publishing
 source edits with `--with-content`. Draft text is private; uploaded photos are public.
-See https://gitlab.codepilot.com/sean-schertell/flea/-/blob/main/docs/blog.md for
+See https://itsykit.dev/docs for
 the JSON/token contract.

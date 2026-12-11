@@ -16,9 +16,9 @@ import (
 // Headless checks CSS parsing and computed styles. Native transition lifecycle
 // is checked with real link clicks in a visible browser, not --dump-dom.
 func TestNavigationStylesBrowser(t *testing.T) {
-	browser := os.Getenv("FLEA_TEST_BROWSER")
+	browser := os.Getenv("ITSY_TEST_BROWSER")
 	if browser == "" {
-		t.Skip("set FLEA_TEST_BROWSER to a Chromium executable")
+		t.Skip("set ITSY_TEST_BROWSER to a Chromium executable")
 	}
 	root := fixture(t)
 	css, err := templates.Files.ReadFile("site/css/navigation.css")
@@ -46,9 +46,9 @@ func TestNavigationStylesBrowser(t *testing.T) {
 }
 
 func TestDevErrorBrowser(t *testing.T) {
-	browser := os.Getenv("FLEA_TEST_BROWSER")
+	browser := os.Getenv("ITSY_TEST_BROWSER")
 	if browser == "" {
-		t.Skip("set FLEA_TEST_BROWSER to a Chromium executable")
+		t.Skip("set ITSY_TEST_BROWSER to a Chromium executable")
 	}
 	root := fixture(t)
 	s := NewServer(mustLoad(t, root))
@@ -60,12 +60,12 @@ func TestDevErrorBrowser(t *testing.T) {
 	defer server.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
 	defer cancel()
-	viewport := os.Getenv("FLEA_TEST_VIEWPORT")
+	viewport := os.Getenv("ITSY_TEST_VIEWPORT")
 	if viewport == "" {
 		viewport = "1280,1000"
 	}
 	args := []string{"--headless", "--disable-gpu", "--disable-background-networking", "--disable-component-update", "--no-first-run", "--no-default-browser-check", "--user-data-dir=" + t.TempDir(), "--window-size=" + viewport, "--dump-dom", "--virtual-time-budget=1200"}
-	if screenshot := os.Getenv("FLEA_TEST_SCREENSHOT"); screenshot != "" {
+	if screenshot := os.Getenv("ITSY_TEST_SCREENSHOT"); screenshot != "" {
 		args = append(args, "--screenshot="+screenshot)
 	}
 	cmd := exec.CommandContext(ctx, browser, append(args, server.URL)...)

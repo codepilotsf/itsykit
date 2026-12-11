@@ -47,7 +47,7 @@ func serverList(ctx context.Context, target string, in io.Reader, out, errOut io
 // fetchSites reads the server's read-only inventory. No local project or saved
 // deployment settings are involved.
 func fetchSites(ctx context.Context, r serverAdmin) ([]admin.SiteSummary, error) {
-	raw, err := captureAdmin(ctx, "/usr/local/bin/flea-server -list-sites", r.ssh, r.root)
+	raw, err := captureAdmin(ctx, "/usr/local/bin/itsy-server -list-sites", r.ssh, r.root)
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +81,7 @@ func serverRemove(ctx context.Context, target, name string, in io.Reader, out, e
 				return err
 			}
 		}
-		raw, err := captureAdmin(ctx, "/usr/local/bin/flea-server -site-info "+shellQuote(name), r.ssh, r.root)
+		raw, err := captureAdmin(ctx, "/usr/local/bin/itsy-server -site-info "+shellQuote(name), r.ssh, r.root)
 		if err != nil {
 			return err
 		}
@@ -100,7 +100,7 @@ func serverRemove(ctx context.Context, target, name string, in io.Reader, out, e
 		if answer != name {
 			return fmt.Errorf("cancelled; nothing changed")
 		}
-		command := "/usr/local/bin/flea-server -remove-site " + shellQuote(name) + " -expected-state " + shellQuote(info.State)
+		command := "/usr/local/bin/itsy-server -remove-site " + shellQuote(name) + " -expected-state " + shellQuote(info.State)
 		if !r.root {
 			command = "sudo -- " + command
 		}
@@ -172,7 +172,7 @@ func withServerAdmin(ctx context.Context, target string, in io.Reader, out, errO
 	if err != nil {
 		return err
 	}
-	dir, err := os.MkdirTemp("", "flea-server-")
+	dir, err := os.MkdirTemp("", "itsy-server-")
 	if err != nil {
 		return err
 	}
@@ -194,7 +194,7 @@ func withServerAdmin(ctx context.Context, target string, in io.Reader, out, errO
 		return run(ctx, command{name: "ssh", args: args, in: in, out: w, errOut: errOut})
 	}
 	var probeOutput bytes.Buffer
-	script := `set -eu; printf 'FLEA_UID=%s\n' "$(id -u)"; if test -x /usr/local/bin/flea-server; then /usr/local/bin/flea-server -protocol || printf 'FLEA_OUTDATED=1\n'; elif test -e /usr/local/bin/flea-server; then printf 'FLEA_OUTDATED=1\n'; else printf 'FLEA_MISSING=1\n'; fi`
+	script := `set -eu; printf 'ITSY_UID=%s\n' "$(id -u)"; if test -x /usr/local/bin/itsy-server; then /usr/local/bin/itsy-server -protocol || printf 'ITSY_OUTDATED=1\n'; elif test -e /usr/local/bin/itsy-server; then printf 'ITSY_OUTDATED=1\n'; else printf 'ITSY_MISSING=1\n'; fi`
 	if err = ssh(ctx, script, false, &probeOutput); err != nil {
 		if errors.Is(err, errHostKeyChanged) {
 			return err
@@ -202,13 +202,13 @@ func withServerAdmin(ctx context.Context, target string, in io.Reader, out, errO
 		return fmt.Errorf("Could not connect to or check %s.\n\nCheck your SSH username and key, then try again.", target)
 	}
 	raw := probeOutput.String()
-	if strings.Contains(raw, "FLEA_MISSING=1") {
+	if strings.Contains(raw, "ITSY_MISSING=1") {
 		return fmt.Errorf("ItsyKit isn't installed on %s.", target)
 	}
-	if strings.Contains(raw, "FLEA_OUTDATED=1") || !strings.Contains(raw, release.Protocol+"\n") {
+	if strings.Contains(raw, "ITSY_OUTDATED=1") || !strings.Contains(raw, release.Protocol+"\n") {
 		return fmt.Errorf("This server has an older or incomplete ItsyKit installation.\nUpdate the server before managing its sites; this command does not rewrite remote configuration by hand.")
 	}
-	root := strings.Contains(raw, "FLEA_UID=0\n")
+	root := strings.Contains(raw, "ITSY_UID=0\n")
 	return fn(serverAdmin{target: target, ssh: ssh, root: root})
 }
 

@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"itsy/internal/appapi"
 	"itsy/internal/host"
 	"itsy/internal/release"
 	"itsy/internal/site"
@@ -40,9 +41,20 @@ type Options struct {
 	DomainRedirects map[string]string
 	Branch          string
 	Commit          string
+	Env             string
+}
+
+func (o Options) EffectiveEnv() string {
+	if o.Env != "" {
+		return o.Env
+	}
+	return "production"
 }
 
 func (o Options) Validate() error {
+	if o.Env != "" && !appapi.ValidEnv(o.Env) {
+		return fmt.Errorf("deployment env %q must be lowercase letters, digits, hyphens or underscores", o.Env)
+	}
 	if o.Branch != "" && !regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`).MatchString(o.Commit) {
 		return fmt.Errorf("deployment requires a full Git commit ID")
 	}
@@ -99,8 +111,8 @@ type Manager struct {
 }
 
 func System() Manager {
-	return Manager{Progress: os.Stdout, ConfigPath: "/etc/flea/server.json", DataDir: "/var/lib/flea", Restart: func(ctx context.Context) error {
-		output, err := exec.CommandContext(ctx, "systemctl", "restart", "flea.service").CombinedOutput()
+	return Manager{Progress: os.Stdout, ConfigPath: "/etc/itsy/server.json", DataDir: "/var/lib/itsy", Restart: func(ctx context.Context) error {
+		output, err := exec.CommandContext(ctx, "systemctl", "restart", "itsy.service").CombinedOutput()
 		if err != nil {
 			return fmt.Errorf("restart: %w: %s", err, output)
 		}
@@ -155,7 +167,7 @@ func (m Manager) pending() string {
 }
 
 func atomicWrite(name string, data []byte, mode os.FileMode) error {
-	f, err := os.CreateTemp(filepath.Dir(name), ".flea-")
+	f, err := os.CreateTemp(filepath.Dir(name), ".itsy-")
 	if err != nil {
 		return err
 	}
@@ -199,7 +211,7 @@ func (m Manager) Apply(ctx context.Context, o Options) (string, error) {
 // applyLocked requires the cross-process deployment lock.
 func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 	if _, err := os.Lstat(m.pending()); !os.IsNotExist(err) {
-		return "", fmt.Errorf("unfinished deployment; run sudo flea-server -recover before retrying")
+		return "", fmt.Errorf("unfinished deployment; run sudo itsy-server -recover before retrying")
 	}
 	old, err := os.ReadFile(m.ConfigPath)
 	if err != nil {
@@ -215,6 +227,9 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 	}
 	if c.SiteBranches == nil {
 		c.SiteBranches = map[string]string{}
+	}
+	if c.SiteEnvs == nil {
+		c.SiteEnvs = map[string]string{}
 	}
 	if c.Commits == nil {
 		c.Commits = map[string]string{}
@@ -282,7 +297,7 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("extract release (retained at %s): %w", dest, err)
 		}
-		project, loadErr := site.Load(dest)
+		project, loadErr := site.LoadEnv(dest, o.EffectiveEnv())
 		if loadErr != nil {
 			return "", fmt.Errorf("invalid release %s: %w", dest, loadErr)
 		}
@@ -320,6 +335,13 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 		if o.Branch != "" {
 			c.SiteBranches[o.Name] = o.Branch
 			c.Commits[o.Name] = o.Commit
+		}
+		if o.Name != "" {
+			if o.Env != "" {
+				c.SiteEnvs[o.Name] = o.Env
+			} else {
+				delete(c.SiteEnvs, o.Name)
+			}
 		}
 	}
 	if !o.keepRouting {
@@ -424,7 +446,7 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 		recovery, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 		defer cancel()
 		if restoreErr := m.restore(recovery); restoreErr != nil {
-			return "", fmt.Errorf("activation failed: %w; recovery also failed: %v; run sudo flea-server -recover", err, restoreErr)
+			return "", fmt.Errorf("activation failed: %w; recovery also failed: %v; run sudo itsy-server -recover", err, restoreErr)
 		}
 		return "", fmt.Errorf("activation failed; previous configuration restored: %w", err)
 	}
@@ -435,7 +457,7 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 			e = atomicWrite(contentPath, data, 0644)
 		}
 		if e != nil {
-			return "", fmt.Errorf("release active, but flea cleanup failed; recovery journal retained: %w", e)
+			return "", fmt.Errorf("release active, but cleanup failed; recovery journal retained: %w", e)
 		}
 	}
 	if err = atomicWrite(filepath.Join(filepath.Dir(m.ConfigPath), "server.previous.json"), old, 0600); err != nil {

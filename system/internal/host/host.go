@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"itsy/internal/appapi"
 	"itsy/internal/contact"
 	"itsy/internal/editor"
 	"itsy/internal/editstore"
@@ -28,7 +29,7 @@ import (
 	"itsy/internal/snips"
 )
 
-const HealthPath = "/_flea/health"
+const HealthPath = "/_itsy/health"
 
 type Config struct {
 	Indexing     map[string]string `json:"indexing,omitempty"`
@@ -40,9 +41,36 @@ type Config struct {
 	TLS          *TLSConfig        `json:"tls,omitempty"`
 	Redirects    map[string]string `json:"redirects,omitempty"`
 	SiteBranches map[string]string `json:"site_branches,omitempty"`
+	SiteEnvs     map[string]string `json:"site_envs,omitempty"`
 	Commits      map[string]string `json:"commits,omitempty"`
 
 	indexingWarnings map[string][]string
+}
+
+func (c Config) EnvForSite(name string) string {
+	if name != "" && c.SiteEnvs[name] != "" {
+		return c.SiteEnvs[name]
+	}
+	return "production"
+}
+
+func (c Config) EnvFor(host, root, contentPath string) string {
+	if contentPath != "" {
+		name := filepath.Base(filepath.Dir(filepath.Dir(contentPath)))
+		if env := c.SiteEnvs[name]; env != "" {
+			return env
+		}
+	}
+	if filepath.Base(filepath.Dir(root)) == "releases" {
+		name := filepath.Base(filepath.Dir(filepath.Dir(root)))
+		if env := c.SiteEnvs[name]; env != "" {
+			return env
+		}
+	}
+	if env := c.SiteEnvs[host]; env != "" {
+		return env
+	}
+	return "production"
 }
 
 func Load(configPath string, logger *log.Logger) (Config, http.Handler, error) {
@@ -79,6 +107,11 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 	if err := validateIndexing(config); err != nil {
 		return config, nil, err
 	}
+	for name, env := range config.SiteEnvs {
+		if !appapi.ValidEnv(env) {
+			return config, nil, fmt.Errorf("site %s has invalid env %q", name, env)
+		}
+	}
 	robotsWarnings := map[string]string{}
 	handlers := map[string]http.Handler{}
 	downloadHandlers := map[string]*downloads{}
@@ -102,6 +135,7 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 	byRoot := map[string]http.Handler{}
 	var appSites []*site.Server
 	contentPaths := map[string]string{}
+	siteEnvs := map[string]string{}
 	sessionOwners := map[string]string{}
 	contactBudget := &contact.Budget{}
 	type owner struct {
@@ -143,9 +177,13 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 			}
 			contentOwners = append(contentOwners, owner{key, info})
 		}
+		siteEnv := config.EnvFor(host, root, contentPath)
 		if handler, ok := byRoot[key]; ok {
 			if contentPaths[key] != contentPath {
 				return config, nil, fmt.Errorf("aliases for site %s must use the same content snapshot", root)
+			}
+			if siteEnvs[key] != siteEnv {
+				return config, nil, fmt.Errorf("aliases for site %s must use the same environment", root)
 			}
 			handlers[host] = handler
 			continue
@@ -167,16 +205,12 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 			// never inside the immutable release directory.
 			runtimeRoot = site.ManagedRuntimeRoot(contentPath)
 		}
-		project, err := site.LoadWithMedia(root, content, mediaRoot, runtimeRoot)
+		project, err := site.LoadWithMediaAndEnv(root, content, mediaRoot, runtimeRoot, siteEnv)
 		if err != nil {
 			return config, nil, fmt.Errorf("site %s: %w", host, err)
 		}
-		if contentPath == "" {
-			for name := range project.Apps {
-				if name != "contact" && name != "blog" {
-					return config, nil, fmt.Errorf("site %s: custom apps require a managed content snapshot; deploy this site first", host)
-				}
-			}
+		if contentPath == "" && project.HasLocalCustomApps() {
+			return config, nil, fmt.Errorf("site %s: local custom apps require a managed content snapshot; deploy this site first", host)
 		}
 		if logger != nil {
 			for _, warning := range project.Warnings {
@@ -193,16 +227,17 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 			}
 			store := &editstore.Store{Root: root, ContentPath: contentPath, ConfigPath: configPath, Emails: project.Admin.Emails, Publish: public.Publish}
 			dashboard := editor.New(editor.Options{Emails: project.Admin.Emails, SessionPath: managedSessionPath(contentPath), SessionIdleDays: project.Admin.SessionIdleDays, Name: fmt.Sprint(project.App["site_name"]), Sender: sender, Backend: store, Logger: logger, Render: public.RenderAdmin, RenderEmail: public.RenderEmail})
-			handlers[host] = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			handlers[host] = public.RequireBasicAuth(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if editor.IsPath(r.URL.Path) {
 					dashboard.ServeHTTP(w, r)
 				} else {
 					public.ServeHTTP(w, r)
 				}
-			})
+			}))
 		}
 		byRoot[key] = handlers[host]
 		contentPaths[key] = contentPath
+		siteEnvs[key] = siteEnv
 	}
 	config.indexingWarnings = map[string][]string{}
 	for domain, mode := range config.Indexing {
@@ -216,9 +251,9 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == HealthPath {
 			w.Header().Set("Cache-Control", "no-store")
-			w.Header().Set("X-Flea-Revision", config.Revision)
+			w.Header().Set("X-Itsy-Revision", config.Revision)
 			if _, ok := handlers[requestHost(r)]; ok {
-				w.Header().Set("X-Flea-Site", requestHost(r))
+				w.Header().Set("X-Itsy-Site", requestHost(r))
 			}
 			w.Header().Set("Content-Type", "application/json")
 			if r.Method != "GET" && r.Method != "HEAD" {
@@ -227,7 +262,7 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 				return
 			}
 			if r.Method == "GET" {
-				_, _ = io.WriteString(w, `{"service":"flea","status":"ready"}`)
+				_, _ = io.WriteString(w, `{"service":"itsy","status":"ready"}`)
 			}
 			return
 		}
@@ -380,7 +415,7 @@ func initializeSessions(config Config) error {
 			continue
 		}
 		seen[root] = true
-		project, err := site.Load(root)
+		project, err := site.LoadEnv(root, config.EnvFor(hostname, root, content))
 		if err != nil {
 			return err
 		}
@@ -433,10 +468,10 @@ func Probe(ctx context.Context, config Config, domain string, secure bool) error
 	if err != nil {
 		return err
 	}
-	if response.StatusCode != 200 || string(body) != `{"service":"flea","status":"ready"}` {
+	if response.StatusCode != 200 || string(body) != `{"service":"itsy","status":"ready"}` {
 		return fmt.Errorf("ItsyKit server readiness check failed")
 	}
-	if response.Header.Get("X-Flea-Revision") != config.Revision || (domain != "" && response.Header.Get("X-Flea-Site") != domain) {
+	if response.Header.Get("X-Itsy-Revision") != config.Revision || (domain != "" && response.Header.Get("X-Itsy-Site") != domain) {
 		return fmt.Errorf("server is not serving the expected release/hostname")
 	}
 	return nil

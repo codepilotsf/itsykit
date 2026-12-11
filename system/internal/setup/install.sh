@@ -2,7 +2,7 @@
 set -eu
 
 stage=$1
-case "$stage" in /tmp/flea-setup.*) ;; *) echo "Invalid staging directory" >&2; exit 1;; esac
+case "$stage" in /tmp/itsy-setup.*) ;; *) echo "Invalid staging directory" >&2; exit 1;; esac
 test "$(id -u)" = 0 || { echo "Installation requires root or sudo." >&2; exit 1; }
 . /etc/os-release
 test "$ID" = ubuntu || { echo "Ubuntu is required." >&2; exit 1; }
@@ -15,21 +15,21 @@ check_web_ports() {
   allowed_pid=0
   allowed_systemd=0
   if test "${1:-}" = --reinstall; then
-    allowed_pid=$(systemctl show flea.service --property=MainPID --value) || return 1
+    allowed_pid=$(systemctl show itsy.service --property=MainPID --value) || return 1
     case "$allowed_pid" in ''|*[!0-9]*) allowed_pid=0;; esac
     if test "$allowed_pid" != 0; then
       executable=$(readlink "/proc/$allowed_pid/exe") || return 1
-      if test "$executable" != /usr/local/bin/flea-server; then allowed_pid=0; fi
+      if test "$executable" != /usr/local/bin/itsy-server; then allowed_pid=0; fi
     fi
-    # PID 1 may retain ItsyWeb's listening descriptors. Exempt it only for the
+    # PID 1 may retain ItsyKit's listening descriptors. Exempt it only for the
     # exact active socket unit, loaded without overrides or pending changes.
-    if cmp -s "$stage/flea.socket" /etc/systemd/system/flea.socket &&
-       socket_fragment=$(systemctl show flea.socket --property=FragmentPath --value) &&
-       socket_dropins=$(systemctl show flea.socket --property=DropInPaths --value) &&
-       socket_reload=$(systemctl show flea.socket --property=NeedDaemonReload --value) &&
-       test "$socket_fragment" = /etc/systemd/system/flea.socket &&
+    if cmp -s "$stage/itsy.socket" /etc/systemd/system/itsy.socket &&
+       socket_fragment=$(systemctl show itsy.socket --property=FragmentPath --value) &&
+       socket_dropins=$(systemctl show itsy.socket --property=DropInPaths --value) &&
+       socket_reload=$(systemctl show itsy.socket --property=NeedDaemonReload --value) &&
+       test "$socket_fragment" = /etc/systemd/system/itsy.socket &&
        test -z "$socket_dropins" && test "$socket_reload" = no &&
-       systemctl is-active --quiet flea.socket; then
+       systemctl is-active --quiet itsy.socket; then
       allowed_systemd=1
     fi
   fi
@@ -62,29 +62,29 @@ check_web_ports "${2:-}"
 # Preserve the old files rather than recursively deleting site data.
 reuse_account=0
 if test "${2:-}" = --reinstall; then
-  for path in /usr/local/bin/flea-server /etc/flea /etc/systemd/system/flea.service /etc/systemd/system/flea.socket /var/lib/flea; do
+  for path in /usr/local/bin/itsy-server /etc/itsy /etc/systemd/system/itsy.service /etc/systemd/system/itsy.socket /var/lib/itsy; do
     test ! -L "$path" || { echo "Refusing to replace a symlink: $path" >&2; exit 1; }
   done
-  test -f /usr/local/bin/flea-server
-  test -f /etc/flea/server.json
-  test -f /etc/systemd/system/flea.service
-  for file in flea-server server.json flea.service flea.socket; do
+  test -f /usr/local/bin/itsy-server
+  test -f /etc/itsy/server.json
+  test -f /etc/systemd/system/itsy.service
+  for file in itsy-server server.json itsy.service itsy.socket; do
     test -f "$stage/$file" && test ! -L "$stage/$file"
   done
-  getent passwd flea >/dev/null
-  getent group flea >/dev/null
-  backup=$(mktemp -d /var/backups/flea.XXXXXXXXXX)
+  getent passwd itsy >/dev/null
+  getent group itsy >/dev/null
+  backup=$(mktemp -d /var/backups/itsy.XXXXXXXXXX)
   chmod 0700 "$backup"
   echo "Previous installation backup: $backup"
-  systemctl disable --now flea.service
-  if test -f /etc/systemd/system/flea.socket; then
-    systemctl disable --now flea.socket
-    mv /etc/systemd/system/flea.socket "$backup/flea.socket"
+  systemctl disable --now itsy.service
+  if test -f /etc/systemd/system/itsy.socket; then
+    systemctl disable --now itsy.socket
+    mv /etc/systemd/system/itsy.socket "$backup/itsy.socket"
   fi
-  mv /usr/local/bin/flea-server "$backup/flea-server"
-  mv /etc/flea "$backup/config"
-  mv /etc/systemd/system/flea.service "$backup/flea.service"
-  if test -e /var/lib/flea; then mv /var/lib/flea "$backup/data"; fi
+  mv /usr/local/bin/itsy-server "$backup/itsy-server"
+  mv /etc/itsy "$backup/config"
+  mv /etc/systemd/system/itsy.service "$backup/itsy.service"
+  if test -e /var/lib/itsy; then mv /var/lib/itsy "$backup/data"; fi
   systemctl daemon-reload
   reuse_account=1
 fi
@@ -93,21 +93,21 @@ check_web_ports
 
 # Setup is deliberately a first-install operation. Never replace existing data,
 # binaries, configuration, accounts, or administrator-managed service units.
-for path in /usr/local/bin/flea-server /etc/flea /etc/systemd/system/flea.service /etc/systemd/system/flea.socket /var/lib/flea; do
+for path in /usr/local/bin/itsy-server /etc/itsy /etc/systemd/system/itsy.service /etc/systemd/system/itsy.socket /var/lib/itsy; do
   if test -e "$path" || test -L "$path"; then
     echo "Refusing to replace existing $path. Setup is for a fresh installation." >&2
     exit 1
   fi
 done
-if test "$reuse_account" = 0 && { getent passwd flea >/dev/null || getent group flea >/dev/null; }; then
-  echo "The flea account or group already exists; refusing to repurpose it." >&2
+if test "$reuse_account" = 0 && { getent passwd itsy >/dev/null || getent group itsy >/dev/null; }; then
+  echo "The itsy account or group already exists; refusing to repurpose it." >&2
   exit 1
 fi
-if systemctl cat flea.service >/dev/null 2>&1 || systemctl cat flea.socket >/dev/null 2>&1; then
-  echo "A flea.service or flea.socket unit already exists." >&2
+if systemctl cat itsy.service >/dev/null 2>&1 || systemctl cat itsy.socket >/dev/null 2>&1; then
+  echo "An itsy.service or itsy.socket unit already exists." >&2
   exit 1
 fi
-for file in flea-server server.json flea.service flea.socket; do
+for file in itsy-server server.json itsy.service itsy.socket; do
   test -f "$stage/$file" && test ! -L "$stage/$file"
 done
 
@@ -119,50 +119,50 @@ success=0
 cleanup() {
   if test "$success" = 0; then
     if test "$installed_socket" = 1; then
-      systemctl disable --now flea.socket >/dev/null 2>&1 || true
-      rm -f /etc/systemd/system/flea.socket
+      systemctl disable --now itsy.socket >/dev/null 2>&1 || true
+      rm -f /etc/systemd/system/itsy.socket
     fi
     if test "$installed_unit" = 1; then
-      systemctl disable --now flea.service >/dev/null 2>&1 || true
-      rm -f /etc/systemd/system/flea.service
+      systemctl disable --now itsy.service >/dev/null 2>&1 || true
+      rm -f /etc/systemd/system/itsy.service
       systemctl daemon-reload || true
     fi
-    if test "$installed_binary" = 1; then rm -f /usr/local/bin/flea-server; fi
-    if test "$installed_config" = 1; then rm -f /etc/flea/server.json /etc/flea/deploy.lock; rmdir /etc/flea || true; fi
-    echo "Install failed. Any created flea account and /var/lib/flea were retained for inspection." >&2
+    if test "$installed_binary" = 1; then rm -f /usr/local/bin/itsy-server; fi
+    if test "$installed_config" = 1; then rm -f /etc/itsy/server.json /etc/itsy/deploy.lock; rmdir /etc/itsy || true; fi
+    echo "Install failed. Any created itsy account and /var/lib/itsy were retained for inspection." >&2
   fi
 }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
 if test "$reuse_account" = 0; then
-  useradd --system --user-group --home-dir /var/lib/flea --no-create-home --shell /usr/sbin/nologin flea
+  useradd --system --user-group --home-dir /var/lib/itsy --no-create-home --shell /usr/sbin/nologin itsy
 fi
-install -d -o root -g root -m 0755 /var/lib/flea
-install -d -o root -g root -m 0755 /var/lib/flea/sites
-install -d -o flea -g flea -m 0700 /var/lib/flea/certs
-install -d -m 0755 /etc/flea
+install -d -o root -g root -m 0755 /var/lib/itsy
+install -d -o root -g root -m 0755 /var/lib/itsy/sites
+install -d -o itsy -g itsy -m 0700 /var/lib/itsy/certs
+install -d -m 0755 /etc/itsy
 installed_config=1
-install -o flea -g flea -m 0600 /dev/null /etc/flea/deploy.lock
-install -m 0644 "$stage/server.json" /etc/flea/server.json
+install -o itsy -g itsy -m 0600 /dev/null /etc/itsy/deploy.lock
+install -m 0644 "$stage/server.json" /etc/itsy/server.json
 installed_binary=1
-install -m 0755 "$stage/flea-server" /usr/local/bin/flea-server
+install -m 0755 "$stage/itsy-server" /usr/local/bin/itsy-server
 installed_unit=1
-install -m 0644 "$stage/flea.service" /etc/systemd/system/flea.service
+install -m 0644 "$stage/itsy.service" /etc/systemd/system/itsy.service
 installed_socket=1
-install -m 0644 "$stage/flea.socket" /etc/systemd/system/flea.socket
+install -m 0644 "$stage/itsy.socket" /etc/systemd/system/itsy.socket
 systemctl daemon-reload
-systemctl enable --now flea.socket flea.service
+systemctl enable --now itsy.socket itsy.service
 
 attempt=0
-until /usr/local/bin/flea-server -config /etc/flea/server.json -check >/dev/null 2>&1; do
+until /usr/local/bin/itsy-server -config /etc/itsy/server.json -check >/dev/null 2>&1; do
   attempt=$((attempt + 1))
   if test "$attempt" -ge 10; then
-    systemctl status flea.service --no-pager >&2 || true
+    systemctl status itsy.service --no-pager >&2 || true
     exit 1
   fi
   sleep 1
 done
-systemctl is-active --quiet flea.service flea.socket
+systemctl is-active --quiet itsy.service itsy.socket
 success=1
 echo "ItsyKit service installed and ready."

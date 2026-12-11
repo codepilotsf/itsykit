@@ -15,7 +15,7 @@ description: Add a blog with drafts, cover photos, and an admin editor.
 
 <section id="blog">
   <h2>Enable the blog</h2>
-<p>Add Blog under <code>apps</code> in <code>itsy.config.json</code>, keeping your other settings:</p><pre tabindex="0" aria-label="Blog configuration"><code class="language-json">&#123;"apps": &#123;"blog": &#123;"mount": "/blog"&#125;&#125;&#125;</code></pre><p>Current generated sites include the Blog templates. For an older site, copy the Blog templates and styles from a fresh site while preserving your layout:</p>
+<p>Add Blog under <code>apps</code> in <code>itsy.config.json</code>, keeping your other settings:</p><pre tabindex="0" aria-label="Blog configuration"><code class="language-json">&#123;"apps": &#123;"blog": &#123;"path": "/blog"&#125;&#125;&#125;</code></pre><p>Current generated sites include the Blog templates. For an older site, copy the Blog templates and styles from a fresh site while preserving your layout:</p>
 <ul><li><code>site/blog/_index.html</code> and <code>_post.html</code></li><li><code>site/admin/blog.html</code> and <code>blog-edit.html</code></li><li>The Blog rules in <code>site/css/global.css</code></li></ul>
 <p>Restart dev and link to <code>/blog</code> from your navigation.</p>
 </section>

@@ -127,7 +127,7 @@ func TestIndexingSharedRootAndResponsePaths(t *testing.T) {
 					path   string
 					status int
 				}{
-					{"/", 200}, {"/asset.txt", 200}, {"/large.bin", 206}, {"/robots.txt", 200}, {"/missing", 404}, {"/releases/0.7.0/flea-linux-amd64", 200}, {"/releases/missing", 404}, {HealthPath, 200},
+					{"/", 200}, {"/asset.txt", 200}, {"/large.bin", 206}, {"/robots.txt", 200}, {"/missing", 404}, {"/releases/0.7.0/itsy-linux-amd64", 200}, {"/releases/missing", 404}, {HealthPath, 200},
 				} {
 					r := httptest.NewRequest(method, tc.path, nil)
 					r.Host = host
@@ -160,7 +160,7 @@ func TestIndexingSharedRootAndResponsePaths(t *testing.T) {
 					if tc.path == "/large.bin" && method == "GET" && registered && (w.Body.String() != "aaa" || response.Header.Get("Content-Range") == "") {
 						t.Fatal("range changed")
 					}
-					if tc.path == HealthPath && (response.Header.Get("Cache-Control") != "no-store" || (method == "GET" && w.Body.String() != `{"service":"flea","status":"ready"}`)) {
+					if tc.path == HealthPath && (response.Header.Get("Cache-Control") != "no-store" || (method == "GET" && w.Body.String() != `{"service":"itsy","status":"ready"}`)) {
 						t.Fatal("health contract changed")
 					}
 				}

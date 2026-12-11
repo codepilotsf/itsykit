@@ -15,7 +15,7 @@ Final public CLI hashes:
 - Mac ARM64 (native Go 1.27.1 ad-hoc signed, `codesign --verify` passed): `afe9dc872407a9f944615ba31fb5580c9c331469755a6109382ac9508e02ddee`
 
 Shared server `root@itsykit.dev` upgraded cleanly via `itsy update-server` to
-`ItsyKit 0.23.1` (`FLEA_DEPLOY=30`, `flea.service` and `flea.socket` active, no
+`ItsyKit 0.23.1` (`ITSY_DEPLOY=30`, `itsy.service` and `itsy.socket` active, no
 pending journals). Real outbound Resend Contact email check passed on
 `itsykit.dev` (accepted by Resend, HTTP 303, thank-you flash rendered). See
 [0.23.1 verification](../system/docs/agents/release-0231-verification.md) for
@@ -30,7 +30,7 @@ on both saved destinations:
 
 | Site / branch | Domains | Activation |
 | --- | --- | --- |
-| `itsy-web` / `t3/reframe-flea-html-focus` | itsykit.dev, itsyweb.dev, itsy.itsykit.dev | `20261205-013751-081007d1eb824b94d944fdff` |
+| `itsy-web` / `t3/reframe-itsy-html-focus` | itsykit.dev, itsyweb.dev, itsy.itsykit.dev | `20261205-013751-081007d1eb824b94d944fdff` |
 | `itsykit-website-main` / `main` | itsykit.dev, www.itsykit.dev | `20261205-013832-31bb8660bddbd5475613580d` |
 
 Both `itsykit.dev` and the starter now bundle `prewind-1.3.1.css` locally without
@@ -39,7 +39,7 @@ runtime `unpkg.com` stylesheet requests; `itsyweb.dev` and `itsykit.dev` retain
 bundled builds, anonymous HTTPS download verification, isolated public fresh
 install, `0.22.0` -> `0.23.0` self-update, and already-current checks passed.
 The shared server upgraded cleanly via `itsy update-server` to `ItsyKit 0.23.0`
-(`FLEA_DEPLOY=30`, `flea.service` and `flea.socket` active, no pending journals).
+(`ITSY_DEPLOY=30`, `itsy.service` and `itsy.socket` active, no pending journals).
 
 Final public CLI hashes:
 
@@ -63,7 +63,7 @@ Blog preservation and no explicit content sync:
 
 | Site / branch | Domains | Activation |
 | --- | --- | --- |
-| `itsy-web` / `t3/reframe-flea-html-focus` | itsyweb.dev, itsy.itsykit.dev | `20261114-212920-e298c932a5abcb78ccb8b445` |
+| `itsy-web` / `t3/reframe-itsy-html-focus` | itsyweb.dev, itsy.itsykit.dev | `20261114-212920-e298c932a5abcb78ccb8b445` |
 | `itsykit-website-main` / `main` | itsykit.dev, www.itsykit.dev redirect | `20261114-213138-e8cc85769c3a94943766916b` |
 
 Both channels now select 0.22.0. Public checks after the second activation passed
@@ -114,7 +114,7 @@ snapshot and do not require redeployment or moving the release tag.
 
 Installer change `47cd929`, integrated with current docs in source `8ce42b7`, is
 pushed on `t3/installer-path-setup`. The committed website snapshot was deployed
-using the existing `t3/reframe-flea-html-focus` mapping in a disposable checkout;
+using the existing `t3/reframe-itsy-html-focus` mapping in a disposable checkout;
 both saved mappings remain intact. Active `itsy-web` release:
 `20261114-201848-93046a9bafde673307b95270`, for itsyweb.dev and itsy.itsykit.dev.
 No CLI binary release, channel change or server upgrade was performed; latest.txt
@@ -144,11 +144,11 @@ remain pending; Zsh startup modes were exercised on Linux with offline fixtures.
 
 ## 0.21.0 published November 14, 2026
 
-Flea is now ItsyWeb. Immutable framework tag `v0.21.0` selects tested source
+ItsyKit is now ItsyWeb. Immutable framework tag `v0.21.0` selects tested source
 `04669d71d988b0425571834426f7a678723bb5ff`. Website source `6affc545` was
-activated on both `main` and `t3/reframe-flea-html-focus`; both public channels
+activated on both `main` and `t3/reframe-itsy-html-focus`; both public channels
 select 0.21.0. The installer is byte-identical to the framework canonical copy,
-installs `itsy`, and retains `flea` for the notice and exact update exception.
+installs `itsy`, and retains `itsy` for the notice and exact update exception.
 
 Native Linux AMD64 (Go 1.26.9) and Mac ARM64 (Go 1.27.1) passed full tests,
 race tests, vet, browser checks, real Contact/bundle checks and fresh-site smoke.
@@ -159,7 +159,7 @@ The Mac executable passed ad-hoc signature verification. Canonical public hashes
 2ff6e2d0d7155d2f69e3c4e508f37285e59fa60c2c245e3002dba064129b936f  itsy-linux-amd64
 ```
 
-The separate immutable store also serves byte-identical `flea-*` aliases for
+The separate immutable store also serves byte-identical `itsy-*` aliases for
 released updaters. All four files were verified over HTTPS before channel
 activation. Historical downloads remain intact. Both native platforms passed
 actual public fresh install, reinstall, `new`/`status`, retired-command stop,
@@ -181,7 +181,7 @@ artifacts, prior CLIs and evidence are under `itsyweb-releases/0.21.0` on Kirin/
 
 ## 0.20.5 published November 9, 2026
 
-Adopt the approved navy-on-light flea treatment throughout the primary logos,
+Adopt the approved navy-on-light itsy treatment throughout the primary logos,
 icons, website header/footer/admin wrappers, sharing artwork, starter and
 framework diagnostic branding. Preserve the hero layout, mascot geometry,
 Nunito lettering and customer branding. Sticky-header checks include 320px
@@ -200,8 +200,8 @@ starter checks, signature checks and public install/reinstall/update checks pass
 Normal Kirin/Mac CLIs match the public manifest:
 
 ```text
-c3870e6d1605da19674fd8ea84a5d795fa9b5703b8a9118f57e31b59f3a7ef34  flea-darwin-arm64
-6be769f644468f56af9189432facb75b3fb896de463dbf73827357b808f26dbb  flea-linux-amd64
+c3870e6d1605da19674fd8ea84a5d795fa9b5703b8a9118f57e31b59f3a7ef34  itsy-darwin-arm64
+6be769f644468f56af9189432facb75b3fb896de463dbf73827357b808f26dbb  itsy-linux-amd64
 ```
 
 The compatible shared executable stays 0.20.3. Live content, host policy,
@@ -227,8 +227,8 @@ CLIs match the public manifest. The compatible shared executable remains 0.20.3;
 all 29 HTTPS hosts, live content, host policies and other 19 sites are preserved.
 
 ```text
-38bec9013fa3c224648b2c84dc63896b5982042efe6d43eecf1420c3dbea8760  flea-darwin-arm64
-05698c04913aca2839ab657a6153ac24dc8410ee41f2bab88786647eea2d256c  flea-linux-amd64
+38bec9013fa3c224648b2c84dc63896b5982042efe6d43eecf1420c3dbea8760  itsy-darwin-arm64
+05698c04913aca2839ab657a6153ac24dc8410ee41f2bab88786647eea2d256c  itsy-linux-amd64
 ```
 
 Tag pipeline 798 was pending runners; completed native checks supplied evidence.
@@ -256,8 +256,8 @@ verification passed. Source archive SHA-256 on both machines is
 `dc3c85513b677c8a056bad20daa5e133774fbfe2be13102de2a5cd8745d0bbee`.
 
 ```text
-7eb2c7e094ffca80e569261a7657633b81eeda4bf86cc3f51a831dded9bbae33  flea-darwin-arm64
-be70a532a2a86e5be2dd6d4c270d3c45a89a4b0eda425a10791126ac5f1b8308  flea-linux-amd64
+7eb2c7e094ffca80e569261a7657633b81eeda4bf86cc3f51a831dded9bbae33  itsy-darwin-arm64
+be70a532a2a86e5be2dd6d4c270d3c45a89a4b0eda425a10791126ac5f1b8308  itsy-linux-amd64
 ```
 
 The shared server, public channel and normal Kirin/Mac CLIs report 0.20.3.
@@ -274,7 +274,7 @@ Tag pipeline 797 was pending runners; completed native manual checks supplied
 publication evidence. Native ARM64 server, clean-Mac/notarization, installer
 packaging and real email limits remain. Private evidence and previous CLIs are
 in `itsykit-releases/0.20.3` on Kirin and Mac; the remote backup is
-`/var/backups/flea-0203.tC2FUbNf`. Temporary previews stopped.
+`/var/backups/itsy-0203.tC2FUbNf`. Temporary previews stopped.
 
 ## 0.20.2 published November 2, 2026
 
@@ -292,8 +292,8 @@ refusal. Anonymous fresh install, reinstall, 0.20.1 update and already-current
 checks passed on both platforms. Mac ad-hoc signature verification passed.
 
 ```text
-015c092a3622335f3e78a9cee364d8b9bef2ad907875ec0c7ebc1bb6f87b4bbc  flea-darwin-arm64
-6ccfa190ac5db9165db3a9327e5195e3f17727484239dc3bd4c9b02a488b0e7a  flea-linux-amd64
+015c092a3622335f3e78a9cee364d8b9bef2ad907875ec0c7ebc1bb6f87b4bbc  itsy-darwin-arm64
+6ccfa190ac5db9165db3a9327e5195e3f17727484239dc3bd4c9b02a488b0e7a  itsy-linux-amd64
 ```
 
 Shared server, public channel and normal Kirin/Mac CLIs report 0.20.2. The server
@@ -310,7 +310,7 @@ and mobile website/docs/admin checks show loaded logos and no overflow.
 The source archive SHA-256 matches on both platforms:
 `0991e4848a4e5c6ee6f31848e76d0ef530b097e8e470257bd740f2552f698513`.
 Private evidence is under `itsykit-releases/0.20.2` in Sean's home on both
-machines; the server backup is `/var/backups/flea-0202.BArcPnY2`.
+machines; the server backup is `/var/backups/itsy-0202.BArcPnY2`.
 
 Tag pipeline 709 was pending runners; successful native manual checks supplied
 publication evidence. Native ARM64 server execution, clean-Mac acceptance,
@@ -330,13 +330,13 @@ signature passed. Tag pipeline 704 was pending runners, not reported as passed.
 Final anonymous HTTPS download hashes:
 
 ```text
-981e4c1d6cd2a6c5c50ee36d731bf2bac773b011d52c81585562c3b0dce06968  flea-darwin-arm64
-8c0894c23f2f5298ad01da92f88af4d49b0b837ca021bdc789bba7df480a70b9  flea-linux-amd64
+981e4c1d6cd2a6c5c50ee36d731bf2bac773b011d52c81585562c3b0dce06968  itsy-darwin-arm64
+8c0894c23f2f5298ad01da92f88af4d49b0b837ca021bdc789bba7df480a70b9  itsy-linux-amd64
 ```
 
 The new immutable catalogue was staged on disk, verified and moved without
 overwrite under deploy.lock. Prior 0.20.0 hashes are unchanged. Supported
-`flea update-server` installed 0.20.1, SHA256
+`itsy update-server` installed 0.20.1, SHA256
 `b0ed25ede09f614eb35f2c167462a08a84090236af065cdd7043d52e847631c4`.
 All 18 source trees, live content and byte-identical server config were preserved
 across the upgrade. Existing memory/swap policy remains; recovery is clear.
@@ -351,14 +351,14 @@ horizontal overflow, missing images or observed console errors.
 
 Anonymous public install/reinstall, 0.20.0 update, already-current behavior and
 CLI smoke passed on both native platforms. Normal Kirin/Mac CLIs were updated
-through `flea update`, preserving prior binaries and Kirin's symlink. Kirin local
-site workflows share that CLI; no separate project executable or running Flea
+through `itsy update`, preserving prior binaries and Kirin's symlink. Kirin local
+site workflows share that CLI; no separate project executable or running ItsyKit
 dev process was found.
 references in older receipts below are historical, not active deployment targets.
 
 Evidence and artifacts: `itsykit-releases/0.20.1` in Sean's home on Kirin and Mac.
 The Linux archive includes a site backup; root-only remote config/executable
-backups are in `/var/backups/flea-0201.uVhW4aef`. No retained downloads, site
+backups are in `/var/backups/itsy-0201.uVhW4aef`. No retained downloads, site
 releases, content or media were pruned. Native ARM64 server execution, clean-Mac,
 notarization, native installer packaging and real email delivery remain untested.
 No Rails, payments, native distribution, quota, mount or cleanup policy changes.
@@ -383,8 +383,8 @@ Anonymous HTTPS downloads and public fresh install, reinstall, 0.19.0 update and
 already-current checks passed on both native platforms with these final hashes:
 
 ```text
-f9820e1ca70976f2489b4149839173052e1cd160cf0c074a83f8a98229d05826  flea-darwin-arm64
-2a9411fd9d243c58be201dcd10d048a8724fd855bb1ce9550f5139e3f31bf1f9  flea-linux-amd64
+f9820e1ca70976f2489b4149839173052e1cd160cf0c074a83f8a98229d05826  itsy-darwin-arm64
+2a9411fd9d243c58be201dcd10d048a8724fd855bb1ce9550f5139e3f31bf1f9  itsy-linux-amd64
 ```
 
 The supported server update completed at 0.20.0 / protocol 28, with no recovery.
@@ -424,17 +424,17 @@ release used these manual native checks and does not claim remote CI success.
 Anonymous HTTPS downloads match the final signed-byte manifest:
 
 ```text
-e68848a053a8cec0d31313554a1dcd12570ef1fff9f6f5bdb4a2b04982d842ec  flea-darwin-arm64
-004c36487647c1967faa7ecf1afbd977aab0f39e9af703636d3d6e25e40c46bd  flea-linux-amd64
+e68848a053a8cec0d31313554a1dcd12570ef1fff9f6f5bdb4a2b04982d842ec  itsy-darwin-arm64
+004c36487647c1967faa7ecf1afbd977aab0f39e9af703636d3d6e25e40c46bd  itsy-linux-amd64
 ```
 
 The public installer matches canonical source. Public fresh install, reinstall,
 0.18.0-to-0.19.0 update and already-current checks pass on both supported native
 platforms, including install paths with spaces and matching final hashes. Normal
-Kirin/Mac CLIs were updated through `flea update`, with prior binaries retained.
+Kirin/Mac CLIs were updated through `itsy update`, with prior binaries retained.
 The old 0.18.0 manifest is unchanged; all older downloads remain available.
 
-Supported `flea update-server` completed. The shared server is 0.19.0 / protocol
+Supported `itsy update-server` completed. The shared server is 0.19.0 / protocol
 27. All 15 roots, 1,339 source hashes and every live content hash were unchanged
 across upgrade and policy activation. Only staging.codepilot.com was set to
 noindex. Native headers were verified before separately removing the consumer
@@ -456,17 +456,17 @@ and swap safeguards are unchanged; no recovery journal remains.
 Private evidence/artifacts and site backups are under
 `/home/sean/itsykit-releases/host-indexing-rollout`, with the Mac counterpart under
 `/Users/sean/itsykit-releases/host-indexing-rollout`. Remote pre-upgrade config and
-binary are retained privately at `/var/backups/flea-host-indexing.D6ChkUu8Kj`.
+binary are retained privately at `/var/backups/itsy-host-indexing.D6ChkUu8Kj`.
 These receipt-only follow-ups do not change the deployed website snapshot.
 Native ARM64 server execution, clean-Mac acceptance, notarization and real email
-remain unverified. Source browser tests requiring FLEA_TEST_BROWSER were not run;
+remain unverified. Source browser tests requiring ITSY_TEST_BROWSER were not run;
 the live browser check covered public documentation. No task-owned dev server
 remains running.
 
 ## 0.18.0 published October 21, 2026
 
 Framework source `7ab8f6ea022f276600bc373d7353559c8552bc11`, immutable tag
-`v0.18.0`, merged as `f02af1d` (MR !16). Adds `flea new .` and relative/absolute
+`v0.18.0`, merged as `f02af1d` (MR !16). Adds `itsy new .` and relative/absolute
 paths into new or existing completely empty project directories. Hidden files
 and `.git` count as content; nonempty destinations are refused without overwriting.
 Existing folder-derived naming and initial Git commit behavior are preserved.
@@ -483,8 +483,8 @@ nonempty/hidden-file/symlink refusal checks. Mac ad-hoc signature verification
 passes; clean-Mac acceptance and notarization remain unverified.
 
 ```text
-e6b9a3dde2a7e832501d7df2bfe1acb6c9c7a2bf1789e88de14205631fc81a5f  flea-darwin-arm64
-eb0c6659cd032c72a38fc1989252217d5629cdec66e10ee35189e3b7cbb5d6ae  flea-linux-amd64
+e6b9a3dde2a7e832501d7df2bfe1acb6c9c7a2bf1789e88de14205631fc81a5f  itsy-darwin-arm64
+eb0c6659cd032c72a38fc1989252217d5629cdec66e10ee35189e3b7cbb5d6ae  itsy-linux-amd64
 ```
 
 The two-file public manifest and anonymous HTTPS downloads match those hashes.
@@ -544,25 +544,25 @@ Website source `115a73c`, activation
 channel and current documentation; `latest.txt` selects 0.17.0 and public docs,
 custom-app availability and all download links were checked in a browser. Final
 website verification confirmed the expected global revision, unchanged content
-hashes after deploy, and unchanged non-Flea sources, routing, commits, TLS,
+hashes after deploy, and unchanged non-ItsyKit sources, routing, commits, TLS,
 downloads, site branches and redirect policy. A full post-deploy check returned
 200 for all 18 HTTPS hosts again, and a missing-CSRF production Contact POST
-returned 403 with no email sent. The installed CLI `flea status` passed all 8
+returned 403 with no email sent. The installed CLI `itsy status` passed all 8
 known Mac site folders, including remote comparisons.
 
 The public installer is byte-identical to canonical and passed fresh install,
 reinstall, update from public 0.16.1 and already-current checks on Mac ARM64,
 native Linux ARM64 and native AMD64 as `nobody`; every installed hash matched the
-published manifest. Normal Mac `/Users/sean/.local/bin/flea` and Linux ARM64
-`/home/sean/.local/bin/flea` were updated through the public updater and report
+published manifest. Normal Mac `/Users/sean/.local/bin/itsy` and Linux ARM64
+`/home/sean/.local/bin/itsy` were updated through the public updater and report
 0.17.0 with matching hashes; previous binaries were retained privately. Two Linux ARM64
 previews were gracefully replaced preserving cwd and flags, and their
 `/proc/<pid>/exe` hashes match the release.
 
 ```text
-5f9cb8d9bda64d6f00f52eb43e1d38b82cb9d28832f30df5e3b4bbc71973dec5  flea-darwin-arm64
-919ed61f7ac31f5ba3163a16b2bce05d1fcd7fcbce8c82c2a667c15a1f16cad4  flea-linux-amd64
-8c0ac734abf2dcbb2e9aac6e808a74c83040c21d067c2a3c1906c7fe0b96b09d  flea-linux-arm64
+5f9cb8d9bda64d6f00f52eb43e1d38b82cb9d28832f30df5e3b4bbc71973dec5  itsy-darwin-arm64
+919ed61f7ac31f5ba3163a16b2bce05d1fcd7fcbce8c82c2a667c15a1f16cad4  itsy-linux-amd64
+8c0ac734abf2dcbb2e9aac6e808a74c83040c21d067c2a3c1906c7fe0b96b09d  itsy-linux-arm64
 ```
 
 Native AMD64 full-suite/build, clean-Mac acceptance, notarization and real email
@@ -592,9 +592,9 @@ and helper processes were stopped.
 Published HTTPS binaries and manifest match the local immutable archive:
 
 ```text
-8191404446e6025408b0e23f7bf84b740bc2d475a22164418b015635deee2390  flea-darwin-arm64
-d3162dab92e5e3376cb93aaa4f0aad0b8fc2d36ddb320d45424df02d80fe8199  flea-linux-amd64
-37443e9b9c5e24f58fece7d2185d2d38bccad6e1e62eb190d121863f53de4bc5  flea-linux-arm64
+8191404446e6025408b0e23f7bf84b740bc2d475a22164418b015635deee2390  itsy-darwin-arm64
+d3162dab92e5e3376cb93aaa4f0aad0b8fc2d36ddb320d45424df02d80fe8199  itsy-linux-amd64
+37443e9b9c5e24f58fece7d2185d2d38bccad6e1e62eb190d121863f53de4bc5  itsy-linux-arm64
 ```
 
 The shared server is verified at 0.16.1 / protocol 25 after supported update-server.
@@ -607,7 +607,7 @@ Website source `d59d74e`, activation
 and latest.txt agree on 0.16.1. Public fresh installs, reinstalls, updates from
 0.16.0 and already-current checks passed on Mac ARM64, Linux ARM64 and Linux
 AMD64 as nobody; installed hashes match the published manifest. Normal Mac
-`/Users/sean/.local/bin/flea` and Linux `/home/sean/.local/bin/flea` were updated
+`/Users/sean/.local/bin/itsy` and Linux `/home/sean/.local/bin/itsy` were updated
 through the public updater and report 0.16.1 with matching hashes. The shared
 server also reports 0.16.1, service active and recovery clear.
 
@@ -638,7 +638,7 @@ AMD64 was cross-compiled on the Mac and smoke-tested natively as nobody. All
 CLIs embed identical Linux servers. Public hashes, fresh installs, reinstalls,
 0.15.1-to-0.16.0 updates, already-current checks and fresh-site/dev smoke passed
 on all three advertised platforms. Native Mac signature checks passed. Normal
-Linux `/home/sean/.local/bin/flea` and M5 `/Users/sean/.local/bin/flea` were updated
+Linux `/home/sean/.local/bin/itsy` and M5 `/Users/sean/.local/bin/itsy` were updated
 through the public updater and both report 0.16.0 with matching public hashes.
 
 The immutable directory was verified and installed under the deployment lock,
@@ -662,14 +662,14 @@ Restart site dev with the installed CLI to load the new code.
 - Linux AMD64: `edae40e02d8e6174610d46277958313790eee26e786f86b8527b2fd7b0324b2c`
 - Linux ARM64: `9a88c0e21b0fe890f81c72c8b71d514a1e126f211465d227a1e41e4189a7f53c`
 
-Framework [draft MR 8](https://gitlab.codepilot.com/sean-schertell/flea/-/merge_requests/8)
-and website [draft MR 4](https://gitlab.codepilot.com/sean-schertell/flea-website/-/merge_requests/4)
+Framework [draft MR 8](https://gitlab.codepilot.com/sean-schertell/itsy/-/merge_requests/8)
+and website [draft MR 4](https://gitlab.codepilot.com/sean-schertell/itsy-website/-/merge_requests/4)
 are linked to T3. Full provenance/limits are in framework
 `docs/agents/release-016-verification.md`. Private evidence/website backup:
-`/tmp/flea-016-release`. Retained artifacts:
+`/tmp/itsy-016-release`. Retained artifacts:
 `/home/sean/itsykit-releases/0.16.0`; remote staging:
-`/var/lib/flea/downloads/.flea-016.VWjWihow`. Prior installed binaries remain at
-`/tmp/flea-016-release/linux-cli.before` and `/tmp/flea-016-installed-before/flea`
+`/var/lib/itsy/downloads/.itsy-016.VWjWihow`. Prior installed binaries remain at
+`/tmp/itsy-016-release/linux-cli.before` and `/tmp/itsy-016-installed-before/itsy`
 on the Mac. Task-owned previews stopped; existing manual QA answers are preserved.
 
 ## 0.15.1 published October 13, 2026
@@ -697,7 +697,7 @@ platforms and the retained 0.13.0 manifest passed before advancing latest.txt.
 Public fresh installs, reinstalls, 0.13.0-to-0.15.1 updates and already-current
 checks passed on all three native platforms, with installed hashes matching.
 Downloaded binaries passed fresh-site/dev checks; test dev servers stopped.
-Ordinary installed CLIs were left unchanged so owners can run `flea update`.
+Ordinary installed CLIs were left unchanged so owners can run `itsy update`.
 
 Server executable remains the already-installed 0.15.1 / protocol 25. All eleven
 HTTPS domains return 200; content/media/CSS and unrelated site roots/commits are
@@ -705,25 +705,25 @@ preserved. Host config fingerprints matched across catalogue publication; only
 the website's normal deployment changed its routing/commit receipt afterward.
 Service is active, recovery is clear and the deployment-window error journal is
 empty. Memory/swap policy is unchanged and no old downloads were removed.
-Final website `flea status` reports deployed code/content matching source.
+Final website `itsy status` reports deployed code/content matching source.
 No real email or new interactive production editing was tested.
 
 - Mac ARM64: `784ca438a304faf344f1a2a6bbb4e2fd5685ced77411b5fc5c313a581b94c9f4`
 - Linux AMD64: `6c31975387b3712967066cd78533ef0aa6bdd92f27fba53860bb7a6ba36451f3`
 - Linux ARM64: `ee9d4ede230d14f0d3db74983148c58d526d3a576021a6ac0b37625d9b4e66a4`
 
-Evidence/private website backup: `/tmp/flea-0151-release`. Local retained artifacts:
+Evidence/private website backup: `/tmp/itsy-0151-release`. Local retained artifacts:
 `/home/sean/itsykit-releases/0.15.1`. Remote retained staging:
-`/var/lib/flea/downloads/.flea-0151.FVF6MDwf`; Mac public test files:
-`/tmp/flea-0151-public`; native AMD64 test files:
-`/var/tmp/flea-0151-native.T0IR9yVs`. Full provenance is recorded in framework
+`/var/lib/itsy/downloads/.itsy-0151.FVF6MDwf`; Mac public test files:
+`/tmp/itsy-0151-public`; native AMD64 test files:
+`/var/tmp/itsy-0151-native.T0IR9yVs`. Full provenance is recorded in framework
 `docs/agents/release-0151-verification.md`. Native AMD64 full-suite/build,
 clean-Mac/notarization and native CI runner acceptance remain open.
 
 ## Blog and Contact skills documentation deployment - October 13, 2026
 
 Website source `5380c92` on `docs/app-skills`, stacked on `docs/blog-setup`.
-[Draft MR 3](https://gitlab.codepilot.com/sean-schertell/flea-website/-/merge_requests/3)
+[Draft MR 3](https://gitlab.codepilot.com/sean-schertell/itsy-website/-/merge_requests/3)
 remains open. The exact snapshot was normally deployed through a clean isolated
 main checkout to the existing itsykit.dev mapping; no source merge occurred.
 Activation: `20261013-201235-eb349a3b66e33aaf2fadb520`.
@@ -731,14 +731,14 @@ Activation: `20261013-201235-eb349a3b66e33aaf2fadb520`.
 Live https://itsykit.dev/docs#agents documents `add-blog`, `add-contact-form`,
 request phrases, setup conventions, template values and existing-site adoption.
 The website's own agent guidance includes both skills. Source-built framework
-`1feae24`, draft MR 7, supplies Flea 0.15.1 / protocol 25. The shared server and
+`1feae24`, draft MR 7, supplies ItsyKit 0.15.1 / protocol 25. The shared server and
 local Linux ARM64 CLI were updated through the supported update-server workflow
 and a verified atomic local installation. Public downloads remain 0.13.0;
 no artifacts, tags or channel changes were published.
 
 Verification: full native ARM64 framework tests with real bundles, vet and
 standard bundled build passed; skill validation and clean/starter packaging
-checks passed. Website `flea status` validates and reports live code/content
+checks passed. Website `itsy status` validates and reports live code/content
 matching source. Browser checks at 1280px and 375px confirm literal tokens,
 valid Blog/Contact links and no page/section overflow. All eleven HTTPS domains
 return 200. Skill URLs return 404. Content/media/CSS fingerprints and site/domain
@@ -747,15 +747,15 @@ window has no service error entries. No real mail or new editor QA was performed
 native Mac/AMD64 release acceptance and public publication remain open.
 
 All seven live-site backups and old server executable remain under private host
-`/var/backups/flea-app-skills-0151-20261013`; website backup, previous local CLI and
-before/after evidence are in `/tmp/flea-app-skills-rollout`. Existing memory/swap
+`/var/backups/itsy-app-skills-0151-20261013`; website backup, previous local CLI and
+before/after evidence are in `/tmp/itsy-app-skills-rollout`. Existing memory/swap
 policy was preserved; the established 320 MiB target applied to admin commands.
 No task-owned preview remains. Receipt-only commits do not change the site snapshot.
 
 ## Blog documentation deployment — October 13, 2026
 
 Website source `54815a7` on `docs/blog-setup`, based on current main `7e55082`.
-[Draft MR 2](https://gitlab.codepilot.com/sean-schertell/flea-website/-/merge_requests/2)
+[Draft MR 2](https://gitlab.codepilot.com/sean-schertell/itsy-website/-/merge_requests/2)
 remains open. Deployed an isolated main checkout of the exact committed snapshot
 to the existing itsykit.dev destination; original working checkout/branch was
 preserved and no source merge was performed.
@@ -766,15 +766,15 @@ The guide covers config/template adoption, editing, agent JSON, tokens and sync.
 It labels the 0.15.0 / protocol 25 requirement and the public 0.13.0 channel
 accurately. No release artifacts or channel files changed.
 
-Validation: `flea status`, rendered anchors/literal tokens, highlighted JSON and
+Validation: `itsy status`, rendered anchors/literal tokens, highlighted JSON and
 HTML examples, desktop/mobile browser checks and live HTTPS verification passed.
 At 375px there is no horizontal page overflow. Live JSON examples parse as shown.
-After deploy, `flea status` reports code and content matching the committed source.
+After deploy, `itsy status` reports code and content matching the committed source.
 All eleven HTTPS homepages are healthy, recovery is clear, and website saved
 content/media/CSS plus all unrelated-site fingerprints are preserved. Runtime
 remains 0.15.0 / protocol 25. No real email was sent.
 
-Private backup: `/tmp/flea-website-blog-rollout/website-before.flea-backup`.
+Private backup: `/tmp/itsy-website-blog-rollout/website-before.itsy-backup`.
 Before/after fingerprints are in that private directory. The deployment used the
 existing 320 MiB admin-process memory target; no service-policy change occurred.
 No preview process remains. These are website documentation checks, not new
@@ -782,7 +782,7 @@ native binary-release acceptance results.
 
 
 Public downloads live outside this website in the server's administrator-owned
-`/var/lib/flea/downloads/itsykit/<version>/` store. URLs remain
+`/var/lib/itsy/downloads/itsykit/<version>/` store. URLs remain
 `https://itsykit.dev/releases/<version>/`. Never replace published bytes or hashes.
 The website contains only `site/releases/latest.txt`; do not add binaries back.
 Local retained artifacts are archived in `/Users/sean/itsykit-releases/`.
@@ -790,7 +790,7 @@ Older Git commits contain binaries; do not rewrite that history.
 
 Publish a new version's binaries and checksum manifest first. Fetch them over
 HTTPS and verify their checksums before advancing `site/releases/latest.txt`.
-`site/install.sh` and `flea update` read that pointer. Test actual downloads,
+`site/install.sh` and `itsy update` read that pointer. Test actual downloads,
 installation, reinstall and update before advertising the command.
 
 Supported downloads: Apple Silicon macOS (`darwin-arm64`), x86-64 Linux
@@ -803,7 +803,7 @@ clean-machine testing remains pending.
 ## 0.13.0 published October 12, 2026
 
 MR !4 is merged. Source/tag `bd668a1` / `v0.13.0`; Go 1.27.1, clean tagged
-builds (`vcs.modified=false`). `flea status` now shows local validation, site
+builds (`vcs.modified=false`). `itsy status` now shows local validation, site
 counts and Git state first, then automatically checks this branch's saved remote
 with terminal progress. Website reachability, deployed code, editable content and
 theme are separate. Scoped pull baselines establish change direction; status
@@ -890,7 +890,7 @@ copies/artifact archives are retained outside website Git.
 ## 0.11.0 published October 12, 2026
 
 Framework `9759a51`, tag `v0.11.0`, built with Go 1.27.1 from a clean snapshot
-on Mac ARM64 (`vcs.modified=false`). Adds an `Initial site` commit for `flea new`
+on Mac ARM64 (`vcs.modified=false`). Adds an `Initial site` commit for `itsy new`
 and prints remote connection/push commands. Git identity, hooks and signing are
 respected; failed commits preserve the site. Linux ARM64 CLI support is excluded.
 Both Linux server architectures and their matching Contact children were rebuilt
@@ -928,7 +928,7 @@ this repository. Build/artifact records are retained in isolated release paths.
 ## 0.10.0 published October 5, 2026
 
 Framework tag `v0.10.0` (`d6a7f7c`), built with Go 1.27.1 on Mac ARM64 from the
-clean tag (`vcs.modified=false`). Renames `flea server sites` to `flea server
+clean tag (`vcs.modified=false`). Renames `itsy server sites` to `itsy server
 list` with no alias; `list` and `remove` now prompt for the server login when the
 SSH target is omitted. The bundled Contact app and deployment protocol 23 are
 unchanged from 0.9.0.
@@ -946,7 +946,7 @@ source `b95eabb`, activation `20261005-203837-d9261af00e49e2d96f2fd52f`.
 The shared server executable remains `0.9.0-rc.1` / protocol 23; it was not
 upgraded, only restarted to load the new download catalogue. All four active
 sites are healthy, live content and themes were preserved, recovery is clear and
-memory/swap policy is unchanged. `flea update` replaced Sean's installed CLI.
+memory/swap policy is unchanged. `itsy update` replaced Sean's installed CLI.
 Test dev processes were stopped. Full native Linux build/suite, clean-machine Mac
 testing and notarization remain unverified.
 
@@ -973,7 +973,7 @@ channel, homepage and docs show 0.9.0; the installer is unchanged.
 The shared server executable remains `0.9.0-rc.1` / protocol 23. It was not
 upgraded, only restarted to load the new download catalogue. All four active
 sites are healthy, live content and themes were preserved, recovery is clear and
-memory/swap policy is unchanged. `flea update` replaced Sean's installed CLI.
+memory/swap policy is unchanged. `itsy update` replaced Sean's installed CLI.
 Test dev processes were stopped.
 
 - Mac ARM64: `ab076b61597836348000f7d0d0f956f38b269c43fffb03abdd41711824037950`
@@ -1074,7 +1074,7 @@ the existing version gaps) passed public HTTPS manifest and binary hash checks
 from the new store before removing their duplicate files from this website.
 No published version was deleted or overwritten. latest.txt remains site-managed.
 The host mapping was backed up at
-`/etc/flea/server.before-downloads-20261003T141633.json`. Migration initially
+`/etc/itsy/server.before-downloads-20261003T141633.json`. Migration initially
 installed server.json with private permissions; restoring its standard 0644 mode
 resolved startup, without weakening the systemd unit. Recovery/health then passed.
 Final website commit `a41a758`, activation
@@ -1111,15 +1111,15 @@ notes and immutable older downloads retain their original versions.
 The 1 GB host still exhausted memory with the soft Go target applied to both
 service and upgrade processes. After recovery, Sean approved a 1 GB /swapfile,
 mode 0600, enabled and persisted in /etc/fstab. The original fstab is retained at
-/etc/fstab.before-flea-swap-20261002. Recovery, server upgrade and website
+/etc/fstab.before-itsy-swap-20261002. Recovery, server upgrade and website
 deployment then succeeded. Keep GOMEMLIMIT=320MiB for the service and separate
 admin processes. Reducing retained download assets' in-memory footprint remains
 a follow-up; swap provides headroom, not a fix for that allocation pattern.
 
 ## 0.6.0 published October 1, 2026
 
-Framework commit `04c9b3f`, tag `v0.6.0`. User-facing copy now says "admin"; the first `flea dev`
-explains the optional admin email, points to `flea admin` when skipped, and asks
+Framework commit `04c9b3f`, tag `v0.6.0`. User-facing copy now says "admin"; the first `itsy dev`
+explains the optional admin email, points to `itsy admin` when skipped, and asks
 only once; the site-in-use message for `dev`, `pull` and `reset` is clearer.
 
 The framework passed tests, race checks, vet, Chrome sign-in/editing regressions,
@@ -1140,10 +1140,10 @@ ad-hoc signature verification. Final active website release:
 `20261002-004416-449f529af3c1cafa5f4d8c7f`, from commit `3ebad34` on main.
 
 The 1 GB host exhausted memory during activation. Moving the completed upload
-from RAM-backed `/tmp` to `/var/tmp/flea-deploy.cqbA28hiz3` let the download-only
+from RAM-backed `/tmp` to `/var/tmp/itsy-deploy.cqbA28hiz3` let the download-only
 deployment finish. The final website activation then lost its deployment process
 to the OOM killer. Sean then explicitly approved a persistent Go memory target:
-`/etc/systemd/system/flea.service.d/60-memory.conf` sets `GOMEMLIMIT=320MiB`.
+`/etc/systemd/system/itsy.service.d/60-memory.conf` sets `GOMEMLIMIT=320MiB`.
 After daemon reload and restart, website/content/channel activation succeeded.
 No security settings, site data or credentials were changed by this override.
 
@@ -1176,7 +1176,7 @@ Both anonymous HTTPS downloads matched the staged checksum manifest before
 advancing latest.txt. Asset-only release: `20260930-005958-5fbeba55cfd5fbaf51a0efe0`.
 The initial activation hit host memory pressure and automatically rolled back.
 A stale, inactive 188 MB Go build directory was moved from RAM-backed `/tmp`
-to `/var/tmp/flea-go-build-archive-1567161428`, preserving it for recovery; the
+to `/var/tmp/itsy-go-build-archive-1567161428`, preserving it for recovery; the
 retry succeeded. No server executable, access settings or Bookworm data changed.
 Website commit `f2d3c60`, active release
 `20260930-010405-485949623ee87304b3304819`, publishes the update pointer and docs.
@@ -1193,7 +1193,7 @@ Mac notarization and independent clean-machine/device testing remain pending.
 ## 0.4.1 published September 29, 2026
 
 Patch release from private framework commit `10dc360`, immutable tag `v0.4.1`.
-Shortens `flea new` output to the local development instructions. The preceding
+Shortens `itsy new` output to the local development instructions. The preceding
 0.4.0 version was a framework development snapshot, not a public download.
 Source archive SHA-256:
 `9bd091f3babd20891032d162cb4e56c1d8fd7cef195a924ea05fbec38877a8fa`.

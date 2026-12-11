@@ -13,7 +13,7 @@ import (
 
 func TestMailSetupKeepsSecretsOutOfArgumentsAndOutput(t *testing.T) {
 	t.Setenv("RESEND_API_KEY", "")
-	t.Setenv("FLEA_EMAIL_FROM", "")
+	t.Setenv("ITSY_EMAIL_FROM", "")
 	for _, ready := range []bool{false, true} {
 		var output bytes.Buffer
 		transferred, configured, cleaned := false, false, false
@@ -25,12 +25,12 @@ func TestMailSetupKeepsSecretsOutOfArgumentsAndOutput(t *testing.T) {
 			switch {
 			case strings.Contains(args, "-mail-status"):
 				if ready {
-					fmt.Fprintln(c.out, "FLEA_MAIL=ready")
+					fmt.Fprintln(c.out, "ITSY_MAIL=ready")
 				} else {
-					fmt.Fprintln(c.out, "FLEA_MAIL=missing")
+					fmt.Fprintln(c.out, "ITSY_MAIL=missing")
 				}
 			case strings.Contains(args, "mktemp"):
-				fmt.Fprintln(c.out, "/tmp/flea-mail.ABCDE12345")
+				fmt.Fprintln(c.out, "/tmp/itsy-mail.ABCDE12345")
 			case strings.Contains(args, "cat >"):
 				if strings.Contains(args, "-tt") {
 					t.Fatal("secret transfer has a PTY")
@@ -82,7 +82,7 @@ func TestAdminDeployRequiresHTTPSBeforeSSH(t *testing.T) {
 
 func TestAdminDeployConfiguresMailBeforeActivation(t *testing.T) {
 	t.Setenv("RESEND_API_KEY", "re_test123456")
-	t.Setenv("FLEA_EMAIL_FROM", "login@example.test")
+	t.Setenv("ITSY_EMAIL_FROM", "login@example.test")
 	root := repoSite(t)
 	if err := os.WriteFile(filepath.Join(root, "itsy.config.json"), []byte(`{"app":{"site_name":"Test"},"admin":{"emails":["owner@example.test"]}}`), 0644); err != nil {
 		t.Fatal(err)
@@ -96,14 +96,14 @@ func TestAdminDeployConfiguresMailBeforeActivation(t *testing.T) {
 			t.Fatal("secret in argv")
 		}
 		switch {
-		case strings.Contains(args, "FLEA_SYSTEM"):
-			fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:x86_64:0\nFLEA_DEPLOY=30")
+		case strings.Contains(args, "ITSY_SYSTEM"):
+			fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:x86_64:0\nITSY_DEPLOY=30")
 		case strings.Contains(args, "-mail-status"):
-			fmt.Fprintln(c.out, "FLEA_MAIL=missing")
-		case strings.Contains(args, "mktemp -d /tmp/flea-mail"):
-			fmt.Fprintln(c.out, "/tmp/flea-mail.ABCDE12345")
-		case strings.Contains(args, "mktemp -d /tmp/flea-deploy"):
-			fmt.Fprintln(c.out, "/tmp/flea-deploy.ABCDE12345")
+			fmt.Fprintln(c.out, "ITSY_MAIL=missing")
+		case strings.Contains(args, "mktemp -d /tmp/itsy-mail"):
+			fmt.Fprintln(c.out, "/tmp/itsy-mail.ABCDE12345")
+		case strings.Contains(args, "mktemp -d /tmp/itsy-deploy"):
+			fmt.Fprintln(c.out, "/tmp/itsy-deploy.ABCDE12345")
 		case strings.Contains(args, "cat >"):
 			data, _ := io.ReadAll(c.in)
 			if !bytes.Contains(data, []byte("re_test123456")) {

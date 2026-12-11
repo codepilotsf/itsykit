@@ -56,9 +56,9 @@ func authority(r *http.Request) string { return strings.ToLower(r.Host) }
 
 func (h *Handler) cookieName(kind string) string {
 	if h.options.Local {
-		return "flea_dev_" + kind
+		return "itsy_dev_" + kind
 	}
-	return "__Host-flea-" + kind
+	return "__Host-itsy-" + kind
 }
 func (h *Handler) cookie(w http.ResponseWriter, kind, value string, age int) {
 	expires := h.now().Add(time.Duration(age) * time.Second)

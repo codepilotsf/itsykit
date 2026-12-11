@@ -25,7 +25,7 @@ func (m Manager) prepareContentPlan(c host.Config, name, id, dest string, projec
 			if file := c.Content[domain]; file != "" {
 				remote, e = snips.ReadFile(file)
 			} else {
-				p, e := site.Load(previous)
+				p, e := site.LoadEnv(previous, c.EnvForSite(name))
 				if e != nil {
 					return "", nil, e
 				}
@@ -53,8 +53,8 @@ func (m Manager) prepareContentPlan(c host.Config, name, id, dest string, projec
 	}
 	// Only content and private runtime directories are writable. Code releases,
 	// site parents and host configuration remain administrator-owned.
-	if m.ConfigPath == "/etc/flea/server.json" {
-		account, e := user.Lookup("flea")
+	if m.ConfigPath == "/etc/itsy/server.json" {
+		account, e := user.Lookup("itsy")
 		if e != nil {
 			return "", nil, e
 		}
@@ -93,7 +93,7 @@ func (m Manager) prepareContentPlan(c host.Config, name, id, dest string, projec
 	if err = atomicWrite(contentPath, candidateBytes, 0644); err != nil {
 		return "", nil, err
 	}
-	if _, err = site.LoadWithMedia(dest, activeContent, site.ManagedMediaRoot(contentPath), site.ManagedRuntimeRoot(contentPath)); err != nil {
+	if _, err = site.LoadWithMediaAndEnv(dest, activeContent, site.ManagedMediaRoot(contentPath), site.ManagedRuntimeRoot(contentPath), project.Env); err != nil {
 		return "", nil, fmt.Errorf("templates and preserved content: %w", err)
 	}
 	return contentPath, activeContent, nil

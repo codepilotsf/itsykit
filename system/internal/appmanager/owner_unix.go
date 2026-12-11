@@ -5,7 +5,9 @@ package appmanager
 import (
 	"io/fs"
 	"os"
+	"os/exec"
 	"syscall"
+	"time"
 )
 
 // ownedByService reports whether an existing storage directory belongs to the
@@ -20,4 +22,17 @@ func ownedByService(info fs.FileInfo) bool {
 		return true
 	}
 	return int(st.Uid) == os.Geteuid()
+}
+
+// prepareCommand isolates the one-shot child in its own process group so a
+// timeout or stdout overflow terminates the child and any descendants promptly.
+func prepareCommand(cmd *exec.Cmd) {
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error {
+		if cmd.Process == nil {
+			return nil
+		}
+		return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	}
+	cmd.WaitDelay = 500 * time.Millisecond
 }

@@ -9,7 +9,7 @@ import (
 
 func TestExtract(t *testing.T) {
 	if !Available() {
-		if os.Getenv("FLEA_REQUIRE_APP_BUNDLE") == "1" {
+		if os.Getenv("ITSY_REQUIRE_APP_BUNDLE") == "1" {
 			t.Fatal("missing Contact bundle")
 		}
 		t.Skip("requires scripts/build.sh")

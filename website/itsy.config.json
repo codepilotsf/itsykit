@@ -11,36 +11,23 @@
   },
   "apps": {
     "contact": {
-      "mount": "/contact",
+      "path": "/contact",
       "email": {
         "to": "sean@codepilot.com",
-        "from": "sean@fleacms.com"
+        "from": "sean@itsykit.dev"
       }
     }
   },
   "deploy": {
     "branches": {
       "main": {
-        "target": "root@fleacms.com",
-        "domain": "fleacms.com",
-        "name": "fleacms-website-main",
+        "target": "root@itsykit.dev",
+        "domain": "itsykit.dev,itsyweb.dev",
+        "name": "itsykit-website",
         "https": true,
         "email": "sean@codepilot.com",
         "agree_tos": true,
         "www_redirect": true,
-        "domain_redirects": {
-          "fleacms.com": "itsykit.dev",
-          "www.fleacms.com": "itsykit.dev"
-        }
-      },
-      "t3/reframe-flea-html-focus": {
-        "target": "root@fleacms.com",
-        "domain": "itsykit.dev,itsyweb.dev,itsy.fleacms.com",
-        "name": "itsy-web",
-        "https": true,
-        "email": "sean@codepilot.com",
-        "agree_tos": true,
-        "www_redirect": false,
         "domain_redirects": {
           "itsyweb.dev": "itsykit.dev"
         }

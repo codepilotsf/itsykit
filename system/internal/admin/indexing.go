@@ -26,7 +26,7 @@ func (m Manager) SetIndexing(ctx context.Context, domain, mode, expected string)
 	}
 	defer unlock()
 	if _, err = os.Lstat(m.pending()); !os.IsNotExist(err) {
-		return fmt.Errorf("unfinished host configuration change; run sudo flea-server -recover first")
+		return fmt.Errorf("unfinished host configuration change; run sudo itsy-server -recover first")
 	}
 	old, err := os.ReadFile(m.ConfigPath)
 	if err != nil {

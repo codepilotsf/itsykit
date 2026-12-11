@@ -27,7 +27,7 @@ func prepareLocalSessions(ctx context.Context, p *site.Project) error {
 			return cmd
 		}
 		if out, err := git("rev-parse", "--show-toplevel").CombinedOutput(); err == nil {
-			tracked, err := git("ls-files", "--", "itsy/runtime/", "flea/runtime/").Output()
+			tracked, err := git("ls-files", "--", "itsy/runtime/").Output()
 			if err != nil {
 				return fmt.Errorf("Could not check Git tracking for session files.")
 			}

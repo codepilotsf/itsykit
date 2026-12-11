@@ -74,8 +74,8 @@ func TestCustomAppSessionLifecycle(t *testing.T) {
 	}
 	exe := buildSessionApp(t)
 	root := fixture(t)
-	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"session":{"mount":"/session"}}}`)
-	put(t, root, "itsy/apps/session/app.json", `{"name":"session","version":"0.1.0","protocol":2,"executable":{"`+runtime.GOOS+"-"+runtime.GOARCH+`":"session"}}`)
+	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"session":{"path":"/session","source":"session"}}}`)
+	put(t, root, "itsy/apps/session/app.json", `{"name":"session","version":"0.1.0","protocol":3,"executable":{"`+runtime.GOOS+"-"+runtime.GOARCH+`":"session"}}`)
 	copyExecutable(t, exe, filepath.Join(root, "itsy", "apps", "session", "session"))
 	put(t, root, "session/index.html", `<p id="state">{session.data.authenticated}</p><p id="invalid">{session.invalid.action}</p><form method="post" action="/session">{csrf}<input name="action" value="login"></form>`)
 	p := mustLoad(t, root)
@@ -88,7 +88,7 @@ func TestCustomAppSessionLifecycle(t *testing.T) {
 		t.Helper()
 		deadline := time.Now().Add(10 * time.Second)
 		for {
-			if _, running, ok := s.appFor(p, "/session"); ok && running != nil && running.manager != nil && running.manager.Client() != nil {
+			if _, running, ok := s.appFor(p, "/session"); ok && running != nil && running.manager != nil && running.manager.Ready() {
 				return
 			}
 			if time.Now().After(deadline) {
@@ -99,7 +99,7 @@ func TestCustomAppSessionLifecycle(t *testing.T) {
 	}
 	waitReady()
 
-	const sessionCookie = "__Host-flea-session-session"
+	const sessionCookie = "__Host-itsy-session-session"
 	get := func(cookies ...*http.Cookie) *httptest.ResponseRecorder {
 		t.Helper()
 		r := httptest.NewRequest("GET", "https://example.test/session", nil)
@@ -217,7 +217,7 @@ func TestCustomAppSessionLifecycle(t *testing.T) {
 	if !strings.Contains(dup.Body.String(), "false") {
 		t.Fatal("duplicate session cookie accepted")
 	}
-	other := &http.Cookie{Name: "__Host-flea-session-other", Value: rotated.Value}
+	other := &http.Cookie{Name: "__Host-itsy-session-other", Value: rotated.Value}
 	if !strings.Contains(get(other).Body.String(), "false") {
 		t.Fatal("cross-app cookie accepted")
 	}

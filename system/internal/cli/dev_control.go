@@ -31,7 +31,7 @@ func devControlPath(root string) (string, error) {
 	}
 	// macOS limits Unix socket paths to 104 bytes. Its per-user TempDir can
 	// already consume most of that; use a short, owner-checked private directory.
-	dir := filepath.Join("/tmp", fmt.Sprintf("flea-dev-%d", os.Getuid()))
+	dir := filepath.Join("/tmp", fmt.Sprintf("itsy-dev-%d", os.Getuid()))
 	if err := os.Mkdir(dir, 0700); err != nil && !os.IsExist(err) {
 		return "", err
 	}

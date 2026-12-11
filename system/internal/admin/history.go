@@ -149,7 +149,7 @@ func (m Manager) Rollback(ctx context.Context, name, branch, target, expected st
 		}
 	}
 	sort.Strings(domains)
-	stage, err := os.CreateTemp("", "flea-rollback-*.tar.gz")
+	stage, err := os.CreateTemp("", "itsy-rollback-*.tar.gz")
 	if err != nil {
 		return "", err
 	}

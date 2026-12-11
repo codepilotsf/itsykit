@@ -62,8 +62,8 @@ func TestDeployTransmitsConfiguredDomainRedirects(t *testing.T) {
 				text := strings.Join(c.args, " ")
 				switch {
 				case strings.Contains(text, "-O exit"):
-				case strings.Contains(text, "FLEA_SYSTEM"):
-					fmt.Fprintln(c.out, "FLEA_SYSTEM=ubuntu:24.04:x86_64:0\nFLEA_DEPLOY=30")
+				case strings.Contains(text, "ITSY_SYSTEM"):
+					fmt.Fprintln(c.out, "ITSY_SYSTEM=ubuntu:24.04:x86_64:0\nITSY_DEPLOY=30")
 				case strings.Contains(text, "-check-dns"):
 				default:
 					activation = text

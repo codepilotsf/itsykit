@@ -4,44 +4,41 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"log"
+	"encoding/json"
+	"io"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"strings"
-	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"itsy/internal/appapi"
 	"itsy/internal/appbundle"
 )
 
 func TestManagedLifecycle(t *testing.T) {
 	if !appbundle.Available() {
-		if os.Getenv("FLEA_REQUIRE_APP_BUNDLE") == "1" {
+		if os.Getenv("ITSY_REQUIRE_APP_BUNDLE") == "1" {
 			t.Fatal("missing bundle")
 		}
 		t.Skip("requires scripts/build.sh")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Error(w, "not admitted", 403) })
-	first, err := Start(ctx, Spec{Name: "contact", Bundle: true, Capability: handler}, nil)
+	first, err := Start(ctx, Spec{Name: "contact", Bundle: true}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer first.Close()
-	second, err := Start(ctx, Spec{Name: "contact", Bundle: true, Capability: handler}, nil)
+	second, err := Start(ctx, Spec{Name: "contact", Bundle: true}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer second.Close()
-	deadline := time.Now().Add(8 * time.Second)
-	for first.Client() == nil || second.Client() == nil {
-		if time.Now().After(deadline) {
-			t.Fatal("handshake timed out")
-		}
-		time.Sleep(20 * time.Millisecond)
+	if !first.Ready() || !second.Ready() {
+		t.Fatal("one-shot binary app should be immediately ready")
 	}
 	bundles.Lock()
 	refs, path := bundles.refs, bundles.path
@@ -52,8 +49,16 @@ func TestManagedLifecycle(t *testing.T) {
 	if info, err := os.Stat(path); err != nil || info.Mode().Perm() != 0500 {
 		t.Fatal("private executable", err)
 	}
+	env, status, email, err := first.Request(ctx, appapi.Mount{Name: "contact", Path: "/contact"}, "POST", "/contact", "", map[string]any{
+		"name":    "Visitor",
+		"email":   "visitor@example.test",
+		"message": "Hello",
+	}, "")
+	if err != nil || status != 200 || env.Redirect != "thank-you" || email == nil || email.Email != "visitor@example.test" {
+		t.Fatalf("unexpected contact result: status=%d env=%+v email=%+v err=%v", status, env, email, err)
+	}
 	first.Close()
-	if first.Client() != nil || second.Client() == nil {
+	if first.Ready() || !second.Ready() {
 		t.Fatal("closing one app affected another")
 	}
 	if _, err := os.Stat(path); err != nil {
@@ -115,6 +120,141 @@ func TestFreezeExecutableIdentity(t *testing.T) {
 	}
 }
 
+func TestOneShotBinaryExecution(t *testing.T) {
+	writeScript := func(body string) Spec {
+		t.Helper()
+		dir := t.TempDir()
+		src := filepath.Join(dir, "demo")
+		raw := []byte(body)
+		if err := os.WriteFile(src, raw, 0500); err != nil {
+			t.Fatal(err)
+		}
+		return Spec{Name: "demo", Executable: src, Hash: sha256.Sum256(raw), Size: int64(len(raw))}
+	}
+
+	t.Run("success and stdin payload", func(t *testing.T) {
+		spec := writeScript("#!/bin/sh\nread line\nprintf '{\"status\":200,\"data\":{\"seen\":%s}}' \"$line\"\n")
+		m, err := Start(context.Background(), spec, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer m.Close()
+		env, status, email, err := m.Request(context.Background(), appapi.Mount{Name: "demo", Path: "/demo"}, "POST", "/demo/item", "a=1", map[string]any{"x": "y"}, "session-token-0123456789abcdef")
+		if err != nil || status != 200 || email != nil {
+			t.Fatalf("got status=%d env=%+v email=%+v err=%v", status, env, email, err)
+		}
+		seen, ok := env.Data["seen"].(map[string]any)
+		if !ok || seen["method"] != "POST" || seen["path"] != "/item" || seen["query"] != "a=1" || seen["session"] != "session-token-0123456789abcdef" {
+			t.Fatalf("unexpected stdin payload: %+v", env.Data)
+		}
+	})
+
+	t.Run("custom binary cannot request email capability", func(t *testing.T) {
+		spec := writeScript("#!/bin/sh\ncat >/dev/null\nprintf '{\"status\":200,\"redirect\":\"done\",\"email\":{\"name\":\"A\",\"email\":\"a@b.test\",\"message\":\"hi\"}}'\n")
+		m, err := Start(context.Background(), spec, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer m.Close()
+		if _, status, _, err := m.Request(context.Background(), appapi.Mount{Name: "demo", Path: "/demo"}, "POST", "/demo", "", map[string]any{}, ""); err != appapi.ErrUnavailable || status != 503 {
+			t.Fatalf("custom app email capability accepted: status=%d err=%v", status, err)
+		}
+	})
+
+	t.Run("non-zero exit fails closed", func(t *testing.T) {
+		spec := writeScript("#!/bin/sh\nprintf '{\"data\":{\"ok\":true}}'\nexit 1\n")
+		m, err := Start(context.Background(), spec, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer m.Close()
+		if _, status, _, err := m.Request(context.Background(), appapi.Mount{Name: "demo", Path: "/demo"}, "GET", "/demo", "", nil, ""); err != appapi.ErrUnavailable || status != 503 {
+			t.Fatalf("non-zero exit accepted: status=%d err=%v", status, err)
+		}
+	})
+
+	t.Run("stdout overflow aborts cleanly", func(t *testing.T) {
+		spec := writeScript("#!/bin/sh\ndd if=/dev/zero bs=65536 count=20 2>/dev/null | tr '\\0' 'a'\n")
+		m, err := Start(context.Background(), spec, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer m.Close()
+		if _, status, _, err := m.Request(context.Background(), appapi.Mount{Name: "demo", Path: "/demo"}, "GET", "/demo", "", nil, ""); err != appapi.ErrUnavailable || status != 503 {
+			t.Fatalf("oversized stdout accepted: status=%d err=%v", status, err)
+		}
+	})
+
+	t.Run("timeout kills slow binary", func(t *testing.T) {
+		spec := writeScript("#!/bin/sh\nsleep 5\n")
+		m, err := Start(context.Background(), spec, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer m.Close()
+		m.timeout = 80 * time.Millisecond
+		start := time.Now()
+		if _, status, _, err := m.Request(context.Background(), appapi.Mount{Name: "demo", Path: "/demo"}, "GET", "/demo", "", nil, ""); err != appapi.ErrUnavailable || status != 503 {
+			t.Fatalf("timeout not enforced: status=%d err=%v", status, err)
+		}
+		if time.Since(start) > 2*time.Second {
+			t.Fatalf("slow binary not killed promptly: %s", time.Since(start))
+		}
+	})
+}
+
+func TestExternalHTTPServiceLifecycle(t *testing.T) {
+	const token = "external-service-token-0123456789abcdef"
+	var handshakes atomic.Int32
+	var online atomic.Bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer "+token {
+			http.Error(w, "unauthorized", 401)
+			return
+		}
+		if !online.Load() {
+			http.Error(w, "starting", 503)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == appapi.HandshakePath {
+			handshakes.Add(1)
+			_ = json.NewEncoder(w).Encode(appapi.Identity{Name: "remote", Version: "1.0.0", Protocol: appapi.Version})
+			return
+		}
+		io.WriteString(w, `{"data":{"session":"`+r.Header.Get(appapi.SessionHeader)+`","path":"`+r.URL.Path+`"}}`)
+	}))
+	defer srv.Close()
+
+	// Start while upstream is still unavailable; Start succeeds and Request
+	// lazily completes the handshake once the upstream comes online.
+	m, err := Start(context.Background(), Spec{Name: "remote", URL: srv.URL, Token: token}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close()
+
+	mount := appapi.Mount{Name: "remote", Path: "/remote"}
+	if _, status, _, err := m.Request(context.Background(), mount, "GET", "/remote", "", nil, ""); err != appapi.ErrUnavailable || status != 503 {
+		t.Fatalf("offline upstream accepted: status=%d err=%v", status, err)
+	}
+
+	online.Store(true)
+	env, status, _, err := m.Request(context.Background(), mount, "GET", "/remote/status", "", nil, "session-token-0123456789abcdef")
+	if err != nil || status != 200 || env.Data["path"] != "/status" || env.Data["session"] != "session-token-0123456789abcdef" {
+		t.Fatalf("lazy handshake failed: status=%d env=%+v err=%v", status, env, err)
+	}
+	if handshakes.Load() != 1 {
+		t.Fatalf("expected 1 successful handshake, got %d", handshakes.Load())
+	}
+	if _, status, _, err := m.Request(context.Background(), mount, "GET", "/remote/status", "", nil, ""); err != nil || status != 200 {
+		t.Fatalf("second request failed: status=%d err=%v", status, err)
+	}
+	if handshakes.Load() != 1 {
+		t.Fatalf("handshake should be cached while healthy, got %d", handshakes.Load())
+	}
+}
+
 func TestPrepareStorageIsPrivate(t *testing.T) {
 	anchor := t.TempDir()
 	runtimeRoot := filepath.Join(anchor, "itsy", "runtime")
@@ -130,8 +270,6 @@ func TestPrepareStorageIsPrivate(t *testing.T) {
 	}
 }
 
-// TestPrepareStorageRejectsSymlinkedAncestor proves a symlinked component inside
-// the site cannot redirect app state outside the managed runtime.
 func TestPrepareStorageRejectsSymlinkedAncestor(t *testing.T) {
 	anchor := t.TempDir()
 	outside := t.TempDir()
@@ -148,8 +286,6 @@ func TestPrepareStorageRejectsSymlinkedAncestor(t *testing.T) {
 	}
 }
 
-// TestPrepareStorageRejectsPermissiveDirs proves an existing runtime or app
-// directory that is accessible to other users is rejected rather than chmodded.
 func TestPrepareStorageRejectsPermissiveDirs(t *testing.T) {
 	anchor := t.TempDir()
 	runtimeRoot := filepath.Join(anchor, "itsy", "runtime")
@@ -168,8 +304,6 @@ func TestPrepareStorageRejectsPermissiveDirs(t *testing.T) {
 	}
 }
 
-// TestPrepareStorageRejectsWritableContainer proves the administrator-owned
-// container directory must not be writable by other users.
 func TestPrepareStorageRejectsWritableContainer(t *testing.T) {
 	anchor := t.TempDir()
 	if err := os.Mkdir(filepath.Join(anchor, "itsy"), 0777); err != nil {
@@ -185,8 +319,6 @@ func TestPrepareStorageRejectsWritableContainer(t *testing.T) {
 	}
 }
 
-// TestFreezeExecutableRejectsHardlink proves the frozen-copy identity check also
-// refuses a hardlinked source, whose bytes could change through another name.
 func TestFreezeExecutableRejectsHardlink(t *testing.T) {
 	dir := t.TempDir()
 	src := filepath.Join(dir, "app")
@@ -202,136 +334,5 @@ func TestFreezeExecutableRejectsHardlink(t *testing.T) {
 	if frozen, release, err := executableFor(context.Background(), spec); err == nil {
 		release()
 		t.Fatalf("hardlinked executable frozen at %s", frozen)
-	}
-}
-
-func TestRestartCancellation(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	m := &Manager{}
-	done := make(chan struct{})
-	go func() {
-		m.run(ctx, Spec{Name: "contact", Executable: "/nonexistent-flea-contact"}, "/nonexistent-flea-contact", nil)
-		close(done)
-	}()
-	time.Sleep(50 * time.Millisecond)
-	cancel()
-	select {
-	case <-done:
-	case <-time.After(time.Second):
-		t.Fatal("backoff ignored cancellation")
-	}
-}
-
-// failingContactScript writes a real executable that records one byte per launch
-// and exits immediately, so every managed attempt fails at the first handshake.
-// It returns the executable path and a function reporting the launch count.
-func failingContactScript(t *testing.T) (string, func() int) {
-	t.Helper()
-	dir := t.TempDir()
-	// The manager runs children with this directory as their working directory,
-	// so the script can append to a relative marker without shell quoting.
-	script := filepath.Join(dir, "contact")
-	if err := os.WriteFile(script, []byte("#!/bin/sh\nprintf x >> launches\nexit 0\n"), 0500); err != nil {
-		t.Fatal(err)
-	}
-	launches := filepath.Join(dir, "launches")
-	return script, func() int {
-		data, err := os.ReadFile(launches)
-		if err != nil {
-			if os.IsNotExist(err) {
-				return 0
-			}
-			t.Fatal(err)
-		}
-		return len(data)
-	}
-}
-
-type lockedBuffer struct {
-	mu         sync.Mutex
-	buf        bytes.Buffer
-	restarting chan struct{}
-	once       sync.Once
-}
-
-func (b *lockedBuffer) Write(p []byte) (int, error) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.restarting != nil && bytes.Contains(p, []byte("Restarting its private service")) {
-		b.once.Do(func() { close(b.restarting) })
-	}
-	return b.buf.Write(p)
-}
-
-func (b *lockedBuffer) String() string {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	return b.buf.String()
-}
-
-// TestRunExhaustsProcessAttempts pins the bounded restart policy: a child that
-// keeps failing is launched exactly five times, after which the manager stops and
-// leaves no client published so its routes stay unavailable but the site survives.
-func TestRunExhaustsProcessAttempts(t *testing.T) {
-	executable, launches := failingContactScript(t)
-	var logs lockedBuffer
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	m := &Manager{}
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		m.run(ctx, Spec{Name: "contact", Executable: executable}, executable, log.New(&logs, "", 0))
-	}()
-	select {
-	case <-done:
-	case <-time.After(35 * time.Second):
-		t.Fatal("managed run did not exhaust its attempts")
-	}
-	if got := launches(); got != 5 {
-		t.Fatalf("process attempts = %d, want exactly 5", got)
-	}
-	if m.Client() != nil {
-		t.Fatal("an unavailable app published a client after exhaustion")
-	}
-	if !strings.Contains(logs.String(), "could not stay running") {
-		t.Fatalf("missing exhaustion notice: %q", logs.String())
-	}
-}
-
-// TestRunBackoffCancelsPromptly proves the retry delay is cancellable rather
-// than a fixed sleep: cancelling during the first backoff must return well before
-// the one second delay elapses.
-func TestRunBackoffCancelsPromptly(t *testing.T) {
-	executable, launches := failingContactScript(t)
-	logs := &lockedBuffer{restarting: make(chan struct{})}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	m := &Manager{}
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		m.run(ctx, Spec{Name: "contact", Executable: executable}, executable, log.New(logs, "", 0))
-	}()
-	select {
-	case <-logs.restarting:
-	case <-time.After(5 * time.Second):
-		t.Fatal("manager never entered retry backoff")
-	}
-	start := time.Now()
-	cancel()
-	select {
-	case <-done:
-	case <-time.After(900 * time.Millisecond):
-		t.Fatal("backoff ignored cancellation")
-	}
-	if elapsed := time.Since(start); elapsed > 900*time.Millisecond {
-		t.Fatalf("cancellation took %s", elapsed)
-	}
-	if m.Client() != nil {
-		t.Fatal("an unavailable app published a client")
-	}
-	if got := launches(); got != 1 {
-		t.Fatalf("cancellation allowed another launch: got %d", got)
 	}
 }

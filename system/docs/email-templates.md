@@ -21,25 +21,25 @@ contents; there is no old-path or built-in site-template fallback.
 ## Local delivery previews
 
 New sites include `"dev": {"email_preview": true}` in `itsy.config.json`.
-While `flea dev` runs, sign-in and contact emails open as browser previews instead
+While `itsy dev` runs, sign-in and contact emails open as browser previews instead
 of being sent. First-run dev asks for the site name and optional admin email,
 never Resend credentials. Approved admins still use the normal code sign-in flow;
 copy the real code from the preview. Contact forms require `apps.contact.email.to` and a configured app mount.
 
 The email window shows subject, sender name/address, recipient, optional Reply-To,
 local date/time, the rendered HTML and an expandable plain-text version. Sender
-details use local `FLEA_EMAIL_NAME` and `FLEA_EMAIL_FROM` when set; otherwise the
+details use local `ITSY_EMAIL_NAME` and `ITSY_EMAIL_FROM` when set; otherwise the
 site name and `preview@localhost` identify the simulated sender. Contact's optional
 `apps.contact.email.from` overrides the sender address in previews and real mail.
 
 Only the dev CLI selects this sender. Production ignores the toggle and requires
 real delivery. Preview mode overrides even configured Resend credentials locally.
-Set the toggle to false (or omit it), configure `flea email`, then restart dev
+Set the toggle to false (or omit it), configure `itsy email`, then restart dev
 to send real mail. Restart after changing preview mode or preview sender details.
 
 Previews are held in memory, with at most 20 messages and 10-minute expiry.
 Their random URLs work only on the exact loopback dev address by default.
-With `flea dev --lan` (or `-l`), they also work on the printed network addresses.
+With `itsy dev --lan` (or `-l`), they also work on the printed network addresses.
 Previews still open on the computer running ItsyKit. Enter its code on the other
 device, or replace the preview URL's loopback IP with a printed network IP while
 keeping its port and random path. A preview link is private access to that message;
@@ -56,8 +56,8 @@ The previews do not test provider delivery or real email-client rendering.
 To inspect a fake-data sample without triggering an actual sign-in or contact form:
 
 ```sh
-flea email preview sign-in > /tmp/flea-email-preview.html
-open /tmp/flea-email-preview.html
+itsy email preview sign-in > /tmp/itsy-email-preview.html
+open /tmp/itsy-email-preview.html
 ```
 
 Use `contact` to preview a contact message. Both use fake sample data. Dev reloads
@@ -66,8 +66,8 @@ rendering stops at 256 KiB per body. Live mailbox rendering/delivery still needs
 testing with the actual provider and email clients.
 
 The starter includes `/contact` and `/contact/thank-you`. Enable `apps.contact` with
-`mount: "/contact"` and `email.to` for the intended recipient. Optional `email.from`
+`path: "/contact"` and `email.to` for the intended recipient. Optional `email.from`
 overrides the server default and must be authorized by Resend. Preview mode needs
-no credentials; run `flea email` for real delivery. Restart dev after app/email
+no credentials; run `itsy email` for real delivery. Restart dev after app/email
 changes. Success redirects to `thank-you` relative to the mount; no config expression
 or visitor field selects it. See the [Contact contract](../apps/contact/README.md).

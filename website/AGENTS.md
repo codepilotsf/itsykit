@@ -4,9 +4,9 @@ This is `website/` in the combined ItsyKit GitHub repository. The CLI/server
 source and generated starter live in sibling `../system/`. Paths in this
 guide are relative to `website/`; run `itsy` site commands here. Commit changes
 explicitly before deployment because the site is inside a larger repository.
-Preserve both saved branch deployment mappings in `itsy.config.json`; `main`
-targets the legacy redirect destination and `t3/reframe-flea-html-focus` targets itsykit.dev with its existing aliases. This
-repository move does not authorize deploying or changing those mappings.
+Preserve the saved `main` branch deployment mapping in `itsy.config.json`
+(`root@itsykit.dev` for `itsykit.dev` with its aliases). Do not deploy or
+change deployment mappings without explicit authorization.
 
 Read README.md before changing templates. Preserve existing custom layouts,
 content and assets. There is no frontend build step or Node requirement.

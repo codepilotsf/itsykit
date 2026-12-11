@@ -609,7 +609,7 @@ func Run(ctx context.Context, args []string, out, errOut io.Writer) int {
 		defer stopApps()
 		var httpHandler http.Handler = handler
 		{
-			httpHandler = devAdmin(p.Root, fmt.Sprint(p.App["site_name"]), handler, logger, previewSender)
+			httpHandler = handler.RequireBasicAuth(devAdmin(p.Root, fmt.Sprint(p.App["site_name"]), handler, logger, previewSender))
 			if len(p.Admin.Emails) == 0 && !offered {
 				logger.Print("Admin sign-in isn't set up. Run itsy admin when you're ready.")
 			}

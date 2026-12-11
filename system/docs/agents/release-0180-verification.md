@@ -8,7 +8,7 @@ are live. Framework and website changes are merged; the website is deployed.
 - Release source: `7ab8f6ea022f276600bc373d7353559c8552bc11`, immutable tag
   `v0.18.0`; merged into framework main as `f02af1d` through MR !16.
 - Feature base: `7e137e445a0b9f144559bac0aff7fd83b151ed2c`.
-- Adds `flea new .` and new/existing empty destination directory paths.
+- Adds `itsy new .` and new/existing empty destination directory paths.
   Nonempty directories, including hidden files and `.git`, are refused without
   overwriting. Existing naming, first-run prompts and Git defaults are preserved.
 - Linux ARM64 CLI downloads are discontinued by owner decision. The supported
@@ -16,7 +16,7 @@ are live. Framework and website changes are merged; the website is deployed.
   release CI, build guards and release staging enforce that matrix.
 - Both CLIs retain x86-64 and cross-compiled ARM64 Linux servers. Native ARM64
   server acceptance is a separate check and was not run for this release; No ARM64 Linux machine was used to build the server.
-- Deployment protocol remains `FLEA_DEPLOY=26`; app wire protocol remains 2.
+- Deployment protocol remains `ITSY_DEPLOY=26`; app wire protocol remains 2.
 - Carries the global-only Impeccable and starter agent-guidance changes on main.
   Unrelated local Kirin skill-install commits and source checkouts were preserved.
 
@@ -28,7 +28,7 @@ website. Exact source archive SHA-256 on both machines:
 `82aed00f6c35705416b0d4b3374923dc368b6989a637dc292be10c01e7c821e6`.
 
 - Native Linux AMD64, Go 1.26.9: `scripts/build.sh`, then
-  `FLEA_REQUIRE_BUNDLE=1 CI_COMMIT_TAG=v0.18.0 scripts/release.sh server amd64`.
+  `ITSY_REQUIRE_BUNDLE=1 CI_COMMIT_TAG=v0.18.0 scripts/release.sh server amd64`.
   Full tests, full race tests and vet passed with real Contact/server bundles.
   This is a native AMD64 build/full-suite result, closing that gap for 0.18.0.
 - Native macOS ARM64, Go 1.27.1: canonical `scripts/build.sh`, full tests, full
@@ -56,8 +56,8 @@ The public manifest at `https://itsykit.dev/releases/0.18.0/SHA256SUMS` contains
 exactly these two binaries, and anonymous HTTPS downloads match both hashes:
 
 ```text
-e6b9a3dde2a7e832501d7df2bfe1acb6c9c7a2bf1789e88de14205631fc81a5f  flea-darwin-arm64
-eb0c6659cd032c72a38fc1989252217d5629cdec66e10ee35189e3b7cbb5d6ae  flea-linux-amd64
+e6b9a3dde2a7e832501d7df2bfe1acb6c9c7a2bf1789e88de14205631fc81a5f  itsy-darwin-arm64
+eb0c6659cd032c72a38fc1989252217d5629cdec66e10ee35189e3b7cbb5d6ae  itsy-linux-amd64
 ```
 
 The canonical installer and public website installer are byte-identical. Native
@@ -70,7 +70,7 @@ Normal user CLI installations were not replaced by these isolated checks.
 
 - Downloads were uploaded to private disk-backed staging, checked for exact
   filenames, checksums, ownership and modes, then moved without overwrite into
-  `/var/lib/flea/downloads/itsykit/0.18.0` under the deployment lock.
+  `/var/lib/itsy/downloads/itsykit/0.18.0` under the deployment lock.
 - Host validation passed with `GOMEMLIMIT=320MiB`; the existing 0.17.0 server was
   restarted to load its new download catalogue. The first immediate loopback
   probe raced startup and failed to connect; subsequent readiness and public

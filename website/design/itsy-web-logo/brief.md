@@ -1,12 +1,12 @@
 # Itsy Web logo brief
 
-Itsy Web is the working name for the existing Flea website system. The audience knows HTML and CSS and wants templates, clean URLs, local development, deployment and HTTPS without a frontend toolchain. Snips and apps are optional documentation topics, not the brand promise.
+Itsy Web is the working name for the existing ItsyKit website system. The audience knows HTML and CSS and wants templates, clean URLs, local development, deployment and HTTPS without a frontend toolchain. Snips and apps are optional documentation topics, not the brand promise.
 
 Scope: logo, wordmark, favicon/touch icons and sharing artwork. Preserve the current site layout, copy, navy (#142b43), ice (#a4dbff) and pale ground (#f5f9ff). Make the mark identifiable at browser-tab size and the wordmark readable in the current header. The name is exactly “Itsy Web”. Avoid generic globes, network nodes, shields, rockets, gradients, glossy 3D and a pair of code brackets with no ownable idea.
 
 Three scoped concept previews: One thread (an i/w ligature made from a continuous strand), Itsy the builder (a tiny graphic spider with poised, purposeful legs), The slot (header/body/footer assembled into an abstract i). The first is the recommendation for connecting the web name to a compact, grown-up developer identity. The spider is a more personable alternative; the slot is a more architectural one. Direction approval precedes production integration. Deployment to https://itsy.itsykit.dev is explicitly authorized by the user.
 
-Reference inspected: site/css/theme.css, current site/main.layout.html and previous homepage render. These supply palette and display-size constraints; the old Flea mark is not an approved Itsy Web identity.
+Reference inspected: site/css/theme.css, current site/main.layout.html and previous homepage render. These supply palette and display-size constraints; the old ItsyKit mark is not an approved Itsy Web identity.
 
 ## Round 2 — approved typography, new marks
 

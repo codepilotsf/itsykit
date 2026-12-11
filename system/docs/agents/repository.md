@@ -50,14 +50,14 @@ ordering, and review follow-ups. Keep it current when those responsibilities cha
 - `internal/release/protocol.go`: shared CLI/server archive compatibility marker.
 - `internal/site/template.go`: template parser, partial resolution, and data lookup.
 - `internal/formguard/`: stateless anonymous form CSRF, separate from admin auth.
-- `internal/appapi/`: mini-app protocol, mounts, bounded authenticated HTTP transport, and app session validation.
-- `apps/contact/`: included Contact validation, manifest and canonical contract.
+- `internal/appapi/`: mini-app protocol v3, mounts, one-shot binary request/response codec, bounded authenticated HTTP transport (`/_itsy/handshake`, `X-Itsy-Session`), and app session validation.
+- `apps/contact/`: included Contact validation, one-shot handler, manifest and canonical contract.
 - `internal/contact/`: site-bound single-use email capability and shared budget.
-- `internal/appmanager/`: managed child launch, readiness, backoff and cleanup for bundled and custom apps.
-- `internal/appruntime/` and `cmd/itsy-contact/`: private child transport and Contact entry point.
+- `internal/appmanager/`: frozen one-shot local binary runner and external HTTP service client manager.
+- `internal/appruntime/` and `cmd/itsy-contact/`: one-shot stdin/stdout Contact entry point.
 - `internal/appbundle/`: matching-platform Contact executable; build before its parent.
-- `internal/site/apps.go`, `app_bridge.go`, `app_package.go`, `session.go`, `flash.go`: registration, validated custom packages, public dispatch, app sessions and private flash.
-- `samples/session-app/`: independent stdlib custom-app example used by the site lifecycle test.
+- `internal/site/apps.go`, `app_bridge.go`, `app_package.go`, `session.go`, `flash.go`: registration (local binaries and external `url` services), validated custom packages, public dispatch, app sessions and private flash.
+- `samples/session-app/`: independent stdlib one-shot local-app example used by the site lifecycle test.
 - `internal/site/icons.go`: on-demand pinned Lucide downloads, private cache,
   geometry-only SVG validation, and icon directive compilation.
 - `internal/site/icons_test.go`: offline icon resolution, escaping, and security tests.

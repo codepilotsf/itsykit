@@ -10,8 +10,8 @@ import (
 // Opt-in comparison probe: run identically against the baseline and new loader.
 // Uses a sparse 16 MiB asset; measures live Go heap, not OS cache or total RSS.
 func TestAssetMemoryProbe(t *testing.T) {
-	if os.Getenv("FLEA_ASSET_MEMORY_PROBE") != "1" {
-		t.Skip("set FLEA_ASSET_MEMORY_PROBE=1 to measure retained heap")
+	if os.Getenv("ITSY_ASSET_MEMORY_PROBE") != "1" {
+		t.Skip("set ITSY_ASSET_MEMORY_PROBE=1 to measure retained heap")
 	}
 	root := fixture(t)
 	f, err := os.Create(filepath.Join(root, "site/large.bin"))

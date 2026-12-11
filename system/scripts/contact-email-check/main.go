@@ -31,7 +31,7 @@ type checkedSender struct {
 }
 
 func (s *checkedSender) Send(ctx context.Context, m mailer.Message) error {
-	if m.From != s.from || m.To != s.to || m.ReplyTo != s.to || !strings.Contains(m.Text, "Flea Contact app delivery test") || !strings.Contains(m.HTML, "Flea Contact app delivery test") {
+	if m.From != s.from || m.To != s.to || m.ReplyTo != s.to || !strings.Contains(m.Text, "ItsyKit Contact app delivery test") || !strings.Contains(m.HTML, "ItsyKit Contact app delivery test") {
 		return fmt.Errorf("unexpected test email; nothing sent")
 	}
 	if s.calls.Add(1) != 1 {
@@ -58,7 +58,7 @@ func run(from, to string) error {
 	if real == nil {
 		return fmt.Errorf("valid server email settings are required")
 	}
-	root, err := os.MkdirTemp("", "flea-email-site-")
+	root, err := os.MkdirTemp("", "itsy-email-site-")
 	if err != nil {
 		return err
 	}
@@ -70,7 +70,7 @@ func run(from, to string) error {
 		}
 		return os.WriteFile(p, data, 0600)
 	}
-	cfg, _ := json.Marshal(map[string]any{"app": map[string]string{"site_name": "Flea Contact delivery test"}, "apps": map[string]any{"contact": map[string]any{"mount": "/contact", "email": map[string]string{"to": to, "from": from}}}})
+	cfg, _ := json.Marshal(map[string]any{"app": map[string]string{"site_name": "ItsyKit Contact delivery test"}, "apps": map[string]any{"contact": map[string]any{"path": "/contact", "email": map[string]string{"to": to, "from": from}}}})
 	if err = write("itsy.config.json", cfg); err != nil {
 		return err
 	}
@@ -119,7 +119,7 @@ func run(from, to string) error {
 		return fmt.Errorf("missing form protection")
 	}
 	post := func(email, message string) (*http.Response, error) {
-		fields := url.Values{"_csrf": {string(match[1])}, "name": {"Flea delivery test"}, "email": {email}, "message": {message}}
+		fields := url.Values{"_csrf": {string(match[1])}, "name": {"ItsyKit delivery test"}, "email": {email}, "message": {message}}
 		r, err := http.NewRequestWithContext(ctx, "POST", server.URL+"/contact", strings.NewReader(fields.Encode()))
 		if err != nil {
 			return nil, err
@@ -144,7 +144,7 @@ func run(from, to string) error {
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
-	message := "Flea Contact app delivery test\n\nThis single test was requested by Sean. It verifies the app-level sender override, Reply-To, and HTML/plain-text email rendering. No reply is required.\n\nTest time: " + time.Now().UTC().Format(time.RFC3339)
+	message := "ItsyKit Contact app delivery test\n\nThis single test was requested by Sean. It verifies the app-level sender override, Reply-To, and HTML/plain-text email rendering. No reply is required.\n\nTest time: " + time.Now().UTC().Format(time.RFC3339)
 	// Exactly one valid submission. Never retry a timeout or uncertain failure.
 	response, err = post(to, message)
 	if err != nil {

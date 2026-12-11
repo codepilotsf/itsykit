@@ -32,8 +32,8 @@ type upgradeJournal struct {
 }
 
 func SystemUpgrader() Upgrader {
-	return Upgrader{Manager: System(), Binary: "/usr/local/bin/flea-server", sockets: systemSocketUpgrade(), Validate: func(ctx context.Context, path string) error {
-		output, err := exec.CommandContext(ctx, path, "-validate", "-config", "/etc/flea/server.json").CombinedOutput()
+	return Upgrader{Manager: System(), Binary: "/usr/local/bin/itsy-server", sockets: systemSocketUpgrade(), Validate: func(ctx context.Context, path string) error {
+		output, err := exec.CommandContext(ctx, path, "-validate", "-config", "/etc/itsy/server.json").CombinedOutput()
 		if err != nil {
 			return fmt.Errorf("new server cannot load installed sites: %w: %s", err, output)
 		}

@@ -67,7 +67,7 @@ func TestRedirectValidation(t *testing.T) {
 		`{"/a/../old":"/about"}`, `{"/old//":"/about"}`, `{"/%252e%252e/old":"/about"}`,
 		`{"/old\\page":"/about"}`, `{"/old%00page":"/about"}`, `{"/old%":"/about"}`,
 		`{"/.env":"/about"}`, `{"/%5fprivate/file.html":"/about"}`, `{"/main.layout.html":"/about"}`,
-		`{"/admin":"/about"}`, `{"/admin/old.html":"/about"}`, `{"/_flea/health":"/about"}`, `{"/releases/old":"/about"}`,
+		`{"/admin":"/about"}`, `{"/admin/old.html":"/about"}`, `{"/_itsy/health":"/about"}`, `{"/releases/old":"/about"}`,
 	} {
 		t.Run(raw, func(t *testing.T) {
 			root := fixture(t)
@@ -83,7 +83,7 @@ func TestRedirectAppBoundariesAndReload(t *testing.T) {
 	root := fixture(t)
 	put(t, root, "contact/index.html", "Contact")
 	put(t, root, "contact/thank-you.html", "Thanks")
-	config := `{"app":{},"apps":{"contact":{"mount":"/contact","email":{"to":"admin@example.test"}}},"redirects":`
+	config := `{"app":{},"apps":{"contact":{"path":"/contact","email":{"to":"admin@example.test"}}},"redirects":`
 	put(t, root, "itsy.config.json", config+`{"/old-contact.html":"/contact"}}`)
 	s := NewServer(mustLoad(t, root))
 	if w := request(s, "GET", "/old-contact.html"); w.Code != 301 || w.Header().Get("Location") != "/contact" {
@@ -124,7 +124,7 @@ func TestRedirectFormerBlogSlug(t *testing.T) {
 		t.Fatal(err)
 	}
 	put(t, root, "itsy/snips.json", string(body))
-	put(t, root, "itsy.config.json", `{"app":{},"apps":{"blog":{"mount":"/journal"}},"redirects":{"/journal/old":"/journal/new"}}`)
+	put(t, root, "itsy.config.json", `{"app":{},"apps":{"blog":{"path":"/journal"}},"redirects":{"/journal/old":"/journal/new"}}`)
 	s := NewProductionServer(mustLoad(t, root), nil)
 	if w := request(s, "GET", "/journal/old"); w.Code != 301 || w.Header().Get("Location") != "/journal/new" {
 		t.Fatal("former slug did not redirect", w)
@@ -132,7 +132,7 @@ func TestRedirectFormerBlogSlug(t *testing.T) {
 	if w := request(s, "GET", "/journal/new"); w.Code != 200 || !strings.Contains(w.Body.String(), "Moved post") {
 		t.Fatal("published destination failed", w)
 	}
-	put(t, root, "itsy.config.json", `{"app":{},"apps":{"blog":{"mount":"/journal"}},"redirects":{"/journal/old":"/journal/draft"}}`)
+	put(t, root, "itsy.config.json", `{"app":{},"apps":{"blog":{"path":"/journal"}},"redirects":{"/journal/old":"/journal/draft"}}`)
 	if _, err := Load(root); err == nil {
 		t.Fatal("accepted an unpublished redirect destination")
 	}

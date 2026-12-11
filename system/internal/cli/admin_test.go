@@ -11,7 +11,7 @@ import (
 
 func TestAdminCommand(t *testing.T) {
 	t.Setenv("RESEND_API_KEY", "re_test12345678")
-	t.Setenv("FLEA_EMAIL_FROM", "hello@example.com")
+	t.Setenv("ITSY_EMAIL_FROM", "hello@example.com")
 	t.Chdir(t.TempDir())
 	if err := Create("demo"); err != nil {
 		t.Fatal(err)
@@ -66,7 +66,7 @@ func TestAdminCommand(t *testing.T) {
 
 func TestAdminStartsMissingEmailSetup(t *testing.T) {
 	t.Setenv("RESEND_API_KEY", "")
-	t.Setenv("FLEA_EMAIL_FROM", "")
+	t.Setenv("ITSY_EMAIL_FROM", "")
 	t.Chdir(t.TempDir())
 	if err := Create("demo"); err != nil {
 		t.Fatal(err)
@@ -100,7 +100,7 @@ func TestAdminStartsMissingEmailSetup(t *testing.T) {
 
 func TestAdminWithPreviewNeedsNoCredentials(t *testing.T) {
 	t.Setenv("RESEND_API_KEY", "")
-	t.Setenv("FLEA_EMAIL_FROM", "")
+	t.Setenv("ITSY_EMAIL_FROM", "")
 	t.Chdir(t.TempDir())
 	if err := Create("demo"); err != nil {
 		t.Fatal(err)

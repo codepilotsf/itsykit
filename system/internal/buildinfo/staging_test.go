@@ -51,7 +51,7 @@ func TestPublicReleaseStaging(t *testing.T) {
 				}
 			}
 			// A leftover artifact from an older build must not enter this release.
-			if err := os.WriteFile(filepath.Join(root, "dist/flea-linux-arm64"), []byte("old ARM64 CLI"), 0755); err != nil {
+			if err := os.WriteFile(filepath.Join(root, "dist/itsy-linux-arm64"), []byte("old ARM64 CLI"), 0755); err != nil {
 				t.Fatal(err)
 			}
 			run := func() ([]byte, error) {
@@ -74,29 +74,20 @@ func TestPublicReleaseStaging(t *testing.T) {
 				t.Fatal(err, string(out))
 			}
 			release := filepath.Join(root, "dist/public/releases", stable)
-			if _, err := os.Stat(filepath.Join(release, "flea-linux-arm64")); !os.IsNotExist(err) {
+			if _, err := os.Stat(filepath.Join(release, "itsy-linux-arm64")); !os.IsNotExist(err) {
 				t.Fatal("staged unsupported Linux ARM64 CLI", err)
 			}
 			manifest, err := os.ReadFile(filepath.Join(release, "SHA256SUMS"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(strings.Fields(string(manifest))) != 4*len(files) {
+			if len(strings.Fields(string(manifest))) != 2*len(files) {
 				t.Fatal("unexpected checksum entries", string(manifest))
 			}
 			for _, name := range files {
 				body, err := os.ReadFile(filepath.Join(release, name))
 				if err != nil || string(body) != name {
 					t.Fatal("staged artifact differs", name, err)
-				}
-				legacy := strings.Replace(name, "itsy-", "flea-", 1)
-				alias, err := os.ReadFile(filepath.Join(release, legacy))
-				if err != nil || string(alias) != string(body) {
-					t.Fatal("legacy artifact alias differs", legacy, err)
-				}
-				legacySum := fmt.Sprintf("%x  %s\n", sha256.Sum256(alias), legacy)
-				if !strings.Contains(string(manifest), legacySum) {
-					t.Fatal("missing legacy checksum", legacy)
 				}
 				want := fmt.Sprintf("%x  %s", sha256.Sum256(body), name)
 				if !strings.Contains(string(manifest), want+"\n") {

@@ -42,7 +42,7 @@ All eight public logo/favicon/social assets match the reviewed website files.
 Both supported native platforms passed anonymous public fresh installation,
 reinstallation, 0.20.1-to-0.20.2 update and already-current behavior, including
 paths containing spaces. Installed normal CLI hashes match the public manifest.
-Kirin's symlink still resolves to its existing project `bin/flea`. A pre-existing
+Kirin's symlink still resolves to its existing project `bin/itsy`. A pre-existing
 Dropr preview was left running without interruption.
 was not contacted.
 
@@ -58,15 +58,15 @@ No product security checks or global environment/permissions were weakened.
 Anonymous HTTPS downloads match these final signed-byte checksums:
 
 ```text
-015c092a3622335f3e78a9cee364d8b9bef2ad907875ec0c7ebc1bb6f87b4bbc  flea-darwin-arm64
-6ccfa190ac5db9165db3a9327e5195e3f17727484239dc3bd4c9b02a488b0e7a  flea-linux-amd64
+015c092a3622335f3e78a9cee364d8b9bef2ad907875ec0c7ebc1bb6f87b4bbc  itsy-darwin-arm64
+6ccfa190ac5db9165db3a9327e5195e3f17727484239dc3bd4c9b02a488b0e7a  itsy-linux-amd64
 ```
 
 The shared server hash is
 `83af63cae6cc3b5fe6c89f10143f88b255d898b7c8806eb8dcf9804ec986d840`.
 The new immutable download directory was checked and installed under deploy.lock;
 no old published bytes were replaced. Retained 0.20.1 public downloads still
-verify. Supported `flea update-server` completed without recovery or a remaining
+verify. Supported `itsy update-server` completed without recovery or a remaining
 journal. All 18 source trees, live content and host policies matched across the
 executable upgrade. After website deployment, all live CMS content and the other
 17 sites' source trees matched the baseline. All 24 HTTPS hostnames retained
@@ -74,11 +74,11 @@ expected statuses, redirects and indexing headers. The update channel is 0.20.2.
 
 Private evidence and previous CLIs are under `/home/sean/itsykit-releases/0.20.2`
 and `/Users/sean/itsykit-releases/0.20.2`. The website backup is in the Linux
-archive; the remote config/executable backup is `/var/backups/flea-0202.BArcPnY2`.
+archive; the remote config/executable backup is `/var/backups/itsy-0202.BArcPnY2`.
 Only task-owned scratch/previews are cleaned up. Existing 320 MiB Go memory target,
 1 GiB swap, quotas, mounts, cleanup policies, TLS and host ownership are unchanged.
 
 Native ARM64 Linux server execution, clean-Mac acceptance, notarization, native
 installer packaging and real email delivery remain unverified. Source browser
-tests requiring FLEA_TEST_BROWSER were not run. No Rails, payments or native app
+tests requiring ITSY_TEST_BROWSER were not run. No Rails, payments or native app
 distribution changed.

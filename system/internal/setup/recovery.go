@@ -45,7 +45,7 @@ func withRemoteAdminProtocol(ctx context.Context, root string, in io.Reader, out
 	if err != nil {
 		return err
 	}
-	dir, err := os.MkdirTemp("", "flea-recovery-")
+	dir, err := os.MkdirTemp("", "itsy-recovery-")
 	if err != nil {
 		return err
 	}
@@ -68,7 +68,7 @@ func withRemoteAdminProtocol(ctx context.Context, root string, in io.Reader, out
 	}
 	if checkProtocol {
 		var probe bytes.Buffer
-		if err = ssh(ctx, "/usr/local/bin/flea-server -protocol", false, &probe); err != nil {
+		if err = ssh(ctx, "/usr/local/bin/itsy-server -protocol", false, &probe); err != nil {
 			return err
 		}
 		if strings.TrimSpace(probe.String()) != release.Protocol {
@@ -87,7 +87,7 @@ func Rollback(ctx context.Context, root, target string, list bool, in io.Reader,
 func rollback(ctx context.Context, root, target string, list bool, in io.Reader, out, errOut io.Writer, run runner) error {
 	return withRemoteAdmin(ctx, root, in, out, errOut, run, func(r remoteAdmin) error {
 		suffix := " -name " + shellQuote(r.settings.Name) + " -branch " + shellQuote(r.settings.Branch)
-		raw, err := captureAdmin(ctx, "/usr/local/bin/flea-server -history"+suffix, r.ssh, r.root)
+		raw, err := captureAdmin(ctx, "/usr/local/bin/itsy-server -history"+suffix, r.ssh, r.root)
 		if err != nil {
 			return err
 		}
@@ -138,7 +138,7 @@ func rollback(ctx context.Context, root, target string, list bool, in io.Reader,
 		if latest.Branch != r.settings.Branch {
 			return fmt.Errorf("branch changed; retry")
 		}
-		cmd := "/usr/local/bin/flea-server -rollback " + shellQuote(target) + " -expected-release " + shellQuote(records[0].ID) + suffix
+		cmd := "/usr/local/bin/itsy-server -rollback " + shellQuote(target) + " -expected-release " + shellQuote(records[0].ID) + suffix
 		if !r.root {
 			cmd = "sudo -- " + cmd
 		}

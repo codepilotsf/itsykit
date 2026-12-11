@@ -73,7 +73,7 @@ func TestManagedSessionsSurviveReleaseChange(t *testing.T) {
 		for _, host := range []string{"example.test", "alias.example.test"} {
 			r := httptest.NewRequest("GET", "https://"+host+"/admin", nil)
 			r.TLS = &tls.ConnectionState{}
-			r.AddCookie(&http.Cookie{Name: "__Host-flea-session", Value: token})
+			r.AddCookie(&http.Cookie{Name: "__Host-itsy-session", Value: token})
 			w := httptest.NewRecorder()
 			handler.ServeHTTP(w, r)
 			if host == "example.test" {

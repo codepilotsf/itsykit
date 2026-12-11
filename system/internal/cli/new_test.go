@@ -24,7 +24,7 @@ func configureNewTestGit(t *testing.T, config string) {
 }
 
 func TestNewInitializesGitWithCommit(t *testing.T) {
-	configureNewTestGit(t, "[user]\nname = Flea Test\nemail = flea@example.test\n")
+	configureNewTestGit(t, "[user]\nname = ItsyKit Test\nemail = itsy@example.test\n")
 	t.Chdir(t.TempDir())
 	var out bytes.Buffer
 	if code := Run(context.Background(), []string{"new", "demo"}, &out, io.Discard); code != 0 {
@@ -125,7 +125,7 @@ func TestNewRespectsCommitHooks(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(hooks, "pre-commit"), []byte("#!/bin/sh\necho 'Test hook refused commit' >&2\nexit 1\n"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	configureNewTestGit(t, "[user]\nname = Flea Test\nemail = flea@example.test\n[core]\nhooksPath = "+hooks+"\n")
+	configureNewTestGit(t, "[user]\nname = ItsyKit Test\nemail = itsy@example.test\n[core]\nhooksPath = "+hooks+"\n")
 	t.Chdir(root)
 	var out bytes.Buffer
 	if code := Run(context.Background(), []string{"new", "demo"}, &out, io.Discard); code != 0 || !strings.Contains(out.String(), "Test hook refused commit") {
@@ -137,7 +137,7 @@ func TestNewRespectsCommitHooks(t *testing.T) {
 }
 
 func TestNewIgnoresGitLocationOverrides(t *testing.T) {
-	configureNewTestGit(t, "[user]\nname = Flea Test\nemail = flea@example.test\n")
+	configureNewTestGit(t, "[user]\nname = ItsyKit Test\nemail = itsy@example.test\n")
 	root := t.TempDir()
 	other := filepath.Join(root, "other")
 	if err := os.Mkdir(other, 0700); err != nil {
@@ -232,7 +232,7 @@ func TestNewDirectoryPaths(t *testing.T) {
 }
 
 func TestNewCurrentDirectoryInitializesGit(t *testing.T) {
-	configureNewTestGit(t, "[user]\nname = Flea Test\nemail = flea@example.test\n")
+	configureNewTestGit(t, "[user]\nname = ItsyKit Test\nemail = itsy@example.test\n")
 	t.Chdir(t.TempDir())
 	var out, errOut bytes.Buffer
 	if code := Run(context.Background(), []string{"new", "."}, &out, &errOut); code != 0 {

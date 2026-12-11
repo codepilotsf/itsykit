@@ -18,7 +18,7 @@ App protocol remains 2; deployment protocol is 30.
 ## Native builds and artifacts
 
 Native Linux AMD64 (Go 1.26.9) and Mac ARM64 (Go 1.27.1) passed full tests,
-race tests, vet and release scripts with `FLEA_REQUIRE_APP_BUNDLE=1`, using a
+race tests, vet and release scripts with `ITSY_REQUIRE_APP_BUNDLE=1`, using a
 command-local `umask 0022`. Permission checks were preserved. Scripts ran with
 `CI_COMMIT_TAG=v0.22.0`: native Linux `release.sh server amd64` then
 `release.sh client amd64`; native Mac `release.sh client arm64`. Both CLIs embed
@@ -37,8 +37,8 @@ archive resolved them; no code, checks or permissions were weakened.
 | `itsy-server-linux-amd64` | `a77248fca27c14263da31c92263bd6fc55a334830b8d74d4ebb063c4d04103ff` |
 | `itsy-server-linux-arm64` | `cad984c049ee9b04a8b0f845d0700107b92ba0eb2268bf82538b4adb4cc6d7e4` |
 
-Immutable `/var/lib/flea/downloads/itsykit/0.22.0/` contains the two native
-CLIs, byte-identical regular-file `flea-*` aliases and `SHA256SUMS`, with directories
+Immutable `/var/lib/itsy/downloads/itsykit/0.22.0/` contains the two native
+CLIs, byte-identical regular-file `itsy-*` aliases and `SHA256SUMS`, with directories
 0755 and files 0644. All four downloads/checksums passed anonymous HTTPS checks
 on both itsyweb.dev and itsykit.dev before either latest.txt advanced. All 92
 previous store files retained identical SHA-256 hashes. Published tags, older
@@ -57,13 +57,13 @@ The full suites protect Blog deployment preservation, sync, authentication,
 Origin/CSRF, permissions, snapshots and recovery boundaries.
 
 Ordinary metadata syntax is one leading `<!-- itsy` block with single-line
-`title:`, `description:` and optional `layout:` settings; existing `<!-- flea`
+`title:`, `description:` and optional `layout:` settings; existing `<!-- itsy`
 spelling remains supported. Empty/missing titles fall back to route titles;
 empty/missing descriptions stay empty. Blog posts use their title/excerpt over
 comment metadata. Values are data, never recursively compiled as template source.
 No saved page metadata overrides or page metadata editor remain.
 
-Blog keeps `itsy/snips.json` (or selected legacy `flea/snips.json`), with only
+Blog keeps `itsy/snips.json` (or selected legacy `itsy/snips.json`), with only
 optional `blog` and `media` top-level fields; `{}` is valid. Post fields are `id`,
 `title`, `slug`, `excerpt`, `body`, `status`, optional `published_at` and `cover`.
 Cover records/files retain their existing media schema and paths. Normal deploy
@@ -108,7 +108,7 @@ layouts, static assets and custom app packages remain intact.
 
 New immutable release directories, separate content snapshots and linked history
 receipts were staged under each existing site. The candidate configuration passed
-validation as the actual `flea` service user before activation. Configuration
+validation as the actual `itsy` service user before activation. Configuration
 comparison and content comparison under the shared deployment lock prevented
 stale writes. TLS, indexing, redirects, listen/download settings and all branch
 ownership remained unchanged. No old release, content snapshot or media was pruned.
@@ -122,8 +122,8 @@ Contact cancellation diagnostics occurred during that premature shutdown; the
 successful retry and subsequent real Contact page comparisons passed.
 
 Activation revision: `20261114-212120-46e25a4f2760f891feb34b59`.
-Installed binary/version/protocol matched the table, 0.22.0 and `FLEA_DEPLOY=30`.
-All 34 HTTPS hostname/revision probes passed, `flea.service` was active and no
+Installed binary/version/protocol matched the table, 0.22.0 and `ITSY_DEPLOY=30`.
+All 34 HTTPS hostname/revision probes passed, `itsy.service` was active and no
 recovery journals remained. Private runtime file hashes, modes and ownership
 matched immediately before/after the successful activation, preserving sessions
 and custom-app storage. The 320 MiB Go memory target, swap and service policy were
@@ -131,7 +131,7 @@ unchanged; temporary administrator commands used disk-backed private scratch.
 
 The existing website ownership remained:
 
-- `itsy-web`: branch `t3/reframe-flea-html-focus`, itsyweb.dev and itsy.itsykit.dev.
+- `itsy-web`: branch `t3/reframe-itsy-html-focus`, itsyweb.dev and itsy.itsykit.dev.
 - `itsykit-website-main`: branch `main`, itsykit.dev and its www redirect.
 
 The website thread completed their sequential normal deployment after this green
@@ -160,7 +160,7 @@ Native Linux Bash and native Mac Zsh passed actual public fresh installation in
 private homes containing spaces, profile setup, reinstall/profile idempotence,
 same-terminal immediate `itsy new`/`status`, fresh interactive and login shell
 PATH/new/status checks, retired-command rejection, 0.21.0 update, already-current
-update, and the two-step released 0.20.5 `flea update` transition with its prominent
+update, and the two-step released 0.20.5 `itsy update` transition with its prominent
 rename notice. The public downloaded Mac binary passed signature verification.
 Normal Kirin and Mac CLIs were updated through the supported updater and match
 the manifest; their prior executable bytes remain privately retained. Real

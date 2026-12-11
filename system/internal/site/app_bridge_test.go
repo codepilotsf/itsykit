@@ -19,7 +19,7 @@ import (
 // only its mount accepts POST, and the thank-you page is read-only.
 func TestContactRouteMethodPreserved(t *testing.T) {
 	root := fixture(t)
-	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"contact":{"mount":"/contact","email":{"to":"owner@example.test"}}}}`)
+	put(t, root, "itsy.config.json", `{"app":{"site_name":"Test"},"apps":{"contact":{"path":"/contact","email":{"to":"owner@example.test"}}}}`)
 	put(t, root, "contact/index.html", `<form method="post" action="/contact">{csrf}</form>`)
 	put(t, root, "contact/thank-you.html", `<p>Thanks</p>`)
 	p := mustLoad(t, root)
@@ -58,8 +58,8 @@ func TestAppRoundTrip(t *testing.T) {
 			t.Error("visitor headers leaked")
 		}
 		w.Header().Set("Content-Type", "application/json")
-		if r.URL.Path == "/_flea/handshake" {
-			io.WriteString(w, `{"name":"contact","version":"0.1.0","protocol":2}`)
+		if r.URL.Path == "/_itsy/handshake" {
+			io.WriteString(w, `{"name":"contact","version":"0.1.0","protocol":3}`)
 			return
 		}
 		calls.Add(1)
@@ -121,7 +121,7 @@ func TestAppRoundTrip(t *testing.T) {
 	if w.Code != 403 || calls.Load() != before {
 		t.Fatal("bad CSRF reached app")
 	}
-	for _, route := range []string{"/deep/contact/_flea/handshake", "/deep/contact-extra", "/deep/contact/no-template"} {
+	for _, route := range []string{"/deep/contact/_itsy/handshake", "/deep/contact-extra", "/deep/contact/no-template"} {
 		r := httptest.NewRequest("GET", "https://example.test"+route, nil)
 		w := httptest.NewRecorder()
 		s.serveAppRequest(w, r, mount, client)

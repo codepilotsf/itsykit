@@ -104,13 +104,13 @@ func ensureMail(ctx context.Context, directory, target string, options []string,
 		return run(ctx, command{name: "ssh", args: args, in: input, out: output, errOut: errOut})
 	}
 	var output bytes.Buffer
-	if err := ssh(ctx, prefix+"/usr/local/bin/flea-server -mail-status", true, in, &output); err != nil {
+	if err := ssh(ctx, prefix+"/usr/local/bin/itsy-server -mail-status", true, in, &output); err != nil {
 		return fmt.Errorf("Could not check the server's email settings. Nothing was deployed.")
 	}
-	if strings.Contains(output.String(), "FLEA_MAIL=ready") {
+	if strings.Contains(output.String(), "ITSY_MAIL=ready") {
 		return nil
 	}
-	if !strings.Contains(output.String(), "FLEA_MAIL=missing") {
+	if !strings.Contains(output.String(), "ITSY_MAIL=missing") {
 		return fmt.Errorf("The server did not report its email settings. Please update the server.")
 	}
 	fmt.Fprintln(out, "\nThis site needs email delivery. These settings are saved only on the server, not in Git.")
@@ -134,11 +134,11 @@ func ensureMail(ctx context.Context, directory, target string, options []string,
 		return err
 	}
 	output.Reset()
-	if err = ssh(ctx, "umask 077; mktemp -d /tmp/flea-mail.XXXXXXXXXX", false, in, &output); err != nil {
+	if err = ssh(ctx, "umask 077; mktemp -d /tmp/itsy-mail.XXXXXXXXXX", false, in, &output); err != nil {
 		return fmt.Errorf("Could not prepare email settings on the server.")
 	}
 	stage := strings.TrimSpace(output.String())
-	if !regexp.MustCompile(`^/tmp/flea-mail\.[A-Za-z0-9]{10}$`).MatchString(stage) {
+	if !regexp.MustCompile(`^/tmp/itsy-mail\.[A-Za-z0-9]{10}$`).MatchString(stage) {
 		return fmt.Errorf("Unexpected email staging directory.")
 	}
 	defer func() {
@@ -152,7 +152,7 @@ func ensureMail(ctx context.Context, directory, target string, options []string,
 	if err = ssh(ctx, "umask 077; cat > "+shellQuote(stage+"/mail.json"), false, bytes.NewReader(data), io.Discard); err != nil {
 		return fmt.Errorf("Could not transfer email settings securely.")
 	}
-	if err = ssh(ctx, prefix+"/usr/local/bin/flea-server -configure-mail < "+shellQuote(stage+"/mail.json"), true, in, out); err != nil {
+	if err = ssh(ctx, prefix+"/usr/local/bin/itsy-server -configure-mail < "+shellQuote(stage+"/mail.json"), true, in, out); err != nil {
 		return fmt.Errorf("Could not save the server's email settings.")
 	}
 	fmt.Fprintln(out, "Email settings saved. They will take effect when this deployment restarts the server.")

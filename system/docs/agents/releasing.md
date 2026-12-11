@@ -25,17 +25,13 @@ See [the 0.22.0 receipt](release-0220-verification.md) for actual release eviden
 Public 0.21.0, both native CLIs and the shared server are updated. All native
 release and public installation checks passed; see [the rollout receipt](release-0210-verification.md).
 
-Development builds produce `bin/itsy` and a retired `bin/flea` link. Canonical
-public artifacts are `itsy-darwin-arm64` and `itsy-linux-amd64`, hosted at
-`https://itsykit.dev/releases/`. Stage byte-identical `flea-*` aliases alongside
-them so released Flea updaters can still upgrade from the legacy release alias. The host
-catalogue accepts both names; retained versions and bytes stay immutable.
+Development builds produce `bin/itsy`. Canonical public artifacts are
+`itsy-darwin-arm64` and `itsy-linux-amd64`, hosted at
+`https://itsykit.dev/releases/`. Retained versions and bytes stay immutable.
 
-Invoke downloaded artifacts through an `itsy` name for CLI smoke checks. The
-private old `.flea-update-* version` probe remains solely for released updaters.
-From a pre-rename CLI, the first `flea update` installs the transition binary;
-a second `flea update` installs `itsy`. Verify both steps, installer aliases,
-and the strong notice on both native supported platforms before publication.
+Invoke downloaded artifacts through an `itsy` name for CLI smoke checks. Verify
+install, reinstall, and update flows on both native supported platforms before
+publication.
 
 The 0.21.0 rollout introduced `itsy.config.json` and `itsy/` with explicit legacy
 aliases and protocol 29. Its historical validation covered old site files, sessions,
@@ -157,7 +153,7 @@ matching bundled static Linux server; neither machine needs Go or source code.
 Both Linux architectures are gzip-compressed inside each CLI, with SHA-256 hashes.
 Each CLI/server also embeds a separate matching-platform Contact child. Build it
 first with scripts/bundle-app.sh; scripts/build.sh and scripts/release.sh do this
-in dependency order. Release tests require FLEA_REQUIRE_APP_BUNDLE=1, including
+in dependency order. Release tests require ITSY_REQUIRE_APP_BUNDLE=1, including
 real child launch, handshake and shutdown. No Go compiler is needed on the VPS.
 A source-only go build can omit or reuse stale bundles and is not a release.
 Setup needs SSH access, not a release host or package registry connection.
@@ -206,7 +202,7 @@ GitLab package API: https://docs.gitlab.com/user/packages/generic_packages/
    ARM64 server native acceptance separately when hardware is available.
 
 Public CLI artifacts are itsy-linux-amd64 and itsy-darwin-arm64, with matching
-flea-* aliases for released updaters. Build artifacts also include
+itsy-* artifacts. Build artifacts also include
 itsy-server-linux-amd64 and itsy-server-linux-arm64 for embedding.
 Linux ARM64 CLI artifacts are no longer built, staged or published.
 A Homebrew formula can install the appropriate Mac binary directly, with its release SHA-256 and
@@ -237,7 +233,7 @@ modules. Installed users do not need these build tools.
 Generated assets under internal/serverbundle/assets and bin/ are ignored by Git.
 Always use the script after changing source: plain go build may embed stale
 servers, or none in a fresh checkout. Source-only tests work without bundles;
-FLEA_REQUIRE_BUNDLE=1 go test ./internal/serverbundle requires both real
+ITSY_REQUIRE_BUNDLE=1 go test ./internal/serverbundle requires both real
 binaries. The server never imports serverbundle, avoiding recursive embedding.
 No publishing is necessary for development setup. Extraction is bounded and
 checks the hash and static ELF architecture before reset confirmation or upload.

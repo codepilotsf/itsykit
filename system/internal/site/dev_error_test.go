@@ -38,7 +38,7 @@ func TestSourceExcerptWindow(t *testing.T) {
 func TestDiagnosticSourceLocations(t *testing.T) {
 	for _, tc := range []struct{ file, source, location string }{
 		{"index.html", "<section>\n<p snip>Removed</p>\n</section>", "index.html:2"},
-		{"index.html", "<!-- flea\nlayout: /main.layout.html\nunknown: value\n-->\n<p>Hi</p>", "index.html:3"},
+		{"index.html", "<!-- itsy\nlayout: /main.layout.html\nunknown: value\n-->\n<p>Hi</p>", "index.html:3"},
 		{"_copy.html", "<p>Copy</p>\n{#if bad expression}", "_copy.html:2"},
 	} {
 		t.Run(tc.location, func(t *testing.T) {
@@ -219,7 +219,7 @@ func TestDiagnosticLineIncludesLeadingPageSettings(t *testing.T) {
 	root := fixture(t)
 	s := NewServer(mustLoad(t, root))
 	put(t, root, "custom.layout.html", `<main>{slot}</main>`)
-	put(t, root, "index.html", "<!-- flea\nlayout: /custom.layout.html\n-->\n{#if bad expression}")
+	put(t, root, "index.html", "<!-- itsy\nlayout: /custom.layout.html\n-->\n{#if bad expression}")
 	if err := s.Reload(root); err == nil {
 		t.Fatal("expected invalid template")
 	}
@@ -233,13 +233,13 @@ func TestNavigationStylesOnRealPages(t *testing.T) {
 	for _, s := range []*Server{NewServer(p), NewProductionServer(p, nil)} {
 		for _, route := range []string{"/", "/about"} {
 			body := request(s, "GET", route).Body.String()
-			for _, forbidden := range []string{"data-flea-navigation", "@view-transition", "itsy-page-out"} {
+			for _, forbidden := range []string{"data-itsy-navigation", "@view-transition", "itsy-page-out"} {
 				if strings.Contains(body, forbidden) {
 					t.Fatalf("%s received injected %q", route, forbidden)
 				}
 			}
 		}
-		if strings.Contains(request(s, "GET", "/css/main.css").Body.String(), "data-flea-navigation") {
+		if strings.Contains(request(s, "GET", "/css/main.css").Body.String(), "data-itsy-navigation") {
 			t.Fatal("asset modified")
 		}
 	}

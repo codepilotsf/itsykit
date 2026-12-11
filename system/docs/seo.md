@@ -30,20 +30,20 @@ server executable.
 
 ## Enable, check and deploy
 
-1. Update your local CLI with `flea update`, then check `flea version`. This feature
-   starts in 0.20.0. For an existing older server, run `flea update-server` from a
+1. Update your local CLI with `itsy update`, then check `itsy version`. This feature
+   starts in 0.20.0. For an existing older server, run `itsy update-server` from a
    site whose current Git branch has the intended server saved as its deployment
    destination. It confirms before briefly restarting every site on that host.
    A new server set up with the current CLI already receives its bundled runtime.
 2. Merge the `seo` settings above into your existing configuration. Keep your
    app, admin, apps and deployment settings. Use the production address even when
    working locally or on staging. Omit `exclude` if no additional page needs it.
-3. Run `flea status`, then `flea dev`. Open the address printed by dev and check
+3. Run `itsy status`, then `itsy dev`. Open the address printed by dev and check
    `/sitemap.xml` and `/robots.txt`. The XML should contain your production URLs,
    including while served locally. View a public page's source to find its
    canonical tag. A page listed in `exclude` should still load but return a
    `X-Robots-Tag: noindex` response header.
-4. Commit your reviewed configuration and site changes, then run `flea deploy`
+4. Commit your reviewed configuration and site changes, then run `itsy deploy`
    from the intended branch. Normal deployment publishes the committed
    configuration and preserves existing live editable content. Repeat the URL,
    canonical and exclusion checks on the production domain.

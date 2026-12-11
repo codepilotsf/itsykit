@@ -26,7 +26,7 @@ var installer string
 var service = serverunit.Service
 
 const defaultConfig = "{\n  \"listen\": \":80\",\n  \"sites\": {}\n}\n"
-const probe = `set -eu; . /etc/os-release; command -v systemctl >/dev/null; test -d /run/systemd/system; printf 'FLEA_SYSTEM=%s:%s:%s:%s\n' "$ID" "$VERSION_ID" "$(uname -m)" "$(id -u)"`
+const probe = `set -eu; . /etc/os-release; command -v systemctl >/dev/null; test -d /run/systemd/system; printf 'ITSY_SYSTEM=%s:%s:%s:%s\n' "$ID" "$VERSION_ID" "$(uname -m)" "$(id -u)"`
 
 type command struct {
 	name        string
@@ -131,7 +131,7 @@ func runTarget(ctx context.Context, target string, in io.Reader, out, errOut io.
 	if err != nil {
 		return err
 	}
-	temp, err := os.MkdirTemp("", "flea-setup-")
+	temp, err := os.MkdirTemp("", "itsy-setup-")
 	if err != nil {
 		return temporaryStorageError(os.TempDir(), err)
 	}
@@ -155,7 +155,7 @@ func runTarget(ctx context.Context, target string, in io.Reader, out, errOut io.
 		_ = runCommand(cleanup, command{name: "ssh", args: args, out: io.Discard, errOut: io.Discard})
 	}()
 	var probeOutput bytes.Buffer
-	if err := ssh("sh -c "+shellQuote(probe+`; if test -f /usr/local/bin/flea-server && test -f /etc/flea/server.json; then printf 'FLEA_EXISTING=1\n'; fi`), false, &probeOutput); err != nil {
+	if err := ssh("sh -c "+shellQuote(probe+`; if test -f /usr/local/bin/itsy-server && test -f /etc/itsy/server.json; then printf 'ITSY_EXISTING=1\n'; fi`), false, &probeOutput); err != nil {
 		if errors.Is(err, errHostKeyChanged) {
 			return err
 		}
@@ -165,11 +165,11 @@ func runTarget(ctx context.Context, target string, in io.Reader, out, errOut io.
 	if err != nil {
 		return err
 	}
-	reinstall := strings.Contains(probeOutput.String(), "FLEA_EXISTING=1\n")
+	reinstall := strings.Contains(probeOutput.String(), "ITSY_EXISTING=1\n")
 	// Verify the replacement before asking permission to reset a working server.
 	// Extraction failures must never lead to remote installation changes.
 	fmt.Fprintln(out, "\nPreparing bundled ItsyKit server...")
-	if err := runCommand(ctx, command{name: "extract-server", args: []string{arch, filepath.Join(temp, "flea-server")}}); err != nil {
+	if err := runCommand(ctx, command{name: "extract-server", args: []string{arch, filepath.Join(temp, "itsy-server")}}); err != nil {
 		return err
 	}
 	if reinstall {
@@ -182,31 +182,31 @@ func runTarget(ctx context.Context, target string, in io.Reader, out, errOut io.
 			return fmt.Errorf("Setup cancelled. The existing installation was not changed.")
 		}
 	}
-	for name, body := range map[string]string{"install.sh": installer, "flea.service": service, "flea.socket": serverunit.Socket, "server.json": defaultConfig} {
+	for name, body := range map[string]string{"install.sh": installer, "itsy.service": service, "itsy.socket": serverunit.Socket, "server.json": defaultConfig} {
 		if err := os.WriteFile(filepath.Join(temp, name), []byte(body), 0600); err != nil {
 			return err
 		}
 	}
 	var stageOutput bytes.Buffer
-	if err := ssh("umask 077; mktemp -d /tmp/flea-setup.XXXXXXXXXX", false, &stageOutput); err != nil {
+	if err := ssh("umask 077; mktemp -d /tmp/itsy-setup.XXXXXXXXXX", false, &stageOutput); err != nil {
 		return fmt.Errorf("create remote staging directory: %w", err)
 	}
 	stage := strings.TrimSpace(stageOutput.String())
-	if !regexp.MustCompile(`^/tmp/flea-setup\.[A-Za-z0-9]{10}$`).MatchString(stage) {
+	if !regexp.MustCompile(`^/tmp/itsy-setup\.[A-Za-z0-9]{10}$`).MatchString(stage) {
 		return fmt.Errorf("unexpected remote staging path %q", stage)
 	}
 	defer func() {
 		cleanup, stop := context.WithTimeout(context.Background(), 5*time.Second)
 		defer stop()
 		// Remove only files staged by this invocation, then the empty directory.
-		text := "rm -f -- " + shellQuote(stage+"/flea-server") + " " + shellQuote(stage+"/install.sh") + " " + shellQuote(stage+"/flea.service") + " " + shellQuote(stage+"/flea.socket") + " " + shellQuote(stage+"/server.json") + "; rmdir -- " + shellQuote(stage)
+		text := "rm -f -- " + shellQuote(stage+"/itsy-server") + " " + shellQuote(stage+"/install.sh") + " " + shellQuote(stage+"/itsy.service") + " " + shellQuote(stage+"/itsy.socket") + " " + shellQuote(stage+"/server.json") + "; rmdir -- " + shellQuote(stage)
 		args := append(append([]string{}, sshOptions...), "-T", "--", target, text)
 		_ = runCommand(cleanup, command{name: "ssh", args: args, out: io.Discard, errOut: io.Discard})
 	}()
 	fmt.Fprintln(out, "Uploading ItsyKit server...")
 	scpTarget := scpHost(target)
 	args := append([]string{}, sshOptions...)
-	args = append(args, "--", filepath.Join(temp, "flea-server"), filepath.Join(temp, "install.sh"), filepath.Join(temp, "flea.service"), filepath.Join(temp, "flea.socket"), filepath.Join(temp, "server.json"), scpTarget+":"+stage+"/")
+	args = append(args, "--", filepath.Join(temp, "itsy-server"), filepath.Join(temp, "install.sh"), filepath.Join(temp, "itsy.service"), filepath.Join(temp, "itsy.socket"), filepath.Join(temp, "server.json"), scpTarget+":"+stage+"/")
 	if err := runCommand(ctx, command{name: "scp", args: args, in: in, out: out, errOut: errOut}); err != nil {
 		return fmt.Errorf("upload failed: %w", err)
 	}
@@ -222,20 +222,20 @@ func runTarget(ctx context.Context, target string, in io.Reader, out, errOut io.
 		return fmt.Errorf("server installation failed: %w", err)
 	}
 	fmt.Fprintln(out, "Checking ItsyKit service...")
-	verify := "systemctl is-active --quiet flea.service flea.socket && /usr/local/bin/flea-server -config /etc/flea/server.json -check"
+	verify := "systemctl is-active --quiet itsy.service itsy.socket && /usr/local/bin/itsy-server -config /etc/itsy/server.json -check"
 	if err := ssh(verify, false, out); err != nil {
 		return fmt.Errorf("server installed but readiness check failed: %w", err)
 	}
-	fmt.Fprintf(out, "ItsyKit server is running on %s (HTTP port 80).\nConfiguration: /etc/flea/server.json\nLocal readiness verified. Allow inbound TCP ports 80 and 443 for HTTP and HTTPS.\nNext: run itsy deploy -target %s -domain YOUR_DOMAIN from your site.\n", target, target)
+	fmt.Fprintf(out, "ItsyKit server is running on %s (HTTP port 80).\nConfiguration: /etc/itsy/server.json\nLocal readiness verified. Allow inbound TCP ports 80 and 443 for HTTP and HTTPS.\nNext: run itsy deploy -target %s -domain YOUR_DOMAIN from your site.\n", target, target)
 	return nil
 }
 
 func parseProbe(output string) (string, bool, error) {
 	for _, line := range strings.Split(output, "\n") {
-		if !strings.HasPrefix(line, "FLEA_SYSTEM=") {
+		if !strings.HasPrefix(line, "ITSY_SYSTEM=") {
 			continue
 		}
-		parts := strings.Split(strings.TrimSpace(strings.TrimPrefix(line, "FLEA_SYSTEM=")), ":")
+		parts := strings.Split(strings.TrimSpace(strings.TrimPrefix(line, "ITSY_SYSTEM=")), ":")
 		if len(parts) != 4 {
 			break
 		}

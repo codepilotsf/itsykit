@@ -9,10 +9,9 @@ immutable library photos; `itsy/runtime/` holds private sessions. Never serve or
 archive runtime state, secrets or agent guidance. Keep `.agents/` and installed
 skills in Git. Impeccable stays globally installed, never copied into a site.
 
-Existing `.flea.config.json`, `flea/` and `<!-- flea` spellings remain supported;
-prefer Itsy names when present and write only the selected paths. No new alias or
-migration is authorized. Protocol 30 requires a matching server. Old page-CMS
-JSON/markup/named content and pending extraction journals fail closed.
+Sites use `itsy.config.json`, `itsy/` and `<!-- itsy` page settings. No legacy
+alias or migration is supported. Protocol 30 requires a matching server. Old
+page-CMS JSON/markup/named content and pending extraction journals fail closed.
 
 Ordinary page metadata belongs in one leading HTML settings comment, before markup:
 
@@ -27,8 +26,7 @@ layout: /custom.layout.html
 
 Each value is single-line plain text, without surrounding quotation marks. Split
 at the first colon; later colons and braces stay literal. `layout` is optional and
-must name an existing site-relative private `*.layout.html` file. The existing
-`<!-- flea` spelling is also supported. Unknown and duplicate settings fail
+must name an existing site-relative private `*.layout.html` file. Unknown and duplicate settings fail
 validation, including duplicate empty values. This is not YAML.
 
 `{page.title}` and `{page.description}` render with contextual escaping, for

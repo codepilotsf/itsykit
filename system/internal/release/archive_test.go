@@ -92,7 +92,7 @@ func TestArchiveAppPackage(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("itsy/apps/session/app.json", `{"name":"session","version":"0.1.0","protocol":2,"executable":{"linux-amd64":"session"}}`, 0644)
+	write("itsy/apps/session/app.json", `{"name":"session","version":"0.1.0","protocol":3,"executable":{"linux-amd64":"session"}}`, 0644)
 	write("itsy/apps/session/session", "#!/bin/sh\n", 0755)
 	write("itsy/apps/session/data/sessions.json", `{"secret":"state"}`, 0600)
 	write("itsy/apps/session/notes.txt", "not packaged", 0644)
@@ -182,7 +182,7 @@ func TestAppPlatformPreflight(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("app.json", []byte(`{"name":"session","version":"0.1.0","protocol":2,"executable":{"darwin-arm64":"session-darwin","linux-amd64":"session-linux"}}`))
+	write("app.json", []byte(`{"name":"session","version":"0.1.0","protocol":3,"executable":{"darwin-arm64":"session-darwin","linux-amd64":"session-linux"}}`))
 	write("session-darwin", nativeExecutable("darwin", "arm64"))
 	write("session-linux", nativeExecutable("linux", "amd64"))
 
@@ -231,7 +231,7 @@ func TestPackRejectsHardlinkedAppArtifact(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		write("itsy/apps/session/app.json", []byte(`{"name":"session","version":"0.1.0","protocol":2,"executable":{"linux-amd64":"session","darwin-arm64":"session-darwin"}}`), 0644)
+		write("itsy/apps/session/app.json", []byte(`{"name":"session","version":"0.1.0","protocol":3,"executable":{"linux-amd64":"session","darwin-arm64":"session-darwin"}}`), 0644)
 		write("itsy/apps/session/session", []byte("#!/bin/sh\n"), 0755)
 		write("itsy/apps/session/session-darwin", []byte("#!/bin/sh\n"), 0755)
 		return root
@@ -257,9 +257,9 @@ func TestPackRejectsHardlinkedAppArtifact(t *testing.T) {
 // manifest decoder as the site loader: case-variant or duplicate keys fail.
 func TestPackRejectsNonStrictManifest(t *testing.T) {
 	for _, manifest := range []string{
-		`{"NAME":"session","version":"0.1.0","protocol":2,"executable":{"linux-amd64":"session"}}`,
-		`{"name":"session","version":"0.1.0","protocol":2,"executable":{"linux-amd64":"session"},"protocol":2}`,
-		`{"name":"session","version":"0.1.0","protocol":2,"executable":{"linux-amd64":"session"},"url":"x"}`,
+		`{"NAME":"session","version":"0.1.0","protocol":3,"executable":{"linux-amd64":"session"}}`,
+		`{"name":"session","version":"0.1.0","protocol":3,"executable":{"linux-amd64":"session"},"protocol":3}`,
+		`{"name":"session","version":"0.1.0","protocol":3,"executable":{"linux-amd64":"session"},"url":"x"}`,
 	} {
 		root := t.TempDir()
 		file := filepath.Join(root, "itsy", "apps", "session", "app.json")
@@ -289,7 +289,7 @@ func TestExtractRejectsUnlistedAppFile(t *testing.T) {
 		tw.WriteHeader(&tar.Header{Name: name, Typeflag: tar.TypeReg, Mode: mode, Size: int64(len(body))})
 		io.WriteString(tw, body)
 	}
-	write("itsy/apps/session/app.json", 0644, `{"name":"session","version":"0.1.0","protocol":2,"executable":{"linux-amd64":"session"}}`)
+	write("itsy/apps/session/app.json", 0644, `{"name":"session","version":"0.1.0","protocol":3,"executable":{"linux-amd64":"session"}}`)
 	write("itsy/apps/session/session", 0555, "#!/bin/sh\n")
 	write("itsy/apps/session/extra", 0644, "unlisted")
 	tw.Close()

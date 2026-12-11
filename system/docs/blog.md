@@ -11,7 +11,7 @@ Fresh sites include private example templates at `site/blog/_index.html` and
 into `itsy.config.json`, preserving other apps and settings:
 
 ```json
-{"apps":{"blog":{"mount":"/blog"}}}
+{"apps":{"blog":{"path":"/blog"}}}
 ```
 
 The mount owns its entire URL subtree. Ordinary pages/assets cannot occupy it.
