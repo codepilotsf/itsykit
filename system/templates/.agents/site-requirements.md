@@ -73,7 +73,7 @@ documentation before choosing classes; do not assume Tailwind syntax exists.
   translucent backgrounds, backdrop blur, mobile navigation and transitions,
   unless the user explicitly requests a change. A screenshot artifact is not
   a reason to change the actual site's behavior.
-- Pass these constraints to any authorized implementation worker. Delegation
+- Pass these constraints to any delegated implementation worker. Delegation
   does not relax them; the lead must review the resulting markup and CSS.
 
 Before expanding an approved sample into the full site, review its markup and

@@ -16,7 +16,9 @@ AGENTS.md. Paths and Go commands in this guide are relative to `system/`.
 - Inspect relevant code and tests. [README.md](README.md) describes supported
   behavior; [spec.md](docs/agents/spec.md) also contains future plans. Resolve disagreements
   against current code rather than assuming planned features exist.
-- Use one agent unless the user authorizes delegation. Search narrowly with
+- Handle small edits directly; bounded lead delegation via
+  [deepseek-orchestrator](.agents/skills/deepseek-orchestrator/SKILL.md) is
+  permitted by default unless the user requests a single agent. Search narrowly with
   `rg`, read relevant sections, and keep logs and progress reports focused.
 
 ## Non-negotiable rules
@@ -287,9 +289,9 @@ preserve all project-specific product, stack, security and deployment constraint
 - Delivery and proportionate verification: read
   [task-delivery](.agents/skills/task-delivery/SKILL.md).
 - Drafting or editing copy: read [copywriting](.agents/skills/copywriting/SKILL.md).
-- For authorized delegation or independent review: read
+- For bounded delegation or independent review (permitted by default unless
+  the user requests a single agent): read
   [deepseek-orchestrator](.agents/skills/deepseek-orchestrator/SKILL.md).
-  Loading it does not itself authorize delegation.
 - Styling: read [prewind](.agents/skills/prewind/SKILL.md).
 - Design or UX: read [design](.agents/skills/design/SKILL.md), alongside any
   project-local design context. Impeccable stays globally installed.

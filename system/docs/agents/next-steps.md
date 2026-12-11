@@ -80,7 +80,7 @@ The local website scaffold and packaging scripts are not published releases.
 
 Work through these stages in order. Website reference research can start while
 release infrastructure is being prepared, but screenshots and final instructions
-must match the finished product. Keep one agent unless Sean authorizes delegation.
+must match the finished product.
 
 ### 1. Resolve the recorded product defects
 

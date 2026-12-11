@@ -27,7 +27,9 @@ reference in `itsykit-site`.
   separate authorization.
 - Default implementation tasks to separate worktrees using the
   [delivery skill](.agents/skills/task-delivery/SKILL.md); coordinate runtime
-  resources. Use one agent unless delegation is authorized.
+  resources. Handle small edits directly; bounded lead delegation and
+  independent review via [orchestration](.agents/skills/deepseek-orchestrator/SKILL.md)
+  are permitted by default unless the user requests a single agent.
 
 Follow the site's requirements and run relevant checks before claiming completion.
 

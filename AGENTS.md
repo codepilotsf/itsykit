@@ -17,7 +17,9 @@ histories and published release tags intact. Historical tags keep their original
 layouts. Do not copy framework starter files over the custom public website.
 Do not deploy or publish releases without explicit authorization.
 
-Use one agent unless the user authorizes delegation. Shared working practices
+Handle small edits directly; bounded lead delegation and independent review via
+[deepseek-orchestrator](system/.agents/skills/deepseek-orchestrator/SKILL.md)
+are permitted by default unless the user requests a single agent. Shared working practices
 live in [core](system/.agents/skills/core/SKILL.md); delivery guidance lives in
 [task-delivery](system/.agents/skills/task-delivery/SKILL.md). Global personal
 instructions and project-specific security and verification requirements apply.
