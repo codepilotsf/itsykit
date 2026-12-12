@@ -251,7 +251,9 @@ the old channel until all checks pass. Preserve approved memory and swap setting
    wrapper and confirmation. It validates and journals the executable swap.
    Verify the remote version, service health and every affected site.
 5. Update `site/releases/latest.txt`, homepage/docs download links and release
-   notes to the new version. Check installer references and social metadata/assets.
+   notes to the new version. Confirm the release date in Pacific time using the
+   [release procedure](releasing.md#release-procedure). Check installer references
+   and social metadata/assets.
    Commit the website changes, then run the final normal `itsy deploy` with the
    wrapper. Normal deployment preserves live snips and theme. Do not use explicit
    sync merely to publish binaries or docs.

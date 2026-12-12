@@ -186,6 +186,13 @@ GitLab package API: https://docs.gitlab.com/user/packages/generic_packages/
 
 ## Release procedure
 
+Use Pacific time (`America/Los_Angeles`) for dates in the changelog and website
+release notes. For a CLI release, use the date the download went public. For a
+server-only entry, use the date the new version first went live. At publication,
+`TZ=America/Los_Angeles date +%F` gives the release date and accounts for
+daylight saving time. For an earlier release, convert the timestamp from its
+publication or deployment receipt to Pacific time before taking the date.
+
 1. Finish and review changes. Update `internal/buildinfo/version.go` and move
    the Unreleased changelog entries into a dated section for that version.
    Commit the changes and run the tests.

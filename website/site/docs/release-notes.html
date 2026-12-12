@@ -7,23 +7,23 @@ description: Version history for the Itsy server and CLI.
   <article class="docs-content" tabindex="-1" data-title="{page.title} | {app.site_name}" data-description="{page.description}" data-path="{page.path}">
     <header id="release-notes">
       <h1>Release notes</h1>
-      <p>Version history for the Itsy server and CLI.</p>
+      <p>Version history for the Itsy server and CLI. All dates are in Pacific time.</p>
     </header>
 
 <section id="version-025">
-  <h2>0.25.0 server · December 12, 2026</h2>
+  <h2>0.25.0 server · December 11, 2026</h2>
   <p>The server running itsykit.dev now adds a hidden CSRF field to HTML forms that post to an Itsy app on the same origin. Existing forms that include <code>&#123;csrf&#125;</code> still work and receive just one field. See <a href="/docs/apps#form-protection">how Itsy protects form submissions</a>.</p>
   <p>The <a href="/docs/installation">public CLI download</a> is still 0.24.0. Keep <code>&#123;csrf&#125;</code> in your forms while your local CLI or deployed server runs 0.24.0 or earlier.</p>
 </section>
 
 <section id="version-024">
-  <h2>0.24.0 · December 12, 2026</h2>
+  <h2>0.24.0 · December 11, 2026</h2>
 <p>Advances the ItsyKit App Protocol to version 3: local apps (including bundled Contact and custom packages under <code>itsy/apps/</code>) now run as local binary apps exchanging JSON over <code>stdin</code>/<code>stdout</code> with zero idle processes or ports, and external HTTP/HTTPS service apps are supported with bearer tokens (<code>ITSY_APP_TOKEN_&lt;UPPERCASE_NAME&gt;</code>) and <code>GET /_itsy/handshake</code>.</p>
 <p>Renames app configuration <code>mount</code> to <code>path</code>, adds single-key <code>source</code> configuration (supporting local package names, HTTP/HTTPS origins, or per-environment maps), and adds optional per-environment HTTP Basic Auth via top-level <code>basic_auth</code> in <code>itsy.config.json</code>.</p>
 <p>Completes ItsyKit naming across the CLI, server, systemd units (<code>itsy.service</code>, <code>itsy.socket</code>, <code>/etc/itsy</code>, <code>/var/lib/itsy</code>, <code>/usr/local/bin/itsy-server</code>), protocol (<code>ITSY_DEPLOY=30</code>), headers, cookies, environment variables, installer, and docs, and fixes <code>itsy status</code> reachability probes for <code>domain_redirects</code> source hostnames.</p>
   <h2>0.23.1 · December 5, 2026</h2>
 <p>Fixes macOS socket-activation listener validation tests by splitting Linux <code>SO_ACCEPTCONN</code> checks from non-Linux <code>SO_TYPE</code> stream checks, and ships full native Apple Silicon macOS and x86-64 Linux builds from the same tagged source.</p>
-  <h2>0.23.0 · December 5, 2026</h2>
+  <h2>0.23.0 · December 4, 2026</h2>
 <p>Generated sites now bundle Prewind 1.3.1 locally in <code>site/css/prewind-1.3.1.css</code> instead of loading it from unpkg at runtime. CLI, server output, diagnostics, starter templates, and documentation adopt ItsyKit branding and <code>itsykit.dev</code>.</p>
 <p>Managed servers retain listening sockets across deployments and server upgrades via systemd socket activation, and site config supports declarative permanent <code>domain_redirects</code> per deployment branch under server protocol 30.</p>
   <h2>0.22.0 · November 14, 2026</h2>
@@ -36,11 +36,11 @@ description: Version history for the Itsy server and CLI.
 <section id="version-020">
   <h2>0.20 releases</h2>
 <h3 id="release-notes-chapter-2">0.20.5 · November 9, 2026</h3><p>Applies navy-on-light branding across the website and generated sites, preserving existing custom branding.</p>
-<h3 id="release-notes-chapter-3">0.20.4 · November 9, 2026</h3><p>Fixes the favicon and touch-icon palette in light and dark browser themes.</p>
-<h3 id="release-notes-chapter-4">0.20.3 · November 9, 2026</h3><p>Adds the approved filled mascot to new sites and development diagnostics.</p>
+<h3 id="release-notes-chapter-3">0.20.4 · November 8, 2026</h3><p>Fixes the favicon and touch-icon palette in light and dark browser themes.</p>
+<h3 id="release-notes-chapter-4">0.20.3 · November 8, 2026</h3><p>Adds the approved filled mascot to new sites and development diagnostics.</p>
 <h3 id="release-notes-chapter-5">0.20.2 · November 2, 2026</h3><p>Updates bundled logos, favicons, and sharing artwork without replacing custom site branding.</p>
 <h3 id="release-notes-chapter-6">0.20.1 · November 2, 2026</h3><p>Packaging respects <code>TMPDIR</code> and reports temporary-storage problems more clearly.</p>
-<h3 id="release-notes-chapter-7">0.20.0 · October 30, 2026</h3><p>Adds exact 301 redirects and optional sitemap, robots, canonical, and page-exclusion support. Requires server protocol 28.</p>
+<h3 id="release-notes-chapter-7">0.20.0 · October 29, 2026</h3><p>Adds exact 301 redirects and optional sitemap, robots, canonical, and page-exclusion support. Requires server protocol 28.</p>
 </section>
 
 <section id="version-019-010">
