@@ -15,7 +15,7 @@ description: Connect an Itsy form to an HTTP service. Authenticate requests, val
 
 <section id="service">
   <h2>Write the service</h2>
-  <p>The booking form talks to Itsy. Itsy calls your service over HTTP. Here’s a Node implementation you can run locally. Save the following as <code>booking.mjs</code> outside the public <code>site/</code> directory.</p>
+  <p>The booking form talks to Itsy. Itsy calls your service over HTTP. On each call, Itsy presents a shared secret called a bearer token. Your service checks it before returning any data. Here’s a Node implementation you can run locally. Save the following as <code>booking.mjs</code> outside the public <code>site/</code> directory.</p>
 <pre tabindex="0" aria-label="booking.mjs"><code class="language-javascript">import &#123; createServer &#125; from "node:http";
 import &#123; timingSafeEqual &#125; from "node:crypto";
 
@@ -97,9 +97,9 @@ createServer(async (req, res) =&gt; &#123;
       &#125;
     &#125;
   &#125;
-&#125;</code></pre><p>Use the bare origin. HTTP requires an explicit loopback IP. For a remote service, use HTTPS. <code>itsy dev</code> selects <code>dev</code>. Deployment selects the branch’s configured <code>env</code>, defaulting to <code>production</code>.</p>
+&#125;</code></pre><p>Set the origin to the scheme and host, plus the port if needed. Leave off the path. Plain HTTP requires a loopback address such as <code>127.0.0.1</code>, which points to the same machine as the Itsy server. For a remote service, use HTTPS. <code>itsy dev</code> selects <code>dev</code>. Deployment selects the branch’s configured <code>env</code>, defaulting to <code>production</code>.</p>
 <p>Give Itsy and the service the same private bearer token. Itsy reads <code>ITSY_APP_TOKEN_&lt;UPPERCASE_APP_KEY&gt;</code> from the environment. For local development, it also reads a site <code>.env</code> when the shell variable is absent. Production reads the server environment. Keep the token out of templates, configuration JSON, and Git.</p>
-<p>Create <code>site/booking/index.html</code>:</p>
+<p>Create <code>site/booking/index.html</code>. The <a href="/docs/apps#form-protection"><code>&#123;csrf&#125;</code> instruction</a> adds a hidden field that Itsy checks before calling your service.</p>
 <pre tabindex="0" aria-label="site/booking/index.html"><code class="language-markup">&lt;form action="/booking" method="post"&gt;
   &#123;csrf&#125;
   &lt;label&gt;Your name &lt;input name="name"&gt;&lt;/label&gt;

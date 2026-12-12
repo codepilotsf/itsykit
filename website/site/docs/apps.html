@@ -16,9 +16,9 @@ description: Most of your site can be plain HTML. When a page needs to check ava
 
 <section id="apps">
   <h2>How apps fit</h2>
-<p>Suppose a visitor submits a booking form. Itsy checks the form token and passes the fields to your app. Your app can confirm the booking or return an error beside the field that needs attention. The visitor stays on your site.</p>
+<p>Suppose a visitor submits a booking form. The browser sends the form to Itsy, which passes the submitted fields to your app. Your app can confirm the booking or return an error beside the field that needs attention. The visitor stays on your site.</p>
 <figure class="app-flow">
-  <div class="app-flow-track" role="img" aria-label="An HTML form in the browser sends a POST to the Itsy server. The server checks CSRF and forwards the fields as JSON to your local binary or JSON API service. The app returns JSON data, which Itsy renders into HTML for the browser.">
+  <div class="app-flow-track" role="img" aria-label="An HTML form in the browser sends a POST to the Itsy server. The server checks the form and forwards the fields as JSON to your local binary or JSON API service. The app returns JSON data, which Itsy renders into HTML for the browser.">
     <div class="app-flow-node" aria-hidden="true">
       <svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="34" height="28" rx="3"/><path d="M3 13h34M10 20h14M10 26h20"/></svg>
       <strong>HTML site</strong><span>In the browser</span>
@@ -41,7 +41,7 @@ description: Most of your site can be plain HTML. When a page needs to check ava
   </div>
   <figcaption>The app exchanges JSON with Itsy. The browser receives HTML.</figcaption>
 </figure>
-<p>Both kinds of app use Itsy App Protocol 3. Choose how you want to run your code.</p>
+<p>Both kinds of app use Itsy App Protocol 3, the rules for what Itsy sends and what your app can return. Choose how you want to run your code.</p>
 <ul>
   <li id="local-binaries"><a href="/docs/apps/local-binaries">Local binary apps</a> run on demand and ship with the site, like the bundled <a href="/docs/email">Contact app</a>.</li>
   <li id="external-services"><a href="/docs/apps/json-api-services">JSON API services</a> run independently. Itsy calls them over HTTP.</li>
@@ -50,18 +50,43 @@ description: Most of your site can be plain HTML. When a page needs to check ava
 
 <section id="app-requests">
   <h2>Requests and template data</h2>
-<p>A custom app receives GET requests for pages that exist under its mount. A form uses <code>method="post"</code>, an action such as <code>/example/greet</code>, and <code>&#123;csrf&#125;</code> inside the form. Itsy reads URL-encoded fields into a flat object:</p><pre tabindex="0" aria-label="A form submission sent to the app"><code class="language-json">&#123;"name": "Sam"&#125;</code></pre><p>A JSON API service receives this object as the request body. A local binary app receives it under <code>fields</code> in its stdin object. Repeated fields become arrays of strings. Itsy strips the mount from the path: <code>/example/greet</code> calls <code>/greet</code>. Its own CSRF field is removed before forwarding.</p>
-<p>A 200 response can supply template values:</p><pre tabindex="0" aria-label="A successful app response"><code class="language-json">&#123;"data": &#123;"message": "Hello, Sam"&#125;&#125;</code></pre><p>The service sets the HTTP response status. A local binary app can include a <code>status</code> integer in its JSON, which defaults to 200. The page can display <code>&#123;example.data.message&#125;</code>. App data is escaped and never interpreted as template code.</p>
-<p>Both kinds of app can return these six keys.</p>
-<dl class="file-list"><dt>data</dt><dd>An object of template values.</dd><dt>invalid</dt><dd>Field names mapped to validation messages.</dd><dt>error</dt><dd>A failure message for the page.</dd><dt>flash</dt><dd>Named messages for the rendered page.</dd><dt>redirect</dt><dd>A mount-relative path, such as <code>thank-you</code>.</dd><dt>session</dt><dd>A cookie instruction, described below.</dd></dl>
-<p>Use 422 with <code>invalid</code> for field errors, or 503 with <code>error</code> for an operational failure. A <code>redirect</code> on a successful POST becomes a browser 303 to a page under the mount. If the response breaks the protocol, Itsy shows a generic unavailable message.</p>
-<p>Forms are limited to 32 KiB and JSON responses to 1 MiB. Itsy rejects unknown keys. Only <code>session</code> accepts an explicit <code>null</code>.</p>
+<p>Say you register an app named <code>example</code> at <code>/example</code>. That path is its <em>mount</em>: it tells Itsy which URLs belong to the app. When a visitor opens <code>/example/greet</code>, the browser makes a GET request to read the page. If <code>site/example/greet.html</code> exists, Itsy asks the app for <code>/greet</code> and uses the result to fill in that template.</p>
+
+<h3 id="form-protection">Submit a form</h3>
+<p>Put this form in <code>site/example/greet.html</code>. The <code>action</code> tells the browser where to send it. The <code>post</code> method tells the browser to send the entered values in the request body.</p>
+<pre tabindex="0" aria-label="Greeting form template"><code class="language-markup">&lt;form method="post" action="/example/greet"&gt;
+  &#123;csrf&#125;
+  &lt;label&gt;Your name &lt;input name="name"&gt;&lt;/label&gt;
+  &lt;button&gt;Say hello&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<p><code>&#123;csrf&#125;</code> is an Itsy template instruction. Place it inside each form that posts to an app. It protects against <em>cross-site request forgery</em> (CSRF), where another website tries to submit a form using your visitor’s browser. When Itsy renders the page, it replaces the instruction with a hidden input named <code>_csrf</code>.</p>
+<p>The browser includes that input automatically. Itsy checks its value against the visitor’s cookie and checks that the request came from the same origin (scheme, host, and port). If either check fails, Itsy rejects the submission before your app runs. If a visitor has left a form open long enough for the token to expire, reloading the page gives them a fresh one.</p>
+
+<h3>Read the submitted fields</h3>
+<p>If the visitor enters Sam, the browser sends <code>name=Sam</code> along with the hidden field. Itsy removes <code>_csrf</code> and turns the remaining fields into JSON. A field submitted once is a string. Repeated names, such as several checked boxes named <code>topic</code>, produce an array of strings.</p>
+<pre tabindex="0" aria-label="Submitted fields"><code class="language-json">&#123;"name": "Sam"&#125;</code></pre>
+<p>A JSON API service reads that object from the HTTP request body. A local binary app reads a larger request object from standard input, the stream Itsy writes to when it starts the program. The submitted values are under <code>fields</code>.</p>
+
+<h3>Show the result</h3>
+<p>Your app can send back a message for the same page:</p>
+<pre tabindex="0" aria-label="Successful app response"><code class="language-json">&#123;"data": &#123;"message": "Hello, Sam"&#125;&#125;</code></pre>
+<p>Put <code>&#123;example.data.message&#125;</code> in the template to display “Hello, Sam”. The first part, <code>example</code>, is the app’s key under <code>apps</code> in <code>itsy.config.json</code>. The rest follows the keys in the response. Itsy escapes the value, so even a message containing HTML is displayed as text.</p>
+<p>Both kinds of app use the same response keys. A JSON API service sets the HTTP status on its response. A local binary app can put a <code>status</code> integer in its JSON. Leaving it out means <code>200</code> (success).</p>
+<dl class="file-list">
+  <dt>data</dt><dd>Values for the template, grouped in an object as in the greeting above.</dd>
+  <dt>invalid</dt><dd>Field errors. Return status <code>422</code> and an object such as <code>&#123;"name": "Enter your name."&#125;</code> under <code>invalid</code>. Itsy renders the page again. Put <code>&#123;example.invalid.name&#125;</code> beside the input to show the message.</dd>
+  <dt>error</dt><dd>A message when the app cannot complete a request, for example if its database is unavailable. Return status <code>503</code> and display the message with <code>&#123;example.error&#125;</code>.</dd>
+  <dt>redirect</dt><dd>Where to go after a successful POST. Return <code>"redirect": "thanks"</code> with status <code>200</code> and Itsy sends a <code>303</code>, telling the browser to open <code>/example/thanks</code> with a GET. Create a page at that path first.</dd>
+  <dt>flash</dt><dd>A temporary message. For example, send <code>"flash": &#123;"notice": "Saved."&#125;</code> alongside the redirect and show <code>&#123;example.flash.notice&#125;</code> on the destination page.</dd>
+  <dt>session</dt><dd>An instruction to set or clear the visitor’s app cookie. See <a href="#custom-app-sessions">App-owned sessions</a> below.</dd>
+</dl>
+<p>Forms are limited to 32 KiB and JSON responses to 1 MiB. Itsy rejects unknown response keys. Only <code>session</code> accepts an explicit <code>null</code> at the top level. If the response breaks these rules, Itsy shows a generic unavailable message.</p>
 </section>
 
 <section id="custom-app-sessions">
   <h2>App-owned sessions</h2>
-<p>Your app owns session state. Itsy passes the opaque session token in <code>session</code> on <code>stdin</code> for local binaries, or in the <code>X-Itsy-Session</code> header for JSON API services. On a 200 response, set or rotate it with:</p><pre tabindex="0" aria-label="Set an app session"><code class="language-json">&#123;"session": &#123;"token": "&lt;your opaque token&gt;", "max_age": 86400&#125;&#125;</code></pre><p>Use a cookie-safe token of 16 to 512 characters and a lifetime of up to 30 days. Omit <code>session</code> to leave it unchanged, or return <code>session: null</code> to clear it.</p>
-<p>Itsy handles the host-only, Secure, HttpOnly cookie (<code>__Host-itsy-session-&lt;app&gt;</code> in production). An app session does not grant admin access.</p>
+<p>A session lets your app recognize a visitor across requests, for example to keep them signed in. Your app stores the session and generates a random token that identifies it. Itsy keeps that token in a browser cookie and passes it back to your app on later requests. Look for it in <code>session</code> on <code>stdin</code> for local binaries, or in the <code>X-Itsy-Session</code> header for JSON API services. To start a session or replace its token, include this object in a successful response:</p><pre tabindex="0" aria-label="Set an app session"><code class="language-json">&#123;"session": &#123;"token": "&lt;your opaque token&gt;", "max_age": 86400&#125;&#125;</code></pre><p>Use a cookie-safe token of 16 to 512 characters. Set <code>max_age</code> in seconds: <code>86400</code> is one day, and the maximum is 30 days. Omit <code>session</code> to leave it unchanged, or return <code>session: null</code> to clear it.</p>
+<p>In production, the browser sends this cookie only to the same host over HTTPS, and page scripts cannot read it. An app session does not grant admin access.</p>
 <p>For local binaries, the provided <code>storage</code> directory survives deployments. It is private and excluded from site backups, so arrange backups for your app's data and use file locking or SQLite when concurrent requests write to it.</p>
 </section>
     <nav class="guide-next" aria-label="Next guide"><a href="/docs/apps/local-binaries">Continue to Local binary apps</a></nav>
