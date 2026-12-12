@@ -90,13 +90,13 @@ description: Most of your site can be plain HTML. When a page needs to check ava
   <dt>error</dt><dd>A message when the app cannot complete a request, for example if its database is unavailable. Return status <code>503</code> and display the message with <code>&#123;delivery.error&#125;</code>.</dd>
   <dt>redirect</dt><dd>Where to go after a successful POST. Return <code>"redirect": "thanks"</code> with status <code>200</code> and Itsy sends a <code>303</code>, telling the browser to open <code>/delivery/thanks</code> with a GET. Create a page at that path first.</dd>
   <dt>flash</dt><dd>A temporary message. For example, send <code>"flash": &#123;"notice": "Saved."&#125;</code> alongside the redirect and show <code>&#123;delivery.flash.notice&#125;</code> on the destination page.</dd>
-  <dt>session</dt><dd>An instruction to set or clear the visitor’s app cookie. See <a href="#custom-app-sessions">App-owned sessions</a> below.</dd>
+  <dt>session</dt><dd>An instruction to set or clear the visitor’s app cookie. See <a href="#custom-app-sessions">Sessions</a> below.</dd>
 </dl>
 <p>Forms are limited to 32 KiB and JSON responses to 1 MiB. Itsy rejects unknown response keys. Only <code>session</code> accepts an explicit <code>null</code> at the top level. If the response breaks these rules, Itsy shows a generic unavailable message.</p>
 </section>
 
 <section id="custom-app-sessions">
-  <h2>App-owned sessions</h2>
+  <h2>Sessions</h2>
 <p>A session lets your app recognize a visitor across requests, for example to keep them signed in. Your app stores the session and generates a random token that identifies it. Itsy keeps that token in a browser cookie and passes it back to your app on later requests. Look for it in <code>session</code> on <code>stdin</code> for local binaries, or in the <code>X-Itsy-Session</code> header for JSON API services. To start a session or replace its token, include this object in a successful response:</p><pre tabindex="0" aria-label="Set an app session"><code class="language-json">&#123;"session": &#123;"token": "&lt;your opaque token&gt;", "max_age": 86400&#125;&#125;</code></pre><p>Use a cookie-safe token of 16 to 512 characters. Set <code>max_age</code> in seconds: <code>86400</code> is one day, and the maximum is 30 days. Omit <code>session</code> to leave it unchanged, or return <code>session: null</code> to clear it.</p>
 <p>In production, the browser sends this cookie only to the same host over HTTPS, and page scripts cannot read it. An app session does not grant admin access.</p>
 <p>For local binaries, the provided <code>storage</code> directory survives deployments. It is private and excluded from site backups, so arrange backups for your app's data and use file locking or SQLite when concurrent requests write to it.</p>

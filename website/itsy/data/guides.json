@@ -250,7 +250,7 @@
         },
         {
           "id": "custom-app-sessions",
-          "title": "App-owned sessions"
+          "title": "Sessions"
         }
       ],
       "children": [

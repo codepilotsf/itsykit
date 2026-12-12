@@ -114,7 +114,7 @@ service_pid=$!
 itsy dev
 kill "$service_pid"</code></pre>
 <p>Open <code>/booking</code> on the Website URL. GET sends the mount-relative path and query with no body. Submit the empty form to see the field error, then submit “Sam” to see the confirmation. Itsy sends <code>&#123;"name":"Sam"&#125;</code> as the JSON body of <code>POST /</code>.</p>
-<p>Set the HTTP status and return exactly one uncompressed <code>application/json</code> object. Use the <a href="/docs/apps#app-requests">shared response keys</a> for data, validation, failures and redirects. If your service uses <a href="/docs/apps#custom-app-sessions">app-owned sessions</a>, Itsy forwards the visitor’s opaque token in <code>X-Itsy-Session</code>.</p>
+<p>Set the HTTP status and return exactly one uncompressed <code>application/json</code> object. Use the <a href="/docs/apps#app-requests">shared response keys</a> for data, validation, failures and redirects. If your service uses <a href="/docs/apps#custom-app-sessions">sessions</a>, Itsy forwards the visitor’s opaque token in <code>X-Itsy-Session</code>.</p>
 </section>
     <nav class="guide-next" aria-label="Next guide"><a href="/docs/agents">Continue to Working with coding agents</a></nav>
   </article>

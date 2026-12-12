@@ -169,7 +169,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o itsy/apps/routes/routes-linux-
   <dt>data</dt><dd>An object of JSON values exposed as <code>&#123;delivery.data.*&#125;</code>.</dd>
   <dt>invalid, error</dt><dd>An object mapping field names to message strings, or a single operational message string, respectively. Render them with <code>&#123;delivery.invalid.zip&#125;</code> or <code>&#123;delivery.error&#125;</code>.</dd>
   <dt>redirect, flash</dt><dd>On a successful POST, return a mount-relative destination such as <code>"thanks"</code> for a browser 303 to <code>/delivery/thanks</code>. Create that page and read temporary messages from <code>&#123;delivery.flash.*&#125;</code>. The <code>flash</code> object maps names to strings and is limited to 4 KiB.</dd>
-  <dt>session</dt><dd>On success, an object such as <code>&#123;"token":"&lt;opaque token&gt;","max_age":86400&#125;</code> sets the cookie. A JSON null clears it. Omission keeps it. See <a href="/docs/apps#custom-app-sessions">app-owned sessions</a> for token and expiry rules.</dd>
+  <dt>session</dt><dd>On success, an object such as <code>&#123;"token":"&lt;opaque token&gt;","max_age":86400&#125;</code> sets the cookie. A JSON null clears it. Omission keeps it. See <a href="/docs/apps#custom-app-sessions">sessions</a> for token and expiry rules.</dd>
 </dl>
 <p>In a newly generated project, the <code>itsy/skills/add-local-binary-app/SKILL.md</code> guide gives a coding agent the same packaging and protocol rules.</p>
 </section>
