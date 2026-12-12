@@ -6,6 +6,18 @@
       {#each guide.chapters as chapter}
       <a href="{guide.url}#{chapter.id}">{chapter.title}</a>
       {/each}
+      {#if guide.children}
+      {#each guide.children as child}
+      <div class="guide-child">
+        <a href="{child.url}" data-guide-child>{child.title}</a>
+        <div class="guide-child-chapters" hidden>
+          {#each child.chapters as chapter}
+          <a href="{child.url}#{chapter.id}">{chapter.title}</a>
+          {/each}
+        </div>
+      </div>
+      {/each}
+      {/if}
     </div>
   </details>
   {/each}

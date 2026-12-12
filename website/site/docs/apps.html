@@ -40,19 +40,11 @@ description: Connect a page to your own app. Itsy handles the browser request an
   </div>
   <figcaption>The app exchanges JSON with Itsy. The browser receives HTML.</figcaption>
 </figure>
-<p>Both kinds of app use Itsy App Protocol 3. Pick the one that fits how you want to run your code.</p>
-</section>
-
-<section id="local-binaries">
-  <h2>Local binary apps</h2>
-  <p>Itsy starts your executable for each request, sends form fields or page details on stdin, and renders the JSON result into your HTML.</p>
-  <p>Use this for a small program you want to ship with the site. The bundled <a href="/docs/email">Contact app</a> runs this way. <a href="/docs/apps/local-binaries">Build a local binary app in Go</a>.</p>
-</section>
-
-<section id="external-services">
-  <h2>JSON API services</h2>
-  <p>Itsy can also send requests to an HTTP service on the same machine or another host. The service authenticates Itsy, handles a GET or POST, and returns JSON for the same page templates.</p>
-  <p>Use this when you already run a service or want to deploy it separately. <a href="/docs/apps/json-api-services">Connect a Node service to an Itsy form</a>.</p>
+<p>Both kinds of app use Itsy App Protocol 3. Choose how you want to run your code.</p>
+<ul>
+  <li id="local-binaries"><a href="/docs/apps/local-binaries">Local binary apps</a> run on demand and ship with the site, like the bundled <a href="/docs/email">Contact app</a>.</li>
+  <li id="external-services"><a href="/docs/apps/json-api-services">JSON API services</a> run independently. Itsy calls them over HTTP.</li>
+</ul>
 </section>
 
 <section id="app-requests">

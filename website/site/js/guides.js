@@ -4,17 +4,22 @@ document.querySelectorAll('[data-guide-navigation]').forEach((navigation, index)
   navigation.querySelectorAll('.guide-section').forEach((guide) => {
     guide.name = `docs-guides-${index}`;
     const current = guide.dataset.guidePath === currentPath;
-    guide.open = current;
+    const child = [...guide.querySelectorAll('[data-guide-child]')].find((link) => link.pathname === currentPath);
+    guide.open = current || Boolean(child);
+    if (child) {
+      child.setAttribute('aria-current', 'page');
+      child.nextElementSibling.hidden = false;
+    }
     // Following a guide title opens its page; the current title can still fold it.
     guide.querySelector('summary a').addEventListener('click', (event) => {
       if (!current || location.hash || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       guide.open = !guide.open;
     });
-    if (current) {
+    if (current || child) {
       guide.dataset.current = '';
-      guide.querySelector('summary a').setAttribute('aria-current', 'page');
     }
+    if (current) guide.querySelector('summary a').setAttribute('aria-current', 'page');
   });
 
   const revealCurrentGuide = () => {
@@ -38,6 +43,7 @@ document.querySelectorAll('[data-guide-navigation]').forEach((navigation, index)
   }
 
   const chapters = [...navigation.querySelectorAll('[data-current] .guide-chapters a')]
+    .filter((link) => link.pathname === currentPath && link.hash)
     .map((link) => ({ link, target: document.getElementById(new URL(link.href).hash.slice(1)) }))
     .filter(({ target }) => target);
 
