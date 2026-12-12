@@ -17,7 +17,6 @@
     <p class="text-sm text-dark mb-md">All fields are required.</p>
     {#if contact.error}<p role="alert">{contact.error}</p>{/if}
     <form method="post" action="/contact" class="flex flex-col gap-md">
-      {csrf}
       <label class="form-field my-0 text-sm"
         >Your name<input
           name="name"

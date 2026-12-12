@@ -238,21 +238,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if p.seoExcluded[r.URL.Path] {
 			w.Header().Add("X-Robots-Tag", "noindex")
 		}
-		var inputs *renderInputs
-		var commitForm func(http.ResponseWriter)
-		if p.csrfTemplates[t] {
-			inputs, commitForm = s.formRender(r)
-		}
-		body, err := p.renderRequest(t, r.URL.Path, nil, inputs)
+		body, err := s.renderPublicPage(w, r, p, t, r.URL.Path, nil)
 		if err != nil {
 			s.serveError(w, r, p, 500, revision, err)
 			return
 		}
 		if !s.production {
 			body = withReload(body, revision)
-		}
-		if commitForm != nil {
-			commitForm(w)
 		}
 		body = p.canonicalResponse(w, r.URL.Path, body)
 		writeHTML(w, r, 200, body)
@@ -305,7 +297,7 @@ func (s *Server) serveError(w http.ResponseWriter, r *http.Request, p *Project, 
 	body := []byte("<!doctype html><title>" + http.StatusText(code) + "</title><h1>" + http.StatusText(code) + "</h1>")
 	if p != nil {
 		if t, ok := p.Errors[code]; ok {
-			if b, e := p.render(t, fmt.Sprintf("/%d", code)); e == nil {
+			if b, e := s.renderPublicPage(w, r, p, t, fmt.Sprintf("/%d", code), nil); e == nil {
 				body = b
 			} else if s.logger != nil {
 				s.logger.Printf("Error page %d failed: %q", code, e.Error())

@@ -41,7 +41,6 @@ No `{app ...}` tag or separate form endpoint is needed.
 <section class="container py-xl">
   <h1>Contact us</h1>
   <form method="post" action="/contact">
-    {csrf}
     {#if contact.error}<p role="alert">{contact.error}</p>{/if}
     <label>Name <input name="name" required maxlength="100"
       value="{contact.data.name}" aria-describedby="name-feedback"></label>
@@ -59,8 +58,8 @@ No `{app ...}` tag or separate form endpoint is needed.
 </section>
 ```
 
-`{csrf}` renders the **whole hidden `_csrf` input**, not a token value. Keep it
-inside the form as ordinary element content; ItsyKit does not inject it for you.
+Itsy adds a hidden `_csrf` input when rendering a form that posts to Contact.
+For projects running 0.24.0 or earlier, include `{csrf}` inside the form.
 Do not alter admin CSRF controls, remove exact Origin checks or bypass login.
 Use a native URL-encoded POST, no multipart uploads or custom JSON endpoint.
 

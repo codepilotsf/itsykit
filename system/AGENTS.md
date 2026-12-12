@@ -87,7 +87,7 @@ Generated sites use `site/` for public templates/assets, `mailers/` for private
 email templates, `itsy/` for content/data/media/icons/skills, and
 `itsy.config.json` for configuration. Runtime state is private in
 `itsy/runtime/`. Globals use `app.*`; there is no `site.*` alias.
-Bundled Contact uses the ItsyKit App Protocol (version 3) and explicit `{csrf}` visitor forms.
+Bundled Contact uses the ItsyKit App Protocol (version 3) and automatic CSRF protection for visitor POST forms.
 Optional Blog uses the built-in content/editor snapshot; read [Blog](docs/blog.md)
 before changing posts, routes, rich bodies or synchronization. Contact is a
 bundled local binary app; custom apps configure `apps.<name>.path` and
@@ -128,7 +128,7 @@ except `.git`, with a private sibling recovery copy; it never deploys.
 Starter navigation links Team and Contact, with ordinary HTML page copy and footer.
 Keep form controls developer-managed; see the templates guide for starter scope.
 Contact is enabled only by apps.contact (path and email.to); its starter form
-uses `{csrf}` and path-relative `thank-you`. See apps/contact/README.md for the
+uses automatic CSRF protection and path-relative `thank-you`. See apps/contact/README.md for the
 protocol, per-request execution and email boundaries. Custom local binaries and
 external HTTP services are documented in docs/apps.md.
 Keep access pages simple and visually consistent using the shared `admin-access`

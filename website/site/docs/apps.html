@@ -15,7 +15,7 @@ description: Most of your site can be plain HTML. When a page needs to check ava
   <h2>How it works</h2>
 <p>A customer wants to know whether the neighborhood bakery delivers to their door. To give them an answer, put a ZIP code field on the page and connect it to an app that knows the bakery’s delivery routes.</p>
 <ol>
-  <li><strong>Write the form.</strong> Add a ZIP code input named <code>zip</code> and a submit button. Put <code>&#123;csrf&#125;</code> inside the form. Itsy uses this hidden field to check that the submission came from your site.</li>
+  <li><strong>Write the form.</strong> Add a ZIP code input named <code>zip</code> and a submit button. Itsy adds the hidden security field when it renders the form.</li>
   <li><strong>Send the ZIP code to Itsy.</strong> Set the form’s <code>action</code> to <code>/delivery</code> and its <code>method</code> to <code>post</code>. When the customer clicks <strong>Check delivery</strong>, the browser sends the form to that URL.</li>
   <li><strong>Look up the route.</strong> Itsy checks the submission, removes the hidden field, and passes the ZIP code to your app. The app looks up the delivery day and returns its answer as JSON.</li>
   <li><strong>Show the answer.</strong> A line in your template tells Itsy where to put the reply. The customer sees “We deliver to 02139 on Thursdays.”</li>
@@ -57,7 +57,6 @@ description: Most of your site can be plain HTML. When a page needs to check ava
 <h3 id="form-protection">Give the customer a form</h3>
 <p>Put this form in <code>site/delivery/index.html</code>. The input’s <code>name</code> is the key your app will read. Use a text input for the ZIP code so the browser keeps the first zero in <code>02139</code>.</p>
 <pre tabindex="0" aria-label="Delivery form template"><code class="language-markup">&lt;form method="post" action="/delivery"&gt;
-  &#123;csrf&#125;
   &lt;label for="zip"&gt;Delivery ZIP code&lt;/label&gt;
   &lt;input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code"
          aria-describedby="zip-error"&gt;
@@ -66,7 +65,8 @@ description: Most of your site can be plain HTML. When a page needs to check ava
 &lt;/form&gt;
 &#123;#if delivery.data.message&#125;&lt;p&gt;&#123;delivery.data.message&#125;&lt;/p&gt;&#123;/if&#125;
 &#123;#if delivery.error&#125;&lt;p role="alert"&gt;&#123;delivery.error&#125;&lt;/p&gt;&#123;/if&#125;</code></pre>
-<p>Include <code>&#123;csrf&#125;</code> inside each form that posts to an app. It tells Itsy to insert a hidden field called <code>_csrf</code>. This protects against <em>cross-site request forgery</em>, where another site tries to submit a form using your visitor’s browser. Itsy checks the hidden value against the visitor’s cookie and checks where the request came from. If a check fails, the submission stops there. Reloading the page gives an expired form a fresh token.</p>
+<p>When an HTML form posts to an Itsy app on your site, Itsy adds a hidden <code>_csrf</code> field before sending the page to the browser. The form can live on any page. The hidden field protects against <em>cross-site request forgery</em>, where another site tries to submit a form using your visitor’s browser. Itsy checks the hidden value against the visitor’s cookie and checks where the request came from. If a check fails, the submission stops there. Reloading the page gives an expired form a fresh token.</p>
+<p>Use separate forms for an Itsy app and a third-party service. Itsy leaves a form alone if a submit button can send its fields to another origin or put them in a GET URL. If your local CLI or server is running 0.24.0 or earlier, keep <code>&#123;csrf&#125;</code> inside the form until you upgrade.</p>
 
 <h3>Tell Itsy which page uses your app</h3>
 <p>Add the delivery entry under <code>apps</code> in <code>itsy.config.json</code> when you build the Go example.</p>

@@ -66,7 +66,7 @@ commands/dotted paths retain malformed-syntax diagnostics. Encode braces as
 `&#123;` and `&#125;` when showing exact syntax. JSON and Blog bodies are never
 recursively compiled. Retired page directives are recognized only to reject them.
 
-Public forms keep `{csrf}` as a whole hidden input in ordinary element content.
+The public renderer inserts one hidden CSRF input in same-origin app POST forms. The legacy `{csrf}` tag remains valid in element content.
 Contact uses `apps.contact`, a mount-relative thank-you route and its existing
 email/form contract. Admin forms separately use `{admin.csrf}` and exact Origin.
 Public layouts have ordinary `/admin` links and no authenticated page state or

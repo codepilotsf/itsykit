@@ -15,9 +15,18 @@ func formToken(body string) string {
 	return token
 }
 
-func TestCSRFRenderLifecycle(t *testing.T) {
+func contactFormSite(t *testing.T, mount string) string {
+	t.Helper()
 	root := fixture(t)
-	put(t, root, "index.html", `<form>{render form}{csrf}</form>`)
+	put(t, root, "itsy.config.json", `{"app":{},"apps":{"contact":{"path":"`+mount+`","email":{"to":"owner@example.test"}}}}`)
+	put(t, root, mount[1:]+"/index.html", "Contact")
+	put(t, root, mount[1:]+"/thank-you.html", "Thanks")
+	return root
+}
+
+func TestCSRFRenderLifecycle(t *testing.T) {
+	root := contactFormSite(t, "/contact")
+	put(t, root, "index.html", `<form method="post" action="/contact">{render form}{csrf}</form><form action="/contact" method="post"></form>`)
 	put(t, root, "_form.html", `{csrf}`)
 	p := mustLoad(t, root)
 	plain, err := p.render(p.Pages["/"], "/")
@@ -98,13 +107,12 @@ func TestCSRFContexts(t *testing.T) {
 }
 
 func TestCSRFFailedRenderDoesNotSetCookie(t *testing.T) {
-	root := fixture(t)
-	put(t, root, "index.html", `{csrf}{#each contact.data.bad as item}{item}{/each}`)
+	root := contactFormSite(t, "/contact")
+	put(t, root, "index.html", `<form method="post" action="/contact"></form>{#each contact.data.bad as item}{item}{/each}`)
 	p := mustLoad(t, root)
 	s := NewProductionServer(p, nil)
 	r := httptest.NewRequest("GET", "https://example.test/", nil)
-	inputs, _ := s.formRender(r)
-	inputs.appName = "contact"
+	inputs := &renderInputs{appName: "contact"}
 	inputs.appData = map[string]any{"data": map[string]any{"bad": "not an array"}}
 	if _, err := p.renderRequest(p.Pages["/"], "/", nil, inputs); err == nil {
 		t.Fatal("expected failure")
@@ -131,5 +139,39 @@ func TestAppRenderBound(t *testing.T) {
 	body, err := p.renderRequest(p.Pages["/"], "/", nil, inputs)
 	if err == nil || len(body) > appRenderLimit {
 		t.Fatal("unbounded app rendering", len(body), err)
+	}
+}
+
+func TestAutomaticAppFormDestinations(t *testing.T) {
+	for _, tc := range []struct {
+		name, markup string
+		protected    bool
+	}{
+		{"relative", `<FORM METHOD=POST action=contact></FORM>`, true},
+		{"absolute", `<form method="POST" action="https://example.test:443/contact"></form>`, true},
+		{"get", `<form action="/contact">{csrf}</form>`, false},
+		{"external", `<form method=post action="https://mail.example/contact">{csrf}</form>`, false},
+		{"other port", `<form method=post action="//example.test:444/contact"></form>`, false},
+		{"ordinary page", `<form method=post action=/about></form>`, false},
+		{"readonly", `<form method=post action=/contact/thank-you></form>`, false},
+		{"admin", `<form method=post action=/admin/logout></form>`, false},
+		{"external base", `<base href="//mail.example/"><form method=post action=/contact></form>`, false},
+		{"inert base", `<template><base href="/"></template><base href="//mail.example/"><form method=post action=/contact></form>`, false},
+		{"external submitter", `<form method=post action=/contact><button formaction="//mail.example/contact">Go</button></form>`, false},
+		{"detached submitter", `<button form=c formmethod=get>Search</button><form id=c method=post action=/contact></form>`, false},
+		{"ordinary override", `<form id=c method=post action=/contact></form><button form=c formaction=/contact>Go</button>`, true},
+		{"script disabled", `<noscript><base href="//mail.example/"></noscript><form method=post action=/contact></form>`, false},
+		{"inert form", `<template><form method=post action=/contact></form></template>`, false},
+		{"lookalike method", `<form method="poſt" action=/contact></form>`, false},
+		{"literal", `<pre>&lt;form method=post action=/contact&gt;</pre><script>let f='<form method=post action=/contact>'</script>`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := contactFormSite(t, "/contact")
+			put(t, root, "index.html", tc.markup)
+			w := request(NewProductionServer(mustLoad(t, root), nil), "GET", "https://example.test/")
+			if w.Code != 200 || (len(w.Result().Cookies()) == 1) != tc.protected || (formToken(w.Body.String()) != "") != tc.protected {
+				t.Fatal(w.Code, w.Header(), w.Body.String())
+			}
+		})
 	}
 }

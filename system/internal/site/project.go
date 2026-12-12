@@ -51,7 +51,6 @@ type Project struct {
 	icons              map[string]string
 	Warnings           []string
 	missingIcons       map[string]string
-	csrfTemplates      map[*template.Template]bool
 	seo                seoSettings
 	seoExcluded        map[string]bool
 	seoSitemap         []byte
@@ -394,17 +393,7 @@ func (p *Project) buildTemplate(file string, layout bool) (*template.Template, e
 	if err := checkCSRFContexts(source); err != nil {
 		return nil, fmt.Errorf("%s: %w", file, err)
 	}
-	t, err := template.New(file).Delims("[[NW", "NW]]").Funcs(template.FuncMap{"csrfField": csrfField, "blogBody": blogBody, "lookup": lookup, "collection": collection}).Parse(source)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file, err)
-	}
-	if strings.Contains(source, csrfAction) {
-		if p.csrfTemplates == nil {
-			p.csrfTemplates = map[*template.Template]bool{}
-		}
-		p.csrfTemplates[t] = true
-	}
-	return t, nil
+	return template.New(file).Delims("[[NW", "NW]]").Funcs(template.FuncMap{"blogBody": blogBody, "lookup": lookup, "collection": collection}).Parse(source)
 }
 
 func (p *Project) render(t *template.Template, route string) ([]byte, error) {
@@ -445,17 +434,14 @@ func (p *Project) renderRequest(t *template.Template, route string, admin map[st
 	data := map[string]any{"app": app, "page": map[string]any{"title": title, "description": description, "path": route}, "data": values}
 	data["blog"] = map[string]any{"data": blog}
 	data["admin"] = admin
-	data["__request"] = inputs
+
 	if inputs != nil && inputs.appName != "" {
 		if _, exists := data[inputs.appName]; exists {
 			return nil, fmt.Errorf("app name conflicts with a template namespace")
 		}
 		data[inputs.appName] = inputs.appData
-		var out appRenderBuffer
-		err := t.Execute(&out, data)
-		return out.Bytes(), err
 	}
-	if cfg, ok := p.Apps["blog"]; ok && (route == cfg.Path || strings.HasPrefix(route, cfg.Path+"/")) {
+	if p.boundedPage(route, inputs) {
 		var out appRenderBuffer
 		err := t.Execute(&out, data)
 		return out.Bytes(), err
@@ -463,6 +449,14 @@ func (p *Project) renderRequest(t *template.Template, route string, admin map[st
 	var out bytes.Buffer
 	err := t.Execute(&out, data)
 	return out.Bytes(), err
+}
+
+func (p *Project) boundedPage(route string, inputs *renderInputs) bool {
+	if inputs != nil && inputs.appName != "" {
+		return true
+	}
+	cfg, ok := p.Apps["blog"]
+	return ok && (route == cfg.Path || strings.HasPrefix(route, cfg.Path+"/"))
 }
 
 func (p *Project) Routes() []string {

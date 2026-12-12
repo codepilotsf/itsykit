@@ -300,30 +300,19 @@ reserved name; never silently override it. CSRF adds no reserved global or
 public raw-token binding. This is separate from an installed app's response
 namespace, such as `contact.data.*`.
 
-Authors explicitly include the CSRF control in forms:
+Use an ordinary same-origin app POST form:
 
 ```html
 <form method="post" action="/contact">
-  {csrf}
   <!-- App fields -->
 </form>
 ```
 
-The `{csrf}` directive renders the complete hidden input named `_csrf`,
-with its request-local token safely escaped in the value attribute. It is an
-HTML markup directive, not a data expression; permit it only in element-content
-contexts, never within attributes, scripts, or styles. There is no public
-`app.csrf` token binding. This supersedes the earlier raw-token proposal.
-
-ItsyKit does not scan forms and inject hidden fields automatically. The token is
-not stored site content or app-service response data. Rendering must not
-mutate the published Project or share a visitor's token through cached HTML.
-ItsyKit checks the token and exact Origin before forwarding a submission; missing
-or invalid tokens are rejected without calling the app. Strip `_csrf` from the
-forwarded JSON. The field name belongs to ItsyKit, not an app's business data.
-
-This lifecycle is implemented. Contact now requires `{csrf}`; admin forms keep
-their existing controls. Public Contact mounts are enabled only by apps.contact.
+The public renderer adds one hidden `_csrf` field to eligible forms after layout
+and partial rendering. Existing `{csrf}` directives are accepted. Tokens are
+visitor-specific and never stored in the Project. Itsy checks the token and
+exact Origin before forwarding a submission and strips `_csrf` from the JSON.
+Admin forms use their own controls.
 
 ### First implementation batch (approved October 4)
 

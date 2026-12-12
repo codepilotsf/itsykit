@@ -15,7 +15,7 @@ import (
 // TestSessionOnRedirectCommitsCookie checks that a session set alongside a
 // redirect is committed before the 303, so the browser stores it.
 func TestSessionOnRedirectCommitsCookie(t *testing.T) {
-	root := fixture(t)
+	root := contactFormSite(t, "/s")
 	put(t, root, "s/index.html", `<form method="post" action="/s">{csrf}<input name="action" value="go"></form>`)
 	put(t, root, "s/next.html", `<p>next</p>`)
 	p := mustLoad(t, root)

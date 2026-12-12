@@ -26,7 +26,6 @@ description: Add a contact form, preview messages locally, and configure deliver
   <h2>Create the form</h2>
 <p>Create <code>site/contact/index.html</code>:</p><pre tabindex="0" aria-label="site/contact/index.html"><code class="language-markup">&lt;h1&gt;Contact us&lt;/h1&gt;
 &lt;form method="post" action="/contact"&gt;
-  &#123;csrf&#125;
   &#123;#if contact.error&#125;&lt;p role="alert"&gt;&#123;contact.error&#125;&lt;/p&gt;&#123;/if&#125;
   &lt;label&gt;Name &lt;input name="name" required maxlength="100"
     value="&#123;contact.data.name&#125;"&gt;&lt;/label&gt;
@@ -38,7 +37,7 @@ description: Add a contact form, preview messages locally, and configure deliver
   &lt;p&gt;&#123;contact.invalid.message&#125;&lt;/p&gt;
   &lt;div hidden&gt;&lt;label&gt;Leave empty &lt;input name="website" tabindex="-1" autocomplete="off"&gt;&lt;/label&gt;&lt;/div&gt;
   &lt;button type="submit"&gt;Send message&lt;/button&gt;
-&lt;/form&gt;</code></pre><p>Keep <code>&#123;csrf&#125;</code> and the field names. Contact validates the submission and emails it to your recipient; it doesn't store messages.</p>
+&lt;/form&gt;</code></pre><p>Keep these field names. Itsy adds <a href="/docs/apps#form-protection">form protection</a> when it renders the page. Contact validates the submission and emails it to your recipient; it doesn't store messages.</p>
 <p>Create <code>site/contact/thank-you.html</code> with your confirmation message. Successful submissions redirect there. The example starter already includes both pages.</p>
 </section>
 

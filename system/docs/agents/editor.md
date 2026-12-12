@@ -13,7 +13,7 @@ use their own hidden `csrf` field from `{admin.csrf}`. Blog multipart saves also
 send `X-CSRF-Token`. Exact Origin, host-bound HttpOnly/SameSite sessions, production
 HTTPS, upload bounds and snapshot versions remain required. Public layouts need
 only an ordinary `/admin` link. They have no toolbar mount, `app.current_admin`
-state or admin CSRF meta. Public Contact forms retain the separate `{csrf}` input.
+state or admin CSRF meta. Itsy adds the visitor’s hidden field to public Contact POST forms.
 The removed `/admin/page`, `/admin/editor-context`, `/admin/theme`, `editor.js`,
 `editor.css` and `toolbar.html` endpoints return 404. Only Blog's `blog.js` asset
 includes the pinned Squire and DOMPurify libraries.

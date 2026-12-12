@@ -161,8 +161,7 @@ upstream redirects and POST retries disabled, response/deadline/concurrency
 bounds enforced, and app values request-local. Anonymous form cookies are signed,
 site/origin-bound and independent of admin sessions; reject duplicate/missing/
 expired tokens before any app call. Preserve keys across Project reloads, never
-inside Projects, logs or archives. Full restart invalidates forms. Only an
-actually evaluated `{csrf}` may issue a cookie after a successful render.
+inside Projects, logs or archives. Full restart invalidates forms. Only a successfully rendered form with an eligible same-origin app POST destination may issue a visitor cookie.
 
 Contact validation lives in apps/contact. internal/contact provides its narrow
 site-bound email capability, enforced directly in ItsyKit after Contact returns

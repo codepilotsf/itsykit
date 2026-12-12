@@ -23,6 +23,8 @@ func TestStarterOrdinaryCopyAndNavigation(t *testing.T) {
 	if err := os.CopyFS(root, templates.Files); err != nil {
 		t.Fatal(err)
 	}
+	// The starter leaves Contact disabled until the owner supplies a recipient.
+	put(t, root, "itsy.config.json", `{"app":{},"apps":{"contact":{"path":"/contact","email":{"to":"owner@example.test"}}}}`)
 	p, err := LoadDev(context.Background(), root)
 	if err != nil {
 		t.Fatal(err)
