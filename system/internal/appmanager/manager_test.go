@@ -38,7 +38,7 @@ func TestManagedLifecycle(t *testing.T) {
 	}
 	defer second.Close()
 	if !first.Ready() || !second.Ready() {
-		t.Fatal("one-shot binary app should be immediately ready")
+		t.Fatal("local binary app should be immediately ready")
 	}
 	bundles.Lock()
 	refs, path := bundles.refs, bundles.path

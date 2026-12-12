@@ -1,4 +1,4 @@
-// Package appmanager executes local one-shot app binaries and manages external
+// Package appmanager executes local binary apps and manages external
 // HTTP app clients. Loading/validating a Project never calls it; only actual
 // dev/host startup may prepare or invoke an app.
 package appmanager
@@ -31,7 +31,7 @@ var bundles struct {
 
 // Spec describes one configured app.
 //
-// When URL is empty, the app is a local one-shot binary: Bundle selects the
+// When URL is empty, the app is a local binary app: Bundle selects the
 // embedded Contact executable; otherwise Executable is an already-confined
 // absolute path whose validated content identity (Hash, Size) is re-checked
 // when it is frozen for execution. RuntimeRoot is the trusted per-site runtime
@@ -219,7 +219,7 @@ func prepareStorage(spec Spec) error {
 	return nil
 }
 
-// Manager runs either a local one-shot binary or an external HTTP app client.
+// Manager runs either a local binary app or an external HTTP app client.
 type Manager struct {
 	mu         sync.RWMutex
 	closed     bool
@@ -325,7 +325,7 @@ func (m *Manager) Close() {
 	}
 }
 
-// Request invokes either the external HTTP service or the local one-shot binary
+// Request invokes either the external HTTP service or the local binary app
 // and returns a strictly validated response envelope.
 func (m *Manager) Request(ctx context.Context, mount appapi.Mount, method, publicPath, query string, fields map[string]any, sessionToken string) (appapi.Envelope, int, *appapi.EmailIntent, error) {
 	var empty appapi.Envelope

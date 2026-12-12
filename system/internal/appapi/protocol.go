@@ -361,7 +361,7 @@ func MarshalFields(fields map[string]any) ([]byte, error) {
 }
 
 // ValidateEnvelope enforces the status and envelope invariants shared by both
-// HTTP service responses and one-shot local binary responses.
+// HTTP service responses and local binary app responses.
 func ValidateEnvelope(raw map[string]json.RawMessage, envelope Envelope, status int, mount Mount, method string) error {
 	for key, value := range raw {
 		if key == "session" || key == "status" || key == "email" {
@@ -394,7 +394,7 @@ func ValidateEnvelope(raw map[string]json.RawMessage, envelope Envelope, status 
 	return nil
 }
 
-// DecodeBinaryResponse strictly decodes and validates a one-shot local binary's
+// DecodeBinaryResponse strictly decodes and validates a local binary app's
 // stdout JSON response. allowEmail is true only for the bundled Contact app.
 func DecodeBinaryResponse(body []byte, mount Mount, method string, allowEmail bool) (Envelope, int, *EmailIntent, error) {
 	var empty Envelope

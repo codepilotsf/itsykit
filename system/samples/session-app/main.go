@@ -1,5 +1,5 @@
 // Command session-app is an independent, standard-library example of a local
-// one-shot ItsyKit app that owns its own server-side sessions. It is not part
+// binary app that owns its own server-side sessions. It is not part
 // of ItsyKit and imports no ItsyKit package. Build the binary for your target
 // platform, place it under itsy/apps/session/ with app.json, and register it
 // under apps.session.
@@ -126,7 +126,7 @@ func handlePost(out io.Writer, s *store, req request) error {
 }
 
 // store is the app's own session database: a small JSON file under the private
-// storage directory ItsyKit supplies. Concurrent one-shot invocations coordinate
+// storage directory ItsyKit supplies. Concurrent invocations coordinate
 // with an exclusive file lock on .sessions.lock.
 //
 // NOTE: the "login" action is a demonstration only. It performs no credential

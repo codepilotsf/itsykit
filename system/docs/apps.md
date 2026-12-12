@@ -8,12 +8,12 @@ validates its own fields.
 ItsyKit App Protocol (version 3) supports two app backends behind the same HTML
 template contract:
 
-- **Local one-shot binary:** Build a native executable, place a validated
+- **Local binary app:** Build a native executable, place a validated
   package under `itsy/apps/<package>/`, and set `apps.<name>.source` to
   `"<package>"`. ItsyKit runs the binary on demand per request, passes one JSON
   object on `stdin`, reads one JSON response on `stdout`, and lets the process
   exit. No port, HTTP server, bearer token, or idle daemon is needed.
-- **External HTTP service:** Set `apps.<name>.source` to an HTTP/HTTPS origin
+- **JSON API service:** Set `apps.<name>.source` to an HTTP/HTTPS origin
   (for example `http://127.0.0.1:5000` for a local Python, Rails, Node or Go
   service, or `https://api.example.com` for a remote API). ItsyKit authenticates
   with a bearer token from `ITSY_APP_TOKEN_<UPPERCASE_NAME>`, verifies
@@ -23,7 +23,7 @@ template contract:
   local package names or URLs. `itsy dev` runs as `"dev"`; a deployed site runs
   as its `deploy.branches.<branch>.env` (default `"production"`).
 
-Contact ships bundled as a local one-shot binary and is enabled only by
+Contact ships bundled as a local binary app and is enabled only by
 `apps.contact`. Blog is a built-in core content app enabled by `apps.blog`.
 
 Proposed future app work lives in [planning/apps.md](agents/planning/apps.md) and
@@ -36,8 +36,8 @@ must not be read as shipped behavior.
 3. [Enable Contact](#enable-contact)
 4. [The Contact form and templates](#the-contact-form-and-templates)
 5. [Two boundaries: browser form and app call](#two-boundaries-browser-form-and-app-call)
-6. [Local one-shot binaries](#local-one-shot-binaries)
-7. [External HTTP services](#external-http-services)
+6. [Local binary apps](#local-binary-apps)
+7. [JSON API services](#json-api-services-and-per-environment-sources)
 8. [Response envelope](#response-envelope)
 9. [Status codes and browser outcomes](#status-codes-and-browser-outcomes)
 10. [Redirects, mounts and flash](#redirects-mounts-and-flash)
@@ -71,10 +71,10 @@ returns values under `contact.data.*`, `contact.invalid.*`, `contact.error` and
 
 | Capability | Status today |
 | --- | --- |
-| Contact app: bundled one-shot binary, deliver one email | Shipped |
+| Contact app: bundled local binary app, deliver one email | Shipped |
 | Contact mount path, recipient and optional sender | Shipped |
 | ItsyKit App Protocol v3 (`itsy` wire identifiers) | Shipped |
-| Local one-shot custom binaries under `itsy/apps/<package>/` (`source`) | Shipped |
+| Custom local binary apps under `itsy/apps/<package>/` (`source`) | Shipped |
 | External HTTP/HTTPS services via `apps.<name>.source` (string or env map) | Shipped |
 | App-owned server-side sessions (`session`, `X-Itsy-Session`) | Shipped |
 | Public SDK or importable helper package | Not available |
@@ -220,11 +220,11 @@ Form encoding rules (for `POST`):
 - Values are always strings or arrays of strings; ItsyKit never coerces types.
 - Form fields JSON is bounded to 192 KiB (six times the 32 KiB form limit).
 
-## Local one-shot binaries
+## Local binary apps
 
 Any `apps.<name>` entry other than `blog` or `contact` requires `path` and
 `source`. When `source` (or the active environment's value in a `source` object)
-is a package name rather than a URL, ItsyKit loads the **local one-shot binary**
+is a package name rather than a URL, ItsyKit loads the **local binary app**
 packaged under `itsy/apps/<package>/`.
 
 Runtime storage is always scoped by the site's app key `<name>`
@@ -235,7 +235,8 @@ and session cookies.
 ItsyKit never starts an idle background process and opens no port for local
 binaries. At startup (`itsy dev` or production host startup), ItsyKit validates
 and freezes the verified executable copy and prepares the private `Storage`
-directory. On each request, ItsyKit runs the binary with:
+directory. The executable receives no command-line arguments after its name.
+On each request, ItsyKit runs the binary with:
 
 - Stripped environment: `LANG=C` only.
 - Working directory: the private frozen executable directory.
@@ -247,7 +248,6 @@ directory. On each request, ItsyKit runs the binary with:
   "name": "session",
   "method": "POST",
   "path": "/",
-  "query": "tab=profile",
   "fields": {"action": "login"},
   "session": "<opaque-token-if-present>",
   "storage": "/abs/path/to/itsy/runtime/apps/session"
@@ -258,7 +258,7 @@ directory. On each request, ItsyKit runs the binary with:
 - `method`: `"GET"` or `"POST"` (`HEAD` arrives as `"GET"`).
 - `path`: mount-stripped route, e.g. `"/"` or `"/profile"`.
 - `query`: raw query string without `?`, omitted when empty.
-- `fields`: flat form-fields object on `POST`, omitted on `GET`.
+- `fields`: flat form-fields object on `POST`, omitted when empty and on `GET`.
 - `session`: opaque browser session token if present and valid, omitted otherwise.
 - `storage`: absolute path to the private `0700` runtime storage directory
   (`<site>/itsy/runtime/apps/<name>/` in development,
@@ -333,7 +333,7 @@ locking, see [`samples/session-app`](../samples/session-app).
 
 ### Packaging and validation rules
 
-Place the compiled native binaries and `app.json` under `itsy/apps/<name>/`:
+Place the compiled native binaries and `app.json` under `itsy/apps/<package>/`:
 
 ```text
 itsy/apps/example/app.json
@@ -357,8 +357,9 @@ At load time, ItsyKit enforces:
 - `app.json` must be one JSON object (max 64 KiB) with exact keys `name`,
   `version`, `protocol` (`3`) and `executable`, with no duplicate, trailing,
   unknown or case-variant fields.
-- `name` must match the config key, match `^[a-z][a-z0-9_]*$`, and not shadow a
-  reserved template namespace (`app`, `page`, `snip`, `data`, `media`, `videos`,
+- `name` must match the source package directory and follow `^[a-z][a-z0-9_]*$`.
+  The configured app key must also avoid
+  reserved template namespaces (`app`, `page`, `snip`, `data`, `media`, `videos`,
   `admin`, `csrf`).
 - `executable` maps `<goos>-<goarch>` to one confined basename in the same
   directory (never `app.json`, `data`, dotfiles, or paths containing `/`/`..`).
@@ -371,7 +372,7 @@ At load time, ItsyKit enforces:
 - Production sites with local custom binaries require a managed content snapshot
   (so `storage` lives outside immutable releases).
 
-## External HTTP services and per-environment sources
+## JSON API services and per-environment sources
 
 To connect an app path to a service already running on a port (a local Python,
 Rails, Node or Go server, or a remote HTTPS API), set `source` to an origin URL

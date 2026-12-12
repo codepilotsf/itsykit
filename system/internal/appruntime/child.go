@@ -1,4 +1,4 @@
-// Package appruntime implements the child side of one-shot bundled app execution.
+// Package appruntime implements the child side of bundled app execution.
 package appruntime
 
 import (

@@ -1,12 +1,12 @@
 # Contact
 
 Send a visitor's message to one email address using an ordinary HTML form.
-Contact uses the ItsyKit App Protocol (version 3). It runs as a bundled local
-one-shot binary with no database, inbox, uploads, automatic replies, persistent
+Contact uses the ItsyKit App Protocol (version 3). It runs as a bundled
+local binary app with no database, inbox, uploads, automatic replies, persistent
 daemon or open port. Admin sign-in and editing remain in ItsyKit core.
 
 This is the included app's operational contract. For the general app model,
-local one-shot binaries, external HTTP services, and app-owned sessions, see
+local binary apps, external HTTP services, and app-owned sessions, see
 [ItsyKit apps](../../docs/apps.md).
 
 ## Enable it

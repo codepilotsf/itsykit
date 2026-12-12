@@ -6,6 +6,8 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## Unreleased
 
+- Add a local binary app walkthrough and bundle the `add-local-binary-app` skill in new sites.
+
 ## 0.24.0 - 2026-12-12
 
 - Advance ItsyKit App Protocol to version 3 with `itsy` wire identifiers
@@ -19,7 +21,7 @@ During 0.x development, interfaces may change without backward compatibility.
   (default `"production"`) on deployed servers.
 
 - Run local apps (including the bundled Contact app and custom packages under
-  `itsy/apps/<package>/`) as one-shot `stdin`/`stdout` JSON binaries instead of
+  `itsy/apps/<package>/`) as local binary apps exchanging JSON over `stdin`/`stdout` instead of
   persistent background daemons on loopback ports, eliminating idle memory,
   thread and descriptor overhead and removing fd-inheritance boilerplate.
 

@@ -135,7 +135,7 @@ Mini apps use internal/appapi (protocol 3) and internal/formguard. The included
 Contact app is publicly mounted by apps.contact and prepared only during actual
 dev/host startup, never Project loading or status. The developer-facing contract
 is docs/apps.md; see apps/contact/README.md for the included app.
-internal/appmanager executes one-shot local binaries and manages authenticated
+internal/appmanager executes local binary apps and manages authenticated
 external HTTP clients; internal/appruntime implements Contact's stdin/stdout
 runner; internal/appbundle packages the target-specific Contact executable.
 Custom apps configure apps.<name>.path and apps.<name>.source (a single string

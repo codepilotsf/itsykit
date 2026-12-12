@@ -132,13 +132,13 @@ func sameAppConfig(a, b MiniApp) bool {
 }
 
 // HasLocalCustomApps reports whether this project resolves any custom app to a
-// local one-shot binary package that requires private runtime storage.
+// local binary app package that requires private runtime storage.
 func (p *Project) HasLocalCustomApps() bool {
 	return len(p.appPackages) > 0
 }
 
 // validateApps registers the built-in Blog and Contact apps plus custom apps
-// resolved for p.Env (either a local one-shot binary under itsy/apps/<source>/
+// resolved for p.Env (either a local binary app under itsy/apps/<source>/
 // or an external HTTP/HTTPS service). Loading never executes binaries or
 // contacts remote URLs.
 func (p *Project) validateApps(boundary *os.Root) error {

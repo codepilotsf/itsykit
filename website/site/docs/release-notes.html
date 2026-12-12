@@ -15,7 +15,7 @@ description: Changes in the published releases, newest first.
 
 <section id="release-notes">
   <h2>0.24.0 · December 12, 2026</h2>
-<p>Advances the ItsyKit App Protocol to version 3: local apps (including bundled Contact and custom packages under <code>itsy/apps/</code>) now run as one-shot <code>stdin</code>/<code>stdout</code> JSON binaries with zero idle processes or ports, and external HTTP/HTTPS service apps are supported with bearer tokens (<code>ITSY_APP_TOKEN_&lt;UPPERCASE_NAME&gt;</code>) and <code>GET /_itsy/handshake</code>.</p>
+<p>Advances the ItsyKit App Protocol to version 3: local apps (including bundled Contact and custom packages under <code>itsy/apps/</code>) now run as local binary apps exchanging JSON over <code>stdin</code>/<code>stdout</code> with zero idle processes or ports, and external HTTP/HTTPS service apps are supported with bearer tokens (<code>ITSY_APP_TOKEN_&lt;UPPERCASE_NAME&gt;</code>) and <code>GET /_itsy/handshake</code>.</p>
 <p>Renames app configuration <code>mount</code> to <code>path</code>, adds single-key <code>source</code> configuration (supporting local package names, HTTP/HTTPS origins, or per-environment maps), and adds optional per-environment HTTP Basic Auth via top-level <code>basic_auth</code> in <code>itsy.config.json</code>.</p>
 <p>Completes ItsyKit naming across the CLI, server, systemd units (<code>itsy.service</code>, <code>itsy.socket</code>, <code>/etc/itsy</code>, <code>/var/lib/itsy</code>, <code>/usr/local/bin/itsy-server</code>), protocol (<code>ITSY_DEPLOY=30</code>), headers, cookies, environment variables, installer, and docs, and fixes <code>itsy status</code> reachability probes for <code>domain_redirects</code> source hostnames.</p>
   <h2>0.23.1 · December 5, 2026</h2>

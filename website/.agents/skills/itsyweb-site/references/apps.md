@@ -114,7 +114,7 @@ planned. Authoring instructions do not authorize live publication.
 
 ## Custom apps (local binaries and external HTTP services)
 
-Custom local one-shot binaries, external HTTP services and app-owned sessions
+Custom local binary apps, external HTTP services and app-owned sessions
 are implemented under ItsyKit App Protocol 3. Read the installed app guide, or
 `system/docs/apps.md` in an available framework checkout, before building or
 registering one.
@@ -125,7 +125,7 @@ registering one.
   `"staging"`, `"qa"`, `"production"`, etc.) to strings. `itsy dev` resolves
   `"dev"`; a deployed site resolves its `deploy.branches.<branch>.env` (default
   `"production"`).
-- **Local one-shot binary (when `source` resolves to a package name):** Place a
+- **Local binary app (when `source` resolves to a package name):** Place a
   validated `app.json` (`name`, `version`, `protocol: 3`, `executable`
   platform-to-basename map) and native platform executables in
   `itsy/apps/<package>/`. Only declared regular files are packaged; no symlinks,

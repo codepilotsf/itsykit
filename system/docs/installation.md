@@ -2,8 +2,7 @@
 
 ## ItsyKit 0.24.0
 
-ItsyKit 0.24.0 advances the App Protocol to version 3 (one-shot `stdin`/`stdout`
-JSON local binaries, external HTTP/HTTPS service apps with
+ItsyKit 0.24.0 advances the App Protocol to version 3 (local binary apps over `stdin`/`stdout`, external HTTP/HTTPS service apps with
 `ITSY_APP_TOKEN_<UPPERCASE_NAME>`, and `path`/`source` app configuration with
 per-environment maps), adds optional per-environment `basic_auth` in
 `itsy.config.json`, fixes `itsy status` checks for `domain_redirects` sources,

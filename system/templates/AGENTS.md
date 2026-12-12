@@ -15,6 +15,7 @@ Load [Prewind](.agents/skills/prewind/SKILL.md) for styling and
 [design](.agents/skills/design/SKILL.md) for visual/UX work.
 For coding delegation or independent review, read
 [orchestration](.agents/skills/deepseek-orchestrator/SKILL.md).
+For custom local binary apps, read [add-local-binary-app](itsy/skills/add-local-binary-app/SKILL.md).
 For focused Blog, Contact or site import work, read the matching skill in
 `itsy/skills/` without restarting a full-site consultation.
 For old-site URL discovery and 301 mapping without a redesign, use the migration

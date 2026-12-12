@@ -246,11 +246,11 @@
         },
         {
           "id": "local-binaries",
-          "title": "Local one-shot binaries"
+          "title": "Local binary apps"
         },
         {
           "id": "external-services",
-          "title": "External HTTP services"
+          "title": "JSON API services"
         },
         {
           "id": "app-requests",
@@ -259,6 +259,48 @@
         {
           "id": "custom-app-sessions",
           "title": "App-owned sessions"
+        }
+      ]
+    },
+    {
+      "url": "/docs/apps/local-binaries",
+      "title": "Local binary apps",
+      "first": false,
+      "chapters": [
+        {
+          "id": "write",
+          "title": "Write the executable"
+        },
+        {
+          "id": "package",
+          "title": "Build and register the package"
+        },
+        {
+          "id": "request",
+          "title": "What arrives on stdin"
+        },
+        {
+          "id": "response",
+          "title": "What to write to stdout"
+        }
+      ]
+    },
+    {
+      "url": "/docs/apps/json-api-services",
+      "title": "JSON API services",
+      "first": false,
+      "chapters": [
+        {
+          "id": "service",
+          "title": "Write the service"
+        },
+        {
+          "id": "connect",
+          "title": "Connect a site"
+        },
+        {
+          "id": "test",
+          "title": "Test a request"
         }
       ]
     },

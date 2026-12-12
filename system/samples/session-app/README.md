@@ -1,6 +1,6 @@
 # Session app
 
-An independent, standard-library example of a local one-shot ItsyKit app that
+An independent, standard-library example of a local binary app that
 owns its own server-side sessions. It imports no ItsyKit package and is not part
 of the ItsyKit binary. Use it to see and exercise the full local-binary
 contract: `stdin`/`stdout` JSON, form fields, private `storage`, and the
@@ -21,7 +21,7 @@ contract: `stdin`/`stdout` JSON, form fields, private `storage`, and the
   - `logout` clears the session with `session: null`.
   - anything else returns `422` with a field message.
 - Sessions persist to `sessions.json` in the private `storage` directory ItsyKit
-  passes in each request, coordinated across concurrent one-shot invocations
+  passes in each request, coordinated across concurrent invocations
   with an exclusive `flock` on `.sessions.lock`. Expiry is enforced by the app,
   not by ItsyKit. Writes are durable and fail closed: if the store cannot be
   written, the request fails with `503` instead of silently dropping the change.
@@ -99,6 +99,6 @@ provides a mislabeled one, before anything is uploaded.
 - App storage lives in ItsyKit's private per-site runtime directory (beside
   admin sessions), outside every immutable release, and is excluded from
   releases and backups. Back it up yourself.
-- Concurrent one-shot invocations share the `storage` directory, so coordinate
+- Concurrent invocations share the `storage` directory, so coordinate
   writes with file locking or SQLite.
 - An app session never grants ItsyKit admin or editor access.

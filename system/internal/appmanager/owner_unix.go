@@ -24,7 +24,7 @@ func ownedByService(info fs.FileInfo) bool {
 	return int(st.Uid) == os.Geteuid()
 }
 
-// prepareCommand isolates the one-shot child in its own process group so a
+// prepareCommand isolates the child process in its own process group so a
 // timeout or stdout overflow terminates the child and any descendants promptly.
 func prepareCommand(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}

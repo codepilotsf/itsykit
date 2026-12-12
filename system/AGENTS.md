@@ -90,7 +90,7 @@ email templates, `itsy/` for content/data/media/icons/skills, and
 Bundled Contact uses the ItsyKit App Protocol (version 3) and explicit `{csrf}` visitor forms.
 Optional Blog uses the built-in content/editor snapshot; read [Blog](docs/blog.md)
 before changing posts, routes, rich bodies or synchronization. Contact is a
-bundled one-shot binary; custom apps configure `apps.<name>.path` and
+bundled local binary app; custom apps configure `apps.<name>.path` and
 `apps.<name>.source` (a local package name under `itsy/apps/<package>/`, an
 HTTP/HTTPS origin, or an environment map resolved by `"dev"` in `itsy dev` and
 `deploy.branches.<branch>.env` defaulting to `"production"` on the server). Apps
@@ -100,7 +100,7 @@ contracts or add package-registry or arbitrary-install support.
 Generated-site guidance lives in `templates/AGENTS.md` and the bundled skills in
 `templates/.agents/skills/` (core, delivery, coding orchestration, design, Prewind
 and ItsyKit authoring), plus focused `templates/itsy/skills/` guides (`add-blog`,
-`add-contact-form`, `import-brochure`). Keep them consistent with starter syntax,
+`add-contact-form`, `add-local-binary-app`, `import-brochure`). Keep them consistent with starter syntax,
 committed, and excluded from serving/deployment. Impeccable stays globally installed
 and must never be copied or linked into a site or template. Personal conversation preferences
 override the shared defaults; project requirements and permissions still apply.
@@ -129,7 +129,7 @@ Starter navigation links Team and Contact, with ordinary HTML page copy and foot
 Keep form controls developer-managed; see the templates guide for starter scope.
 Contact is enabled only by apps.contact (path and email.to); its starter form
 uses `{csrf}` and path-relative `thank-you`. See apps/contact/README.md for the
-protocol, one-shot execution and email boundaries. Custom local binaries and
+protocol, per-request execution and email boundaries. Custom local binaries and
 external HTTP services are documented in docs/apps.md.
 Keep access pages simple and visually consistent using the shared `admin-access`
 layout; visual polish must not change authentication or code-autofill behavior.

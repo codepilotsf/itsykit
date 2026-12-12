@@ -38,8 +38,8 @@ ItsyKit 0.24.0 is the current release. See
 ItsyKit 0.24.0 supports Apple Silicon macOS and x86-64 Linux CLIs. Local deployment,
 setup and installer packaging respect `TMPDIR`, with private scratch directories
 and actionable storage diagnostics. This version uses deployment protocol 30
-(`ITSY_DEPLOY=30`) and App Protocol 3 (`/_itsy/handshake`, one-shot local
-binaries, external HTTP services, `path`/`source` app configuration, and
+(`ITSY_DEPLOY=30`) and App Protocol 3 (`/_itsy/handshake`, local binary
+apps, external HTTP services, `path`/`source` app configuration, and
 per-environment `basic_auth`). CLI updates and server updates are separate
 operations. Both CLIs bundle x86-64 and cross-compiled ARM64 Linux servers;
 native ARM64 server testing is recorded separately.
@@ -428,7 +428,7 @@ The bundled Contact app uses this directive. Configure its path under
 `apps.contact`; form values and feedback use `contact.data.*`,
 `contact.invalid.*`, `contact.error` and `contact.flash.*`. Admin CSRF fields
 remain unchanged. ItsyKit is not a general form handler, but you can register a
-custom app under `apps.<name>` with `path` and `source` (a local one-shot binary
+custom app under `apps.<name>` with `path` and `source` (a local binary app
 package name under `itsy/apps/<package>/`, an HTTP/HTTPS service origin, or an
 environment map); either can own its own sessions. See
 [ItsyKit apps](docs/apps.md) for the model, the exact request and response JSON,
@@ -647,7 +647,7 @@ disable preview and run `itsy email`. Restart dev after app/email changes.
 Production requires HTTPS and Resend. Site-owned HTML/text email templates
 remain private in `mailers/`. Provider acceptance is not a delivery guarantee.
 
-ItsyKit bundles Contact as a one-shot local binary; no background daemon,
+ItsyKit bundles Contact as a local binary app; no background daemon,
 compiler or port configuration is needed on the VPS. Ordinary form submissions
 are passed as JSON over `stdin` and validated responses are returned on `stdout`.
 Email credentials stay in ItsyKit, not the child or browser. Contact has no
@@ -656,7 +656,7 @@ failures and unavailable apps do not retry a POST.
 
 See the [Contact README](apps/contact/README.md) for form markup, field rules,
 JSON responses, flash, limits and execution behavior, [ItsyKit apps](docs/apps.md)
-for the general model, local one-shot binaries, external HTTP services and
+for the general model, local binary apps, external HTTP services and
 app-owned sessions, and
 [email templates](docs/email-templates.md) for message customization.
 

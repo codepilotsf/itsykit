@@ -138,7 +138,7 @@ remain separate from admin sessions. Custom apps configure `path` and `source`
 (a local package name, an HTTP/HTTPS origin, or a per-environment map resolved
 using `"dev"` in `itsy dev` and `site_envs` / default `"production"` on the server).
 Local binaries (bundled Contact and custom `itsy/apps/<package>/` packages) use
-validated packages, target hashes, frozen copies, and bounded one-shot
+validated packages, target hashes, frozen copies, and bounded per-request
 `stdin`/`stdout` JSON execution with zero idle processes or ports. External HTTP
 apps require HTTPS or explicit loopback IP, `ITSY_APP_TOKEN_<UPPERCASE_NAME>`,
 and `GET /_itsy/handshake` verification. Loading/status never execute binaries

@@ -18,7 +18,7 @@ var ErrUnavailable = fmt.Errorf("This app is temporarily unavailable. Please try
 var totalCalls = make(chan struct{}, 64)
 
 // AcquireGlobalSlot reserves one of the process-wide 64 in-flight app calls so
-// local one-shot binaries and external HTTP services share one concurrency bound.
+// local binary apps and external HTTP services share one concurrency bound.
 func AcquireGlobalSlot() (func(), bool) {
 	select {
 	case totalCalls <- struct{}{}:

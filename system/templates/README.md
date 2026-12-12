@@ -129,7 +129,7 @@ No remote is configured automatically. There is no existing `origin` to rename.
 | `mailers/` | Private email templates |
 | `.agents/skills/` | Shared core, design, Prewind and ItsyKit authoring skills |
 | `.agents/site-requirements.md` | Version-specific site requirements |
-| `itsy/skills/` | Focused Blog, Contact and import guides |
+| `itsy/skills/` | Focused Blog, Contact, local binary app and import guides |
 
 Public URLs omit `site/`. Configuration, mailers, runtime files, and agent skills
 are never served as public assets. Keep secrets out of configuration and Git.
@@ -451,6 +451,8 @@ Focused guides ship in `itsy/skills/`:
   post JSON, Blog template values and admin publishing.
 - **add-contact-form**: requests like "add a contact form"; setup, exact fields,
   CSRF, feedback values and private mail templates.
+- **add-local-binary-app** covers packaging a native executable, implementing its
+  JSON contract and testing it through a mounted page.
 - **import-brochure**: import or redesign an existing brochure/portfolio site,
   preserving its content and navigation. Interactive: choose a direction (two mood
   boards or references) and approve a sample page before the full build.

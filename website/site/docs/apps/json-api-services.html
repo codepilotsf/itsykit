@@ -1,0 +1,126 @@
+<!-- itsy
+title: JSON API services | Apps docs
+description: Connect an Itsy form to an HTTP service. Authenticate requests, validate submitted fields, and return JSON for the page.
+-->
+<div class="docs-shell container">
+  <aside class="docs-sidebar">
+    {render /guides-nav}
+  </aside>
+  <article class="docs-content">
+    <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+    <header>
+      <h1>JSON API services</h1>
+      <p>Connect an Itsy form to an HTTP service. Authenticate requests, validate submitted fields, and return JSON for the page.</p>
+    </header>
+
+<section id="service">
+  <h2>Write the service</h2>
+  <p>The booking form talks to Itsy. Itsy calls your service over HTTP. Here’s a Node implementation you can run locally. Save the following as <code>booking.mjs</code> outside the public <code>site/</code> directory.</p>
+<pre tabindex="0" aria-label="booking.mjs"><code class="language-javascript">import &#123; createServer &#125; from "node:http";
+import &#123; timingSafeEqual &#125; from "node:crypto";
+
+const token = process.env.ITSY_APP_TOKEN_BOOKING;
+if (!token || !/^[!-~]&#123;32,256&#125;$/.test(token)) &#123;
+  throw new Error("Set ITSY_APP_TOKEN_BOOKING before starting the service.");
+&#125;
+const expected = Buffer.from("Bearer " + token);
+
+createServer(async (req, res) =&gt; &#123;
+  function reply(status, body) &#123;
+    res.writeHead(status, &#123;"Content-Type": "application/json"&#125;);
+    res.end(JSON.stringify(body));
+  &#125;
+  const auth = Buffer.from(req.headers.authorization ?? "");
+  if (auth.length !== expected.length || !timingSafeEqual(auth, expected)) &#123;
+    return reply(401, &#123;&#125;);
+  &#125;
+  const path = req.url.split("?")[0];
+  if (req.method === "GET" &amp;&amp; path === "/_itsy/handshake") &#123;
+    return reply(200, &#123;name: "booking", version: "0.1.0", protocol: 3&#125;);
+  &#125;
+  if (path !== "/") return reply(404, &#123;&#125;);
+  if (req.method === "GET") return reply(200, &#123;&#125;);
+  if (req.method !== "POST") return reply(405, &#123;&#125;);
+
+  try &#123;
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) &#123;
+      size += chunk.length;
+      if (size &gt; 192 * 1024) return reply(413, &#123;&#125;);
+      chunks.push(chunk);
+    &#125;
+    const fields = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    const name = typeof fields?.name === "string" &amp;&amp; fields.name.trim();
+    if (!name) return reply(422, &#123;invalid: &#123;name: "Enter your name."&#125;&#125;);
+    return reply(200, &#123;data: &#123;message: "Received your request, " + name + "."&#125;&#125;);
+  &#125; catch &#123;
+    return reply(400, &#123;&#125;);
+  &#125;
+&#125;).listen(5000, "127.0.0.1");</code></pre>
+<figure class="app-flow">
+  <div class="app-flow-track" role="img" aria-label="The booking form posts to /booking. Itsy removes the mount prefix and posts to / on the booking service, which returns HTTP 200 or 422 and a JSON body.">
+    <div class="app-flow-node" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="34" height="28" rx="3"/><path d="M3 13h34M10 20h14M10 26h20"/></svg>
+      <strong>Booking form</strong><span>/booking</span>
+    </div>
+    <div class="app-flow-links" aria-hidden="true">
+      <div class="app-flow-link"><span>POST /booking</span><span class="app-flow-arrow"><svg viewBox="0 0 100 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h97m-5-5 5 5-5 5"/></svg></span></div>
+      <div class="app-flow-link app-flow-return"><span>HTML page</span><span class="app-flow-arrow"><svg viewBox="0 0 100 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h97m-5-5 5 5-5 5"/></svg></span></div>
+    </div>
+    <div class="app-flow-node app-flow-itsy" aria-hidden="true">
+      <strong>Itsy</strong><span>Checks the form token</span>
+    </div>
+    <div class="app-flow-links" aria-hidden="true">
+      <div class="app-flow-link"><span>POST /</span><span class="app-flow-arrow"><svg viewBox="0 0 100 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h97m-5-5 5 5-5 5"/></svg></span></div>
+      <div class="app-flow-link app-flow-return"><span>200 or 422</span><span class="app-flow-arrow"><svg viewBox="0 0 100 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h97m-5-5 5 5-5 5"/></svg></span></div>
+    </div>
+    <div class="app-flow-node" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="30" height="12" rx="3"/><rect x="5" y="23" width="30" height="12" rx="3"/><path d="M11 11h2m5 0h11M11 29h2m5 0h11"/></svg>
+      <strong>Node service</strong><span>127.0.0.1:5000</span>
+    </div>
+  </div>
+  <figcaption>The service keeps listening between requests. Itsy checks its identity before forwarding the first form.</figcaption>
+</figure>
+<p>Itsy first sends <code>GET /_itsy/handshake</code>. Authenticate the bearer token on this and every other endpoint. Return HTTP 200 with the configured app name, a nonempty version, and protocol 3. Itsy allows two seconds for the handshake and 15 seconds for an ordinary app call.</p>
+</section>
+<section id="connect">
+  <h2>Connect a site</h2>
+  <p>Merge this entry into <code>itsy.config.json</code>. The browser visits <code>/booking</code> on your website. Itsy calls <code>/</code> on the service. If you run separate development and production services, select the origin by environment.</p>
+<pre tabindex="0" aria-label="Register an app with per-environment sources"><code class="language-json">&#123;
+  "apps": &#123;
+    "booking": &#123;
+      "path": "/booking",
+      "source": &#123;
+        "dev": "http://127.0.0.1:5000",
+        "production": "https://api.example.com"
+      &#125;
+    &#125;
+  &#125;
+&#125;</code></pre><p>Use the bare origin. HTTP requires an explicit loopback IP. For a remote service, use HTTPS. <code>itsy dev</code> selects <code>dev</code>. Deployment selects the branch’s configured <code>env</code>, defaulting to <code>production</code>.</p>
+<p>Give Itsy and the service the same private bearer token. Itsy reads <code>ITSY_APP_TOKEN_&lt;UPPERCASE_APP_KEY&gt;</code> from the environment. For local development, it also reads a site <code>.env</code> when the shell variable is absent. Production reads the server environment. Keep the token out of templates, configuration JSON, and Git.</p>
+<p>Create <code>site/booking/index.html</code>:</p>
+<pre tabindex="0" aria-label="site/booking/index.html"><code class="language-markup">&lt;form action="/booking" method="post"&gt;
+  &#123;csrf&#125;
+  &lt;label&gt;Your name &lt;input name="name"&gt;&lt;/label&gt;
+  &lt;button&gt;Send request&lt;/button&gt;
+&lt;/form&gt;
+&#123;#if booking.invalid.name&#125;&lt;p&gt;&#123;booking.invalid.name&#125;&lt;/p&gt;&#123;/if&#125;
+&#123;#if booking.data.message&#125;&lt;p&gt;&#123;booking.data.message&#125;&lt;/p&gt;&#123;/if&#125;</code></pre>
+</section>
+<section id="test">
+  <h2>Test a request</h2>
+  <p>From the site root, start both processes in the same shell so they inherit the same development token.</p>
+<pre tabindex="0" aria-label="Run a local service and site"><code class="language-bash">export ITSY_APP_TOKEN_BOOKING="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
+node booking.mjs &amp;
+service_pid=$!
+itsy dev
+kill "$service_pid"</code></pre>
+<p>Open <code>/booking</code> on the Website URL. GET sends the mount-relative path and query with no body. Submit the empty form to see the field error, then submit “Sam” to see the confirmation. Itsy sends <code>&#123;"name":"Sam"&#125;</code> as the JSON body of <code>POST /</code>.</p>
+<p>Set the HTTP status and return exactly one uncompressed <code>application/json</code> object. Use the <a href="/docs/apps#app-requests">shared response keys</a> for data, validation, failures and redirects. If your service uses <a href="/docs/apps#custom-app-sessions">app-owned sessions</a>, Itsy forwards the visitor’s opaque token in <code>X-Itsy-Session</code>.</p>
+</section>
+    <nav class="guide-next" aria-label="Next guide"><a href="/docs/agents">Continue to Working with coding agents</a></nav>
+  </article>
+</div>
+<script src="/js/prism.js" defer></script>
+<script src="/js/guides.js" defer></script>

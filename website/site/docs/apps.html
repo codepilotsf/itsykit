@@ -1,6 +1,6 @@
 <!-- itsy
-title: Apps
-description: Add custom server-side behavior with a local one-shot binary or an external HTTP service that exchanges JSON with Itsy.
+title: Apps | Docs
+description: Connect a page to your own app. Itsy handles the browser request and uses the JSON your app returns to render the page.
 -->
 <div class="docs-shell container">
   <aside class="docs-sidebar">
@@ -10,14 +10,14 @@ description: Add custom server-side behavior with a local one-shot binary or an 
     <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
     <header>
       <h1>Apps</h1>
-      <p>Add custom server-side behavior with a local one-shot binary or an external HTTP service that exchanges JSON with Itsy.</p>
+      <p>Connect a page to your own app. Itsy handles the browser request and uses the JSON your app returns to render the page.</p>
     </header>
 
 <section id="apps">
   <h2>How apps fit</h2>
-<p>Itsy Server serves the HTML and handles form protection. Your app handles its logic and returns JSON data for the template. The bundled <a href="/docs/email">Contact app</a> uses this model as a local one-shot binary; Blog has its own built-in content editor.</p>
+<p>Suppose a visitor submits a booking form. Itsy checks the form token and passes the fields to your app. Your app can confirm the booking or return an error beside the field that needs attention. The visitor stays on your site.</p>
 <figure class="app-flow">
-  <div class="app-flow-track" role="img" aria-label="An HTML form in the browser sends a POST to Itsy Server. Itsy Server checks CSRF and forwards the fields as JSON to your local binary or external HTTP service. The app returns JSON data, which Itsy renders into HTML for the browser.">
+  <div class="app-flow-track" role="img" aria-label="An HTML form in the browser sends a POST to Itsy Server. Itsy Server checks CSRF and forwards the fields as JSON to your local binary or JSON API service. The app returns JSON data, which Itsy renders into HTML for the browser.">
     <div class="app-flow-node" aria-hidden="true">
       <svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="34" height="28" rx="3"/><path d="M3 13h34M10 20h14M10 26h20"/></svg>
       <strong>HTML site</strong><span>In the browser</span>
@@ -35,69 +35,43 @@ description: Add custom server-side behavior with a local one-shot binary or an 
     </div>
     <div class="app-flow-node" aria-hidden="true">
       <svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="30" height="12" rx="3"/><rect x="5" y="23" width="30" height="12" rx="3"/><path d="M11 11h2m5 0h11M11 29h2m5 0h11"/></svg>
-      <strong>Your app</strong><span>Local binary or HTTP API</span>
+      <strong>Your app</strong><span>Binary or JSON API service</span>
     </div>
   </div>
   <figcaption>The app exchanges JSON with Itsy. The browser receives HTML.</figcaption>
 </figure>
-<p>Itsy App Protocol 3 supports two backends behind the same HTML templates: a <strong>local one-shot binary</strong> executed on demand with no open port, or an <strong>external HTTP service</strong> running on its own port or host.</p>
+<p>Both kinds of app use Itsy App Protocol 3. Pick the one that fits how you want to run your code.</p>
 </section>
 
 <section id="local-binaries">
-  <h2>Local one-shot binaries</h2>
-<p>For a self-contained app inside your site (such as a small Go binary), place the platform executables and an <code>app.json</code> manifest in <code>itsy/apps/example/</code>:</p><pre tabindex="0" aria-label="itsy/apps/example/app.json"><code class="language-json">&#123;
-  "name": "example",
-  "version": "0.1.0",
-  "protocol": 3,
-  "executable": &#123;
-    "darwin-arm64": "example-darwin-arm64",
-    "linux-amd64": "example-linux-amd64"
-  &#125;
-&#125;</code></pre><p>Register the app in <code>itsy.config.json</code> with <code>path</code> and <code>source</code>:</p><pre tabindex="0" aria-label="Register a local binary app"><code class="language-json">&#123;"apps": &#123;"example": &#123;"path": "/example", "source": "example"&#125;&#125;&#125;</code></pre><p>Create <code>site/example/index.html</code>. Itsy runs no background process and opens no port. On each request it invokes your binary with <code>LANG=C</code> only, writes one JSON object to <code>stdin</code>, and reads one JSON response from <code>stdout</code>:</p><pre tabindex="0" aria-label="Local binary stdin request"><code class="language-json">&#123;
-  "name": "example",
-  "method": "POST",
-  "path": "/",
-  "fields": &#123;"name": "Sam"&#125;,
-  "session": "&lt;opaque token if present&gt;",
-  "storage": "&lt;private storage directory&gt;"
-&#125;</code></pre><p>Write one JSON object to <code>stdout</code> and exit 0. Include <code>status</code> (<code>200</code>, <code>422</code>, or <code>503</code>; defaults to <code>200</code> when omitted) alongside the response envelope keys below. Restart dev after rebuilding the binary or changing app settings.</p>
+  <h2>Local binary apps</h2>
+  <p>Itsy starts your executable for each request, sends form fields or page details on stdin, and renders the JSON result into your HTML.</p>
+  <p>Use this for a small program you want to ship with the site. The bundled <a href="/docs/email">Contact app</a> runs this way. <a href="/docs/apps/local-binaries">Build a local binary app in Go</a>.</p>
 </section>
 
 <section id="external-services">
-  <h2>External HTTP services and environments</h2>
-<p>To connect an app path to a service running on a port (such as a local Python, Rails, Node, or Go server, or a remote HTTPS API), set <code>source</code> to an origin URL in <code>itsy.config.json</code>. To vary sources across environments (including mixing local binaries and URLs), pass an object keyed by environment name:</p><pre tabindex="0" aria-label="Register an app with per-environment sources"><code class="language-json">&#123;
-  "apps": &#123;
-    "booking": &#123;
-      "path": "/booking",
-      "source": &#123;
-        "dev": "http://127.0.0.1:5000",
-        "staging": "booking_staging",
-        "production": "https://api.example.com"
-      &#125;
-    &#125;
-  &#125;
-&#125;</code></pre><p><code>itsy dev</code> always resolves <code>"dev"</code>. A deployed site resolves its <code>deploy.branches.&lt;branch&gt;.env</code> (default <code>"production"</code>). Every URL source must be a bare origin using <code>https://</code> or an explicit loopback IP (<code>http://127.0.0.1:...</code> or <code>http://[::1]:...</code>).</p>
-<p>Keep bearer tokens out of <code>itsy.config.json</code>. Itsy reads the token (32 to 256 printable characters) from <code>ITSY_APP_TOKEN_&lt;UPPERCASE_NAME&gt;</code> (for example <code>ITSY_APP_TOKEN_BOOKING</code>). In development, Itsy reads <code>.env</code> if the variable is not set in your shell; production reads only the server environment.</p>
-<p>Require <code>Authorization: Bearer &lt;token&gt;</code> on every request. Answer <code>GET /_itsy/handshake</code> with status 200 and JSON:</p><pre tabindex="0" aria-label="Handshake response"><code class="language-json">&#123;"name": "booking", "version": "1.0.0", "protocol": 3&#125;</code></pre><p>On <code>POST</code>, Itsy sends the flat form fields directly as the <code>application/json</code> request body and strips the app path prefix (<code>/booking/new</code> calls <code>/new</code>).</p>
+  <h2>JSON API services</h2>
+  <p>Itsy can also send requests to an HTTP service on the same machine or another host. The service authenticates Itsy, handles a GET or POST, and returns JSON for the same page templates.</p>
+  <p>Use this when you already run a service or want to deploy it separately. <a href="/docs/apps/json-api-services">Connect a Node service to an Itsy form</a>.</p>
 </section>
 
 <section id="app-requests">
   <h2>Requests and template data</h2>
-<p>A custom app receives GET requests for pages that exist under its mount. A form POST needs <code>&#123;csrf&#125;</code> and sends its fields as flat JSON:</p><pre tabindex="0" aria-label="A form submission sent to the app"><code class="language-json">&#123;"name": "Sam"&#125;</code></pre><p>Repeated fields become arrays of strings. Itsy strips the mount from the path: <code>/example/greet</code> calls <code>/greet</code>. Its own CSRF field is removed before forwarding.</p>
-<p>A 200 response can supply template values:</p><pre tabindex="0" aria-label="A successful app response"><code class="language-json">&#123;"status": 200, "data": &#123;"message": "Hello, Sam"&#125;&#125;</code></pre><p>(External HTTP services send the HTTP status code in the response header and omit the <code>status</code> JSON key.) The page can display <code>&#123;example.data.message&#125;</code>. App data is escaped and never interpreted as template code.</p>
-<p>The response envelope accepts six keys:</p>
+<p>A custom app receives GET requests for pages that exist under its mount. A form uses <code>method="post"</code>, an action such as <code>/example/greet</code>, and <code>&#123;csrf&#125;</code> inside the form. Itsy reads URL-encoded fields into a flat object:</p><pre tabindex="0" aria-label="A form submission sent to the app"><code class="language-json">&#123;"name": "Sam"&#125;</code></pre><p>A JSON API service receives this object as the request body. A local binary app receives it under <code>fields</code> in its stdin object. Repeated fields become arrays of strings. Itsy strips the mount from the path: <code>/example/greet</code> calls <code>/greet</code>. Its own CSRF field is removed before forwarding.</p>
+<p>A 200 response can supply template values:</p><pre tabindex="0" aria-label="A successful app response"><code class="language-json">&#123;"data": &#123;"message": "Hello, Sam"&#125;&#125;</code></pre><p>The service sets the HTTP response status. A local binary app can include a <code>status</code> integer in its JSON, which defaults to 200. The page can display <code>&#123;example.data.message&#125;</code>. App data is escaped and never interpreted as template code.</p>
+<p>Both kinds of app can return these six keys.</p>
 <dl class="file-list"><dt>data</dt><dd>An object of template values.</dd><dt>invalid</dt><dd>Field names mapped to validation messages.</dd><dt>error</dt><dd>A failure message for the page.</dd><dt>flash</dt><dd>Named messages for the rendered page.</dd><dt>redirect</dt><dd>A mount-relative path, such as <code>thank-you</code>.</dd><dt>session</dt><dd>A cookie instruction, described below.</dd></dl>
-<p>Use 422 with <code>invalid</code> for field errors, or 503 with <code>error</code> for an operational failure. A successful redirect becomes a browser 303. Other responses become a generic unavailable page.</p>
-<p>Forms are limited to 32 KiB and JSON responses to 1 MiB. Unknown envelope keys are rejected; only <code>session</code> accepts an explicit <code>null</code>.</p>
+<p>Use 422 with <code>invalid</code> for field errors, or 503 with <code>error</code> for an operational failure. A <code>redirect</code> on a successful POST becomes a browser 303 to a page under the mount. If the response breaks the protocol, Itsy shows a generic unavailable message.</p>
+<p>Forms are limited to 32 KiB and JSON responses to 1 MiB. Itsy rejects unknown keys. Only <code>session</code> accepts an explicit <code>null</code>.</p>
 </section>
 
 <section id="custom-app-sessions">
   <h2>App-owned sessions</h2>
-<p>Your app owns session state. Itsy passes the opaque session token in <code>session</code> on <code>stdin</code> for local binaries, or in the <code>X-Itsy-Session</code> header for external HTTP services. On a 200 response, set or rotate it with:</p><pre tabindex="0" aria-label="Set an app session"><code class="language-json">&#123;"session": &#123;"token": "&lt;your opaque token&gt;", "max_age": 86400&#125;&#125;</code></pre><p>Use a cookie-safe token of 16 to 512 characters and a lifetime of up to 30 days. Omit <code>session</code> to leave it unchanged, or return <code>session: null</code> to clear it.</p>
+<p>Your app owns session state. Itsy passes the opaque session token in <code>session</code> on <code>stdin</code> for local binaries, or in the <code>X-Itsy-Session</code> header for JSON API services. On a 200 response, set or rotate it with:</p><pre tabindex="0" aria-label="Set an app session"><code class="language-json">&#123;"session": &#123;"token": "&lt;your opaque token&gt;", "max_age": 86400&#125;&#125;</code></pre><p>Use a cookie-safe token of 16 to 512 characters and a lifetime of up to 30 days. Omit <code>session</code> to leave it unchanged, or return <code>session: null</code> to clear it.</p>
 <p>Itsy handles the host-only, Secure, HttpOnly cookie (<code>__Host-itsy-session-&lt;app&gt;</code> in production). An app session does not grant admin access.</p>
 <p>For local binaries, the provided <code>storage</code> directory survives deployments. It is private and excluded from site backups, so arrange backups for your app's data and use file locking or SQLite when concurrent requests write to it.</p>
 </section>
-    <nav class="guide-next" aria-label="Next guide"><a href="/docs/agents">Continue to Working with coding agents</a></nav>
+    <nav class="guide-next" aria-label="Next guide"><a href="/docs/apps/local-binaries">Continue to Local binary apps</a></nav>
   </article>
 </div>
 <script src="/js/prism.js" defer></script>

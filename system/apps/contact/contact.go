@@ -23,7 +23,7 @@ func (s Submission) Data() map[string]any {
 	return map[string]any{"name": s.Name, "email": s.Email, "message": s.Message}
 }
 
-// Response is the one-shot JSON response written by the Contact binary.
+// Response is the JSON response written by the Contact binary.
 type Response struct {
 	Status   int                 `json:"status"`
 	Data     map[string]any      `json:"data,omitempty"`
