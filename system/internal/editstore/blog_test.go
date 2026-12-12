@@ -5,6 +5,7 @@ import (
 	"itsy/internal/editor"
 	"itsy/internal/site"
 	"itsy/internal/snips"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -81,4 +82,40 @@ func blogRequest(s *site.Server, path string) int {
 	w := httptest.NewRecorder()
 	s.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 	return w.Code
+}
+
+func TestBlogSaveKeepsEnvironmentAccessPolicy(t *testing.T) {
+	for _, env := range []string{"dev", "staging"} {
+		t.Run(env, func(t *testing.T) {
+			store, public := fixture(t, env == "staging")
+			store.Env = env
+			config := `{"app":{"site_name":"Editor test"},"admin":{"emails":["owner@example.test"]},"apps":{"blog":{"path":"/blog"}},"basic_auth":{"` + env + `":{"username":"preview","password":"test-secret"}}}`
+			if err := os.WriteFile(filepath.Join(store.Root, "itsy.config.json"), []byte(config), 0644); err != nil {
+				t.Fatal(err)
+			}
+			project, err := site.LoadEnv(store.Root, env)
+			if err != nil {
+				t.Fatal(err)
+			}
+			public.Publish(project)
+			doc, err := store.Read()
+			if err != nil {
+				t.Fatal(err)
+			}
+			edit := editor.BlogEdit{Post: snips.BlogPost{ID: "Abcdef1234", Title: "Edited", Slug: "edited", Body: "<p>Saved</p>"}, Action: "publish"}
+			if err := store.Save(editor.Update{Version: doc.Version, Blog: &edit}); err != nil {
+				t.Fatal(err)
+			}
+			if got := blogRequest(public, "/blog/edited"); got != http.StatusUnauthorized {
+				t.Fatalf("anonymous request after save returned %d, want 401", got)
+			}
+			req := httptest.NewRequest(http.MethodGet, "/blog/edited", nil)
+			req.SetBasicAuth("preview", "test-secret")
+			res := httptest.NewRecorder()
+			public.ServeHTTP(res, req)
+			if res.Code != http.StatusOK || !strings.Contains(res.Body.String(), "Saved") {
+				t.Fatalf("authenticated request did not return the saved post: %d %s", res.Code, res.Body.String())
+			}
+		})
+	}
 }

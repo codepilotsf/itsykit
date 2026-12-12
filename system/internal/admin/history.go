@@ -161,7 +161,7 @@ func (m Manager) Rollback(ctx context.Context, name, branch, target, expected st
 	if err = stage.Close(); err != nil {
 		return "", err
 	}
-	o := Options{Archive: stage.Name(), Name: name, Branch: branch, Commit: selected.Commit, Domains: domains, HTTPS: secure, keepRouting: true}
+	o := Options{Archive: stage.Name(), Name: name, Branch: branch, Commit: selected.Commit, Env: c.SiteEnvs[name], Domains: domains, HTTPS: secure, keepRouting: true}
 	if c.TLS != nil {
 		o.Email = c.TLS.Email
 		o.AgreeTOS = c.TLS.AgreeTOS

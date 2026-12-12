@@ -6,6 +6,8 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## Unreleased
 
+- Preserve the active site environment during Blog saves and code rollback so environment-specific Basic Auth and app sources stay active.
+
 - Automatically protect ordinary HTML POST forms targeting an Itsy app. Existing templates can keep `{csrf}`.
 
 - Add a local binary app walkthrough and bundle the `add-local-binary-app` skill in new sites.

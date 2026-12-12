@@ -21,6 +21,7 @@ func TestQARollbackPreservesLiveStateAndOtherSites(t *testing.T) {
 		t.Fatal(err)
 	}
 	o.Branch = "main"
+	o.Env = "staging"
 	o.Commit = strings.Repeat("a", 40)
 	o.Archive = richArchive(t, true)
 	o.Domains = []string{"example.test", "www.example.test"}
@@ -69,6 +70,9 @@ func TestQARollbackPreservesLiveStateAndOtherSites(t *testing.T) {
 	}
 	if after.Sites["other.test"] != before.Sites["other.test"] || after.Content["other.test"] != before.Content["other.test"] || !reflect.DeepEqual(after.TLS, before.TLS) || !reflect.DeepEqual(after.Redirects, before.Redirects) {
 		t.Fatal("unrelated state or routing changed")
+	}
+	if got := after.EnvForSite(o.Name); got != o.Env {
+		t.Fatalf("environment after rollback = %q, want %q", got, o.Env)
 	}
 	if after.Commits[o.Name] != strings.Repeat("a", 40) {
 		t.Fatal("wrong commit")

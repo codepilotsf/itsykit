@@ -18,6 +18,7 @@ import (
 
 type Store struct {
 	Root, ContentPath, ConfigPath string
+	Env                           string
 	Emails                        []string
 	Publish                       func(*site.Project)
 }
@@ -74,7 +75,7 @@ func (s *Store) load() (*site.Project, error) {
 			return nil, err
 		}
 	}
-	p, err := site.LoadWithMedia(s.Root, content, s.mediaRoot(), s.runtimeRoot())
+	p, err := site.LoadWithMediaAndEnv(s.Root, content, s.mediaRoot(), s.runtimeRoot(), s.Env)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +117,7 @@ func (s *Store) Save(u editor.Update) error {
 		return fmt.Errorf("only Blog edits are supported")
 	}
 	// Validate the full candidate before making it durable or visible to readers.
-	next, err := site.LoadWithMedia(s.Root, p.Content, s.mediaRoot(), s.runtimeRoot())
+	next, err := site.LoadWithMediaAndEnv(s.Root, p.Content, s.mediaRoot(), s.runtimeRoot(), s.Env)
 	if err != nil {
 		return err
 	}
