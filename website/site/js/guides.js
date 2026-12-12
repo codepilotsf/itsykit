@@ -1,89 +1,166 @@
-document.querySelectorAll('[data-guide-navigation]').forEach((navigation, index) => {
-  const currentPath = navigation.dataset.currentGuide;
+(() => {
+  const shell = document.querySelector('.docs-shell');
+  const menus = [...shell.querySelectorAll('[data-guide-navigation]')];
+  const mobileMenu = shell.querySelector('.docs-mobile');
+  let article = shell.querySelector('.docs-content');
+  let chapters = [];
+  let visit = 0;
 
-  navigation.querySelectorAll('.guide-section').forEach((guide) => {
-    guide.name = `docs-guides-${index}`;
-    const current = guide.dataset.guidePath === currentPath;
-    const child = [...guide.querySelectorAll('[data-guide-child]')].find((link) => link.pathname === currentPath);
-    guide.open = current || Boolean(child);
-    if (child) {
-      child.setAttribute('aria-current', 'page');
-      child.nextElementSibling.hidden = false;
-    }
-    // Following a guide title opens its page; the current title can still fold it.
-    guide.querySelector('summary a').addEventListener('click', (event) => {
-      if (!current || location.hash || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      guide.open = !guide.open;
-    });
-    if (current || child) {
-      guide.dataset.current = '';
-    }
-    if (current) guide.querySelector('summary a').setAttribute('aria-current', 'page');
-  });
-
-  const revealCurrentGuide = () => {
-    const current = navigation.querySelector('[data-current]');
-    const scroller = navigation.closest('.docs-sidebar') || navigation;
+  function revealCurrentGuide(menu) {
+    const current = menu.querySelector('[data-current]');
+    const scroller = menu.closest('.docs-sidebar') || menu;
     if (!current || !scroller.clientHeight) return;
     const offset = current.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-    if (offset < 0 || offset > scroller.clientHeight / 2) {
-      scroller.scrollTop += offset - 12;
-    }
-  };
+    if (offset < 0 || offset > scroller.clientHeight / 2) scroller.scrollTop += offset - 12;
+  }
 
-  // Settle the initial selection before enabling transitions for user actions.
-  revealCurrentGuide();
-  navigation.dataset.ready = '';
-  const mobileMenu = navigation.closest('.docs-mobile');
-  if (mobileMenu) {
-    mobileMenu.addEventListener('toggle', () => {
-      if (mobileMenu.open) revealCurrentGuide();
+  function updateMenus() {
+    chapters = [];
+    menus.forEach((menu, index) => {
+      menu.dataset.currentGuide = article.dataset.path;
+      menu.querySelectorAll('[aria-current]').forEach(link => link.removeAttribute('aria-current'));
+      menu.querySelectorAll('.guide-section').forEach(group => {
+        group.name = `docs-guides-${index}`;
+        const title = group.querySelector('summary a');
+        const current = title.pathname === article.dataset.path;
+        let open = current;
+        if (current) title.setAttribute('aria-current', 'page');
+        group.querySelectorAll('[data-guide-child]').forEach(child => {
+          const selected = child.pathname === article.dataset.path;
+          child.nextElementSibling.hidden = !selected;
+          if (selected) {
+            open = true;
+            child.setAttribute('aria-current', 'page');
+          }
+        });
+        group.open = open;
+        group.toggleAttribute('data-current', open);
+      });
+      const links = [...menu.querySelectorAll('[data-current] a[href*="#"]')]
+        .filter(link => link.pathname === article.dataset.path)
+        .map(link => ({ link, target: document.getElementById(link.hash.slice(1)) }))
+        .filter(chapter => chapter.target);
+      chapters.push(links);
+      revealCurrentGuide(menu);
+      menu.dataset.ready = '';
+    });
+    markChapter();
+  }
+
+  function markChapter() {
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const bottom = window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    chapters.forEach(links => {
+      let active;
+      for (const chapter of links) {
+        const margin = parseFloat(getComputedStyle(chapter.target).scrollMarginTop) || 0;
+        if (bottom || chapter.target.getBoundingClientRect().top <= padding + margin + 1) active = chapter;
+      }
+      for (const chapter of links) {
+        if (chapter === active) chapter.link.setAttribute('aria-current', 'location');
+        else chapter.link.removeAttribute('aria-current');
+      }
     });
   }
 
-  const chapters = [...navigation.querySelectorAll('[data-current] .guide-chapters a')]
-    .filter((link) => link.pathname === currentPath && link.hash)
-    .map((link) => ({ link, target: document.getElementById(new URL(link.href).hash.slice(1)) }))
-    .filter(({ target }) => target);
-
-  const markChapter = () => {
-    // Match native anchor positioning, including the sticky header's scroll padding.
-    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    let active;
-    chapters.forEach((chapter) => {
-      const margin = parseFloat(getComputedStyle(chapter.target).scrollMarginTop) || 0;
-      if (chapter.target.getBoundingClientRect().top <= padding + margin + 1) active = chapter;
-    });
-    // The final chapter may be too short to reach the reading line.
-    if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
-      active = chapters[chapters.length - 1];
-    }
-
-    chapters.forEach((chapter) => {
-      const { link } = chapter;
-      if (chapter === active) {
-        link.setAttribute('aria-current', 'location');
-      } else {
-        link.removeAttribute('aria-current');
-      }
-    });
-  };
-
-  let scheduled = false;
-  const scheduleChapter = () => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
+  let frame;
+  function scheduleChapter() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
       markChapter();
     });
-  };
+  }
 
-  markChapter();
+  // Zjax fetches the full guide and extracts its article. Give each visit its
+  // own swap target so a slower response cannot overwrite a newer selection.
+  function navigate(url, traversal = false) {
+    const id = ++visit;
+    const slot = document.createElement('div');
+    slot.hidden = true;
+    slot.id = 'guide-response-' + id;
+    slot.setAttribute('z-swap', `@visit GET ${url.pathname}${url.search} .docs-content->#${slot.id}|inner`);
+    document.body.append(slot);
+
+    function fallback() {
+      cleanup();
+      if (id !== visit) return;
+      if (traversal) location.replace(url.href);
+      else location.assign(url.href);
+    }
+    function cleanup() {
+      clearTimeout(timeout);
+      observer.disconnect();
+      slot.remove();
+    }
+    const observer = new MutationObserver(() => {
+      const next = slot.firstElementChild;
+      if (!next || next.dataset.path !== url.pathname) return fallback();
+      cleanup();
+      if (id !== visit) return;
+
+      if (!traversal) {
+        history.replaceState({ ...history.state, guideScroll: scrollY }, '');
+        history.pushState(null, '', url);
+      }
+      article.replaceWith(next);
+      article = next;
+      document.title = next.dataset.title;
+      const canonical = document.querySelector('link[rel="canonical"]');
+      canonical.href = new URL(url.pathname, canonical.href).href;
+      document.querySelector('meta[property="og:url"]').content = canonical.href;
+      document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]').forEach(meta => meta.content = document.title);
+      document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(meta => meta.content = next.dataset.description);
+      mobileMenu.open = false;
+      window.Prism?.highlightAllUnder(article);
+      updateMenus();
+      article.focus({ preventScroll: true });
+      const target = document.getElementById(url.hash.slice(1));
+      if (target) target.scrollIntoView({ behavior: 'instant' });
+      else window.scrollTo({ top: traversal ? history.state?.guideScroll || 0 : 0, behavior: 'instant' });
+      scheduleChapter();
+    });
+    observer.observe(slot, { childList: true });
+    // Zjax reports HTTP errors through catchAll, but network and parse errors
+    // have no completion callback. Leave a normal browser navigation as recovery.
+    const timeout = setTimeout(fallback, 15000);
+    slot.addEventListener('guideerror', fallback, { once: true });
+    zjax.parse(slot);
+    slot.dispatchEvent(new Event('visit'));
+  }
+
+  if (window.zjax) {
+    zjax.transitions = false;
+    zjax.errors.catchAll = $ => $().dispatchEvent(new Event('guideerror'));
+  }
+  menus.forEach(menu => menu.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || link.target || link.hasAttribute('download')) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === article.dataset.path && url.search === location.search) {
+      visit++;
+      if (link.closest('summary') && !url.hash && !location.hash) {
+        event.preventDefault();
+        const group = link.closest('details');
+        group.open = !group.open;
+      } else if (url.hash) {
+        mobileMenu.open = false;
+      }
+      return;
+    }
+    if (!window.zjax) return;
+    event.preventDefault();
+    navigate(url);
+  }));
+  window.addEventListener('popstate', () => {
+    if (location.pathname !== article.dataset.path && window.zjax) navigate(new URL(location.href), true);
+    else visit++;
+  });
+  mobileMenu.addEventListener('toggle', () => {
+    if (mobileMenu.open) revealCurrentGuide(mobileMenu.querySelector('nav'));
+  });
+  updateMenus();
   window.addEventListener('scroll', scheduleChapter, { passive: true });
-  window.addEventListener('resize', scheduleChapter);
-  window.addEventListener('hashchange', scheduleChapter);
-  window.addEventListener('pageshow', scheduleChapter);
-  window.addEventListener('load', scheduleChapter);
-});
+  for (const event of ['resize', 'hashchange', 'pageshow', 'load']) window.addEventListener(event, scheduleChapter);
+})();

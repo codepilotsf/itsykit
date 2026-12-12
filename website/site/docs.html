@@ -6,8 +6,8 @@ description: Build a small bookshop website with two pages, shared templates, an
   <aside class="docs-sidebar">
     {render /guides-nav}
   </aside>
-  <article class="docs-content">
-    <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <article class="docs-content" tabindex="-1" data-title="{page.title} | {app.site_name}" data-description="{page.description}" data-path="{page.path}">
     <header>
       <h1>Getting Started</h1>
       <p>You can have your first Itsy site running in just a few minutes. Install the command, create a project, and start writing HTML.</p>
@@ -72,6 +72,4 @@ itsy dev</code></pre><p>When prompted, enter <strong>Little Bookshop</strong> as
     <nav class="guide-next" aria-label="Next guide"><a href="/docs/templates">Continue to Pages, layouts and data</a></nav>
   </article>
 </div>
-<script src="/js/prism.js" defer></script>
-<script src="/js/prism-go.js" defer></script>
-<script src="/js/guides.js" defer></script>
+{render /guide-scripts}

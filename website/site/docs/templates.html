@@ -6,8 +6,8 @@ description: Create pages, share markup, and bring JSON data into your HTML.
   <aside class="docs-sidebar">
     {render /guides-nav}
   </aside>
-  <article class="docs-content">
-    <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <article class="docs-content" tabindex="-1" data-title="{page.title} | {app.site_name}" data-description="{page.description}" data-path="{page.path}">
     <header>
       <h1>Pages, layouts and data</h1>
       <p>Create pages, share markup, and bring JSON data into your HTML.</p>
@@ -90,6 +90,4 @@ layout: /shop.layout.html
     <nav class="guide-next" aria-label="Next guide"><a href="/docs/styling">Continue to CSS and icons</a></nav>
   </article>
 </div>
-<script src="/js/prism.js" defer></script>
-<script src="/js/prism-go.js" defer></script>
-<script src="/js/guides.js" defer></script>
+{render /guide-scripts}

@@ -6,8 +6,8 @@ description: Publish your site to an Ubuntu server with automatic HTTPS.
   <aside class="docs-sidebar">
     {render /guides-nav}
   </aside>
-  <article class="docs-content">
-    <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <article class="docs-content" tabindex="-1" data-title="{page.title} | {app.site_name}" data-description="{page.description}" data-path="{page.path}">
     <header>
       <h1>Server setup and deployment</h1>
       <p>Publish your site to an Ubuntu server with automatic HTTPS.</p>
@@ -61,6 +61,4 @@ itsy deploy</code></pre><p>The first deployment asks for the server, domain, and
     <nav class="guide-next" aria-label="Next guide"><a href="/docs/email">Continue to Email and contact forms</a></nav>
   </article>
 </div>
-<script src="/js/prism.js" defer></script>
-<script src="/js/prism-go.js" defer></script>
-<script src="/js/guides.js" defer></script>
+{render /guide-scripts}

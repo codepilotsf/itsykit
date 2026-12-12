@@ -6,8 +6,8 @@ description: Start with Prewind or use your own CSS. Add built-in Lucide icons d
   <aside class="docs-sidebar">
     {render /guides-nav}
   </aside>
-  <article class="docs-content">
-    <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <article class="docs-content" tabindex="-1" data-title="{page.title} | {app.site_name}" data-description="{page.description}" data-path="{page.path}">
     <header>
       <h1>CSS and icons</h1>
       <p>Start with Prewind or use your own CSS. Add built-in Lucide icons directly in your HTML.</p>
@@ -78,6 +78,4 @@ h1 &#123;
     <nav class="guide-next" aria-label="Next guide"><a href="/docs/development">Continue to Local development</a></nav>
   </article>
 </div>
-<script src="/js/prism.js" defer></script>
-<script src="/js/prism-go.js" defer></script>
-<script src="/js/guides.js" defer></script>
+{render /guide-scripts}

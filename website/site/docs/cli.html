@@ -6,8 +6,8 @@ description: Commands and options for creating, developing, deploying, and manag
   <aside class="docs-sidebar">
     {render /guides-nav}
   </aside>
-  <article class="docs-content">
-    <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <article class="docs-content" tabindex="-1" data-title="{page.title} | {app.site_name}" data-description="{page.description}" data-path="{page.path}">
     <header>
       <h1>CLI reference</h1>
       <p>Commands and options for creating, developing, deploying, and managing Itsy sites.</p>
@@ -161,6 +161,4 @@ itsy backup ../bookshop.itsy-backup</code></pre>
     <nav class="guide-next" aria-label="Next guide"><a href="/docs/release-notes">Continue to Release notes</a></nav>
   </article>
 </div>
-<script src="/js/prism.js" defer></script>
-<script src="/js/prism-go.js" defer></script>
-<script src="/js/guides.js" defer></script>
+{render /guide-scripts}

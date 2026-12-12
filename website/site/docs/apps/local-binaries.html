@@ -6,8 +6,8 @@ description: Build a native app that reads a request from stdin, validates a for
   <aside class="docs-sidebar">
     {render /guides-nav}
   </aside>
-  <article class="docs-content">
-    <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <details class="docs-mobile"><summary>Guides</summary>{render /guides-nav}</details>
+  <article class="docs-content" tabindex="-1" data-title="{page.title} | {app.site_name}" data-description="{page.description}" data-path="{page.path}">
     <header>
       <h1>Local binary apps</h1>
       <p>Build a native app that reads a request from stdin, validates a form, and returns JSON for Itsy to render.</p>
@@ -139,6 +139,4 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o itsy/apps/greet/greet-linux-am
     <nav class="guide-next" aria-label="Next guide"><a href="/docs/apps/json-api-services">Continue to JSON API services</a></nav>
   </article>
 </div>
-<script src="/js/prism.js" defer></script>
-<script src="/js/prism-go.js" defer></script>
-<script src="/js/guides.js" defer></script>
+{render /guide-scripts}
