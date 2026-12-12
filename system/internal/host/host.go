@@ -114,7 +114,7 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 	}
 	robotsWarnings := map[string]string{}
 	handlers := map[string]http.Handler{}
-	downloadHandlers := map[string]*downloads{}
+	downloadHandlers := map[string]http.Handler{}
 	downloadRoots := map[string]string{}
 	downloadStores := map[string]*downloads{}
 	for hostname, directory := range config.Downloads {
@@ -133,6 +133,7 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 	// Aliases share one immutable snapshot. Different content paths for the same
 	// release would make deployment preservation depend on map iteration order.
 	byRoot := map[string]http.Handler{}
+	byRootDownloads := map[string]http.Handler{}
 	var appSites []*site.Server
 	contentPaths := map[string]string{}
 	siteEnvs := map[string]string{}
@@ -186,6 +187,9 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 				return config, nil, fmt.Errorf("aliases for site %s must use the same environment", root)
 			}
 			handlers[host] = handler
+			if store := downloadHandlers[host]; store != nil {
+				downloadHandlers[host] = byRootDownloads[key]
+			}
 			continue
 		}
 		var content *snips.Store
@@ -236,6 +240,11 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 			}))
 		}
 		byRoot[key] = handlers[host]
+		if store := downloadHandlers[host]; store != nil {
+			wrapped := public.RequireBasicAuth(store)
+			downloadHandlers[host] = wrapped
+			byRootDownloads[key] = wrapped
+		}
 		contentPaths[key] = contentPath
 		siteEnvs[key] = siteEnv
 	}

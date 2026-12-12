@@ -259,3 +259,20 @@ func TestStatusDifferencesWithAndWithoutBaseline(t *testing.T) {
 		})
 	}
 }
+
+func TestStatusCheckURLsSkipsRedirectSources(t *testing.T) {
+	s := DeploySettings{
+		Domain: "itsykit.dev,itsyweb.dev",
+		HTTPS:  true,
+		DomainRedirects: map[string]string{
+			"itsyweb.dev": "itsykit.dev",
+		},
+	}
+	got := statusCheckURLs(s)
+	if len(got) != 1 || got[0] != "https://itsykit.dev" {
+		t.Fatalf("expected only canonical URL, got %v", got)
+	}
+	if display := statusURL(s); display != "https://itsykit.dev, https://itsyweb.dev" {
+		t.Fatalf("display URLs should retain all domains, got %q", display)
+	}
+}

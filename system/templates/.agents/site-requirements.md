@@ -89,8 +89,8 @@ synchronization; `itsy pull` retrieves Blog posts and cover photos only.
 
 ## Optional Blog
 
-Enable `apps.blog.mount`, use private `_index.html`/`_post.html` templates under
-that mount and keep private admin templates. Read `itsy/skills/add-blog/SKILL.md`.
+Enable `apps.blog.path`, use private `_index.html`/`_post.html` templates under
+that path and keep private admin templates. Read `itsy/skills/add-blog/SKILL.md`.
 Posts and cover photos live only in `itsy/snips.json` (`blog` and `media`). Keep
 stable IDs and exact saved metadata. Pull before editing live records locally;
 normal deploy preserves live content, `--with-content` explicitly synchronizes it.
