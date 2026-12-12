@@ -242,11 +242,11 @@
       "chapters": [
         {
           "id": "apps",
-          "title": "How apps fit"
+          "title": "What happens when someone submits a form?"
         },
         {
           "id": "app-requests",
-          "title": "Requests and template data"
+          "title": "Follow a name from the form to the page"
         },
         {
           "id": "custom-app-sessions",
