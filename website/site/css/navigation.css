@@ -1,4 +1,4 @@
-/* Use the same crossfade for full-page navigation and completed guide swaps. */
+/* Fade the old text out before showing the next page or guide. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 
@@ -6,12 +6,24 @@
   html.guide-transition { view-transition-name:none; }
   html.guide-transition .docs-shell > .docs-content { view-transition-name:guide-article; }
 
-  ::view-transition-group(guide-article), ::view-transition-group(root) { animation-duration: 180ms; }
-  ::view-transition-old(guide-article), ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-  ::view-transition-new(guide-article), ::view-transition-new(root) {
-    animation: itsy-page-in 180ms ease-out both;
+  ::view-transition-group(guide-article), ::view-transition-group(root) {
+    --fade-out: 80ms;
+    --fade-in: 100ms;
+    animation-duration: calc(var(--fade-out) + var(--fade-in));
+  }
+  ::view-transition-old(guide-article), ::view-transition-old(root) {
+    animation: itsy-page-out var(--fade-out) ease-in both;
     mix-blend-mode: normal;
   }
+  ::view-transition-new(guide-article), ::view-transition-new(root) {
+    animation: itsy-page-in var(--fade-in) ease-out var(--fade-out) both;
+    mix-blend-mode: normal;
+  }
+}
+
+@keyframes itsy-page-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes itsy-page-in {
