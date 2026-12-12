@@ -3,6 +3,7 @@
   const menus = [...shell.querySelectorAll('[data-guide-navigation]')];
   const mobileMenu = shell.querySelector('.docs-mobile');
   let article = shell.querySelector('.docs-content');
+  let articleSearch = location.search;
   let chapters = [];
   let visit = 0;
   let activeTransition;
@@ -117,6 +118,11 @@
     });
   }
 
+  function pushGuideUrl(url) {
+    history.replaceState({ ...history.state, guideScroll: scrollY }, '');
+    history.pushState(null, '', url);
+  }
+
   // Zjax fetches the full guide and extracts its article. Give each visit its
   // own swap target so a slower response cannot overwrite a newer selection.
   function navigate(url, traversal = false) {
@@ -141,12 +147,10 @@
     function showGuide(next) {
       if (id !== visit) return;
 
-      if (!traversal) {
-        history.replaceState({ ...history.state, guideScroll: scrollY }, '');
-        history.pushState(null, '', url);
-      }
+      if (!traversal) pushGuideUrl(url);
       article.replaceWith(next);
       article = next;
+      articleSearch = url.search;
       document.title = next.dataset.title;
       const canonical = document.querySelector('link[rel="canonical"]');
       canonical.href = new URL(url.pathname, canonical.href).href;
@@ -193,28 +197,34 @@
     zjax.transitions = false;
     zjax.errors.catchAll = $ => $().dispatchEvent(new Event('guideerror'));
   }
-  menus.forEach(menu => menu.addEventListener('click', event => {
-    const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || link.target || link.hasAttribute('download')) return;
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!(link instanceof HTMLAnchorElement) || (link.target && link.target.toLowerCase() !== '_self') || link.hasAttribute('download')) return;
+    if (link.origin !== location.origin || (link.pathname !== '/docs' && !link.pathname.startsWith('/docs/'))) return;
     const url = new URL(link.href);
-    if (url.origin !== location.origin) return;
-    if (url.pathname === article.dataset.path && url.search === location.search) {
+    if (url.pathname === article.dataset.path && url.search === articleSearch) {
       visit++;
-      if (link.closest('summary') && !url.hash && !location.hash) {
+      const summary = link.closest('[data-guide-navigation] .guide-section > summary');
+      if (summary && !url.hash && !location.hash) {
         event.preventDefault();
-        const group = link.closest('details');
-        togglePanel(group);
-      } else if (url.hash) {
-        setExpanded(mobileMenu, false);
+        togglePanel(summary.parentElement);
+        return;
       }
+      setExpanded(mobileMenu, false);
+      if (url.href.includes('#')) return;
+      event.preventDefault();
+      if (url.href !== location.href) pushGuideUrl(url);
+      article.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
     if (!window.zjax) return;
     event.preventDefault();
     navigate(url);
-  }));
+  });
   window.addEventListener('popstate', () => {
-    if (location.pathname !== article.dataset.path && window.zjax) navigate(new URL(location.href), true);
+    if ((location.pathname !== article.dataset.path || location.search !== articleSearch) && window.zjax) navigate(new URL(location.href), true);
     else visit++;
   });
   shell.addEventListener('click', event => {
