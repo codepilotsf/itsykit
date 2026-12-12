@@ -153,6 +153,7 @@
   });
   results.addEventListener('click', event => {
     if (!event.target.closest('a') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    input.value = '';
     close();
     if (search.contains(document.activeElement)) document.activeElement.blur();
   });
