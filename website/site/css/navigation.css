@@ -2,9 +2,13 @@
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 
-  ::view-transition-group(root) { animation-duration: 180ms; }
-  ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-  ::view-transition-new(root) {
+  /* Keep the live accordion outside the snapshots during an in-page guide visit. */
+  html.guide-transition { view-transition-name:none; }
+  html.guide-transition .docs-shell > .docs-content { view-transition-name:guide-article; }
+
+  ::view-transition-group(guide-article), ::view-transition-group(root) { animation-duration: 180ms; }
+  ::view-transition-old(guide-article), ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(guide-article), ::view-transition-new(root) {
     animation: itsy-page-in 180ms ease-out both;
     mix-blend-mode: normal;
   }

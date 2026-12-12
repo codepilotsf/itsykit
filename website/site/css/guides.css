@@ -8,7 +8,7 @@
   .guide-section > summary > a > svg { flex-shrink:0; color:var(--dark); }
   .guide-section > summary > a:hover { background:var(--lighter); color:var(--black); }
   .guide-section[open] > summary > a { font-weight:600; color:var(--black); }
-  .guide-section[open] > summary > a > svg { transform:scaleY(-1); }
+  .guide-section[open]:not([data-folding="closed"]) > summary > a > svg { transform:scaleY(-1); }
   .guide-section[data-current] > summary > a { color:var(--black); background:var(--accent); }
   .guide-section[data-current] > summary > a > svg { color:var(--black); }
   .guide-chapters { display:flex; flex-direction:column; gap:2px; padding:8px 10px 16px 22px; }
@@ -66,17 +66,12 @@
     .docs-mobile .guides-nav { margin-top:var(--space-sm); max-height:65dvh; overflow:auto; overscroll-behavior:contain; }
     .guide-chapters a { display:flex; align-items:center; min-height:44px; }
   }
+  [data-folding] { overflow:clip; box-sizing:border-box; }
   @media (prefers-reduced-motion:no-preference) {
     .guides-nav[data-ready] .guide-section > summary > a { transition:background-color 160ms ease,color 160ms ease; }
     .docs-shell { --acc-duration:250ms; --acc-ease:cubic-bezier(.22,1,.36,1); }
     .guides-nav[data-ready] .guide-section > summary > a > svg { transition:transform var(--acc-duration) var(--acc-ease); }
     .guide-section > summary svg path { vector-effect:non-scaling-stroke; }
-    @supports (interpolate-size:allow-keywords) {
-      :is(.guide-section,.docs-mobile)::details-content { interpolate-size:allow-keywords; block-size:0; overflow:clip; opacity:0; filter:blur(2px); }
-      .guides-nav[data-ready] .guide-section::details-content, .docs-mobile:has(.guides-nav[data-ready])::details-content {
-        transition:block-size var(--acc-duration) var(--acc-ease), opacity var(--acc-duration) var(--acc-ease), filter var(--acc-duration) var(--acc-ease), content-visibility var(--acc-duration) allow-discrete;
-      }
-      :is(.guide-section,.docs-mobile)[open]::details-content { block-size:auto; opacity:1; filter:blur(0); }
-    }
+
   }
 }
