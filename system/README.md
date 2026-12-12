@@ -32,17 +32,17 @@ The parent [README](../README.md) describes the repository layout and GitHub rem
 
 ## Install
 
-ItsyKit 0.23.1 is the current release. See
-[release verification](docs/agents/release-0231-verification.md) for publication
-and native Mac/Linux checks.
+ItsyKit 0.24.0 is the current release. See
+[CHANGELOG.md](CHANGELOG.md) for release notes.
 
-ItsyKit 0.23.1 supports Apple Silicon macOS and x86-64 Linux CLIs. Local deployment,
+ItsyKit 0.24.0 supports Apple Silicon macOS and x86-64 Linux CLIs. Local deployment,
 setup and installer packaging respect `TMPDIR`, with private scratch directories
-and actionable storage diagnostics. This version uses deployment protocol 30. CLI updates
-and server updates are separate operations. App wire protocol
-remains 2. The Mac binary is ad-hoc signed, not notarized; clean-Mac and real-email
-acceptance remain unverified. Both CLIs bundle x86-64 and cross-compiled ARM64
-Linux servers; native ARM64 server testing is recorded separately.
+and actionable storage diagnostics. This version uses deployment protocol 30
+(`ITSY_DEPLOY=30`) and App Protocol 3 (`/_itsy/handshake`, one-shot local
+binaries, external HTTP services, `path`/`source` app configuration, and
+per-environment `basic_auth`). CLI updates and server updates are separate
+operations. Both CLIs bundle x86-64 and cross-compiled ARM64 Linux servers;
+native ARM64 server testing is recorded separately.
 
 Install the public test release for Apple Silicon Mac or x86-64 Linux:
 

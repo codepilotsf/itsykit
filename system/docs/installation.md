@@ -1,5 +1,25 @@
 # Installation and updates
 
+## ItsyKit 0.24.0
+
+ItsyKit 0.24.0 advances the App Protocol to version 3 (one-shot `stdin`/`stdout`
+JSON local binaries, external HTTP/HTTPS service apps with
+`ITSY_APP_TOKEN_<UPPERCASE_NAME>`, and `path`/`source` app configuration with
+per-environment maps), adds optional per-environment `basic_auth` in
+`itsy.config.json`, fixes `itsy status` checks for `domain_redirects` sources,
+and completes ItsyKit naming across `/etc/itsy`, `/var/lib/itsy`,
+`/usr/local/bin/itsy-server`, `itsy.service`, `itsy.socket`, and `ITSY_DEPLOY=30`.
+
+Canonical releases are hosted at `https://itsykit.dev/releases/` with `itsy-*`
+artifacts. Install with:
+
+```sh
+curl -fsSL https://itsykit.dev/install.sh | bash
+```
+
+The installer places `itsy` in `~/.local/bin` (or `ITSY_INSTALL_DIR`). Update an
+existing CLI with `itsy update` and a remote server with `itsy update-server`.
+
 ## ItsyKit 0.23.0
 
 ItsyKit 0.23.0 bundles Prewind 1.3.1 locally in `site/css/prewind-1.3.1.css`

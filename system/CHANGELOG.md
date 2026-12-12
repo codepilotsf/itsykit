@@ -6,6 +6,8 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## Unreleased
 
+## 0.24.0 - 2026-12-12
+
 - Advance ItsyKit App Protocol to version 3 with `itsy` wire identifiers
   (`/_itsy/handshake`, `X-Itsy-Session`, `__Host-itsy-session-<app>`,
   `__Host-itsy-flash-<app>`).
@@ -29,14 +31,17 @@ During 0.x development, interfaces may change without backward compatibility.
   (`basic_auth.<env>.username` and `basic_auth.<env>.password`), resolved with
   the same active environment as app sources (`"dev"` in `itsy dev`;
   `deploy.branches.<branch>.env` defaulting to `"production"` on deployed
-  servers). Gates pages, assets, mounted apps, and `/admin` while leaving
-  `/_itsy/health` and ACME challenges accessible.
+  servers). Gates pages, assets, mounted apps, `/releases/*`, and `/admin`
+  while leaving `/_itsy/health` and ACME challenges accessible.
 
 - Complete the transition to ItsyKit naming across the CLI, server, systemd
   units (`/usr/local/bin/itsy-server`, `/etc/itsy`, `/var/lib/itsy`,
   `itsy.service`, `itsy.socket`, `itsy` account), protocol (`ITSY_DEPLOY=30`),
   headers, cookies, environment variables (`ITSY_EMAIL_FROM`, `ITSY_EMAIL_NAME`,
   `ITSY_INSTALL_DIR`), health/reload/preview endpoints, installer, and docs.
+
+- Fix `itsy status` reachability probes to skip `domain_redirects` source
+  hostnames that intentionally return HTTP 308 redirects.
 
 ## 0.23.1 - 2026-12-05
 
