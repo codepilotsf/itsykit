@@ -93,10 +93,7 @@
       observer.disconnect();
       slot.remove();
     }
-    const observer = new MutationObserver(() => {
-      const next = slot.firstElementChild;
-      if (!next || next.dataset.path !== url.pathname) return fallback();
-      cleanup();
+    function showGuide(next) {
       if (id !== visit) return;
 
       if (!traversal) {
@@ -119,6 +116,17 @@
       if (target) target.scrollIntoView({ behavior: 'instant' });
       else window.scrollTo({ top: traversal ? history.state?.guideScroll || 0 : 0, behavior: 'instant' });
       scheduleChapter();
+    }
+    const observer = new MutationObserver(() => {
+      const next = slot.firstElementChild;
+      if (!next || next.dataset.path !== url.pathname) return fallback();
+      cleanup();
+      if (id !== visit) return;
+      if (document.startViewTransition && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        document.startViewTransition(() => showGuide(next));
+      } else {
+        showGuide(next);
+      }
     });
     observer.observe(slot, { childList: true });
     // Zjax reports HTTP errors through catchAll, but network and parse errors
@@ -130,6 +138,7 @@
   }
 
   if (window.zjax) {
+    // The visible swap owns the transition. The Zjax target is a hidden staging slot.
     zjax.transitions = false;
     zjax.errors.catchAll = $ => $().dispatchEvent(new Event('guideerror'));
   }
