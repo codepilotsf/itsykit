@@ -125,7 +125,7 @@
 
   // Zjax fetches the full guide and extracts its article. Give each visit its
   // own swap target so a slower response cannot overwrite a newer selection.
-  function navigate(url, traversal = false) {
+  function navigate(url, { traversal = false, focusArticle = true } = {}) {
     const id = ++visit;
     const slot = document.createElement('div');
     slot.hidden = true;
@@ -160,7 +160,7 @@
       setExpanded(mobileMenu, false);
       window.Prism?.highlightAllUnder(article);
       updateMenus();
-      article.focus({ preventScroll: true });
+      if (focusArticle) article.focus({ preventScroll: true });
       const target = document.getElementById(url.hash.slice(1));
       if (target) target.scrollIntoView({ behavior: 'instant' });
       else window.scrollTo({ top: traversal ? history.state?.guideScroll || 0 : 0, behavior: 'instant' });
@@ -203,6 +203,7 @@
     if (!(link instanceof HTMLAnchorElement) || (link.target && link.target.toLowerCase() !== '_self') || link.hasAttribute('download')) return;
     if (link.origin !== location.origin || (link.pathname !== '/docs' && !link.pathname.startsWith('/docs/'))) return;
     const url = new URL(link.href);
+    const focusArticle = !link.closest('#docs-results');
     if (url.pathname === article.dataset.path && url.search === articleSearch) {
       visit++;
       const summary = link.closest('[data-guide-navigation] .guide-section > summary');
@@ -215,16 +216,16 @@
       if (url.href.includes('#')) return;
       event.preventDefault();
       if (url.href !== location.href) pushGuideUrl(url);
-      article.focus({ preventScroll: true });
+      if (focusArticle) article.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
     if (!window.zjax) return;
     event.preventDefault();
-    navigate(url);
+    navigate(url, { focusArticle });
   });
   window.addEventListener('popstate', () => {
-    if ((location.pathname !== article.dataset.path || location.search !== articleSearch) && window.zjax) navigate(new URL(location.href), true);
+    if ((location.pathname !== article.dataset.path || location.search !== articleSearch) && window.zjax) navigate(new URL(location.href), { traversal: true });
     else visit++;
   });
   shell.addEventListener('click', event => {

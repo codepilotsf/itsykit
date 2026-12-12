@@ -126,6 +126,11 @@
     select(shown.length ? 0 : -1);
   }
 
+  search.querySelector('.docs-search-clear').addEventListener('click', () => {
+    input.value = '';
+    input.focus();
+    close();
+  });
   input.addEventListener('input', update);
   input.addEventListener('focus', update);
   input.addEventListener('click', () => {
@@ -147,7 +152,9 @@
     }
   });
   results.addEventListener('click', event => {
-    if (event.target.closest('a') && !event.metaKey && !event.ctrlKey && !event.shiftKey) close();
+    if (!event.target.closest('a') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    close();
+    if (search.contains(document.activeElement)) document.activeElement.blur();
   });
   search.addEventListener('focusout', event => {
     if (!search.contains(event.relatedTarget)) close();
