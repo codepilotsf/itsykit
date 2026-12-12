@@ -1,16 +1,22 @@
 <!-- itsy
 title: Release notes
-description: Changes in the published releases, newest first.
+description: Version history for the Itsy server and CLI.
 -->
 <div class="docs-shell container">
   {render /docs-navigation}
   <article class="docs-content" tabindex="-1" data-title="{page.title} | {app.site_name}" data-description="{page.description}" data-path="{page.path}">
-    <header>
+    <header id="release-notes">
       <h1>Release notes</h1>
-      <p>Changes in the published releases, newest first.</p>
+      <p>Version history for the Itsy server and CLI.</p>
     </header>
 
-<section id="release-notes">
+<section id="version-025">
+  <h2>0.25.0 server · December 12, 2026</h2>
+  <p>The server running itsykit.dev now adds a hidden CSRF field to HTML forms that post to an Itsy app on the same origin. Existing forms that include <code>&#123;csrf&#125;</code> still work and receive just one field. See <a href="/docs/apps#form-protection">how Itsy protects form submissions</a>.</p>
+  <p>The <a href="/docs/installation">public CLI download</a> is still 0.24.0. Keep <code>&#123;csrf&#125;</code> in your forms while your local CLI or deployed server runs 0.24.0 or earlier.</p>
+</section>
+
+<section id="version-024">
   <h2>0.24.0 · December 12, 2026</h2>
 <p>Advances the ItsyKit App Protocol to version 3: local apps (including bundled Contact and custom packages under <code>itsy/apps/</code>) now run as local binary apps exchanging JSON over <code>stdin</code>/<code>stdout</code> with zero idle processes or ports, and external HTTP/HTTPS service apps are supported with bearer tokens (<code>ITSY_APP_TOKEN_&lt;UPPERCASE_NAME&gt;</code>) and <code>GET /_itsy/handshake</code>.</p>
 <p>Renames app configuration <code>mount</code> to <code>path</code>, adds single-key <code>source</code> configuration (supporting local package names, HTTP/HTTPS origins, or per-environment maps), and adds optional per-environment HTTP Basic Auth via top-level <code>basic_auth</code> in <code>itsy.config.json</code>.</p>

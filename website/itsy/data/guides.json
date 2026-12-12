@@ -402,7 +402,11 @@
       "first": false,
       "chapters": [
         {
-          "id": "release-notes",
+          "id": "version-025",
+          "title": "0.25.0 server"
+        },
+        {
+          "id": "version-024",
           "title": "0.24.0"
         },
         {
