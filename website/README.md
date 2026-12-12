@@ -87,7 +87,9 @@ publishes committed CSS and preserves live Blog posts and cover photos.
 
 `site/docs.html` is Getting Started at `/docs`. Other guides live in `site/docs/`.
 `itsy/data/guides.json` defines the reading order and chapter links for the shared
-accordion in `site/_guides-nav.html`. Each guide ends with one link to the next;
+accordion in `site/_guides-nav.html`. After changing guide content or headings, run `python3 scripts/index-docs.py` from
+`website/` and commit the refreshed `site/docs-search.json` alongside the edit.
+Each guide ends with one link to the next;
 the last returns to Getting Started. Keep those links and chapter IDs aligned.
 `site/js/guides.js` opens the current guide and marks the current chapter.
 
