@@ -4,6 +4,9 @@
   const panel = search.querySelector('.docs-search-panel');
   const status = panel.querySelector('[role="status"]');
   const results = panel.querySelector('[role="listbox"]');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const closeMs = parseFloat(getComputedStyle(panel).getPropertyValue('--dropdown-close-dur'));
+  let closeTimer;
   let indexRequest;
   let selected = -1;
 
@@ -47,10 +50,32 @@
     }
   }
 
+  function open() {
+    if (!panel.inert) return;
+    clearTimeout(closeTimer);
+    if (panel.hidden) {
+      panel.hidden = false;
+      // Establish the initial scale before transitioning from display: none.
+      void panel.offsetWidth;
+    }
+    panel.classList.remove('is-closing');
+    panel.classList.add('is-open');
+    panel.inert = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
   function close() {
-    panel.hidden = true;
+    if (panel.inert) return;
+    panel.inert = true;
     input.setAttribute('aria-expanded', 'false');
     select(-1);
+    panel.classList.replace('is-open', 'is-closing');
+    function finishClose() {
+      panel.hidden = true;
+      panel.classList.remove('is-closing');
+    }
+    if (reducedMotion.matches) finishClose();
+    else closeTimer = setTimeout(finishClose, closeMs);
   }
 
   function score(entry, query, words) {
@@ -66,8 +91,7 @@
     if (!query) return close();
     select(-1);
     results.replaceChildren();
-    panel.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
+    open();
     status.textContent = 'Searching…';
     let entries;
     try {
@@ -76,7 +100,7 @@
       status.textContent = 'Search couldn’t load. Press Enter to retry.';
       return;
     }
-    if (panel.hidden || input.value.trim().toLowerCase() !== query) return;
+    if (panel.inert || input.value.trim().toLowerCase() !== query) return;
     const words = query.split(/\s+/);
     const matches = entries.map(entry => ({ entry, score: score(entry, query, words) }))
       .filter(match => match.score > 0).sort((a, b) => b.score - a.score);
@@ -105,10 +129,10 @@
   input.addEventListener('input', update);
   input.addEventListener('focus', update);
   input.addEventListener('click', () => {
-    if (panel.hidden && input.value) update();
+    if (panel.inert && input.value) update();
   });
   input.addEventListener('keydown', event => {
-    if (event.isComposing || panel.hidden) return;
+    if (event.isComposing || panel.inert) return;
     const count = results.children.length;
     if (count && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault();
@@ -135,7 +159,7 @@
     if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       if (document.activeElement !== input) input.focus();
-      else if (panel.hidden && input.value) update();
+      else if (panel.inert && input.value) update();
       input.select();
     }
   });
