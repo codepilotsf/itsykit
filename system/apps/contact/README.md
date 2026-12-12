@@ -44,7 +44,6 @@ inbox delivery. Local tests/previews do not establish real delivery acceptance.
 
 ```html
 <form method="post" action="/contact">
-  {csrf}
   {#if contact.error}<p role="alert">{contact.error}</p>{/if}
   <label>Name <input name="name" required maxlength="100"
     value="{contact.data.name}" aria-describedby="name-feedback"></label>
@@ -61,8 +60,7 @@ inbox delivery. Local tests/previews do not establish real delivery acceptance.
 </form>
 ```
 
-`{csrf}` writes the whole hidden `_csrf` input. ItsyKit does not scan forms or
-inject it automatically. It checks the visitor cookie, token and exact Origin
+ItsyKit adds the hidden `_csrf` input when rendering a form that posts to Contact. It checks the visitor cookie, token and exact Origin
 before invoking Contact, then removes `_csrf` from the JSON. Tokens expire after
 24 hours or a full ItsyKit restart; reload an expired form. Template reloads
 keep tokens valid. Admin forms have their own unchanged protection.

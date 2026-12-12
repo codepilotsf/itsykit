@@ -6,6 +6,8 @@ During 0.x development, interfaces may change without backward compatibility.
 
 ## Unreleased
 
+- Automatically protect ordinary HTML POST forms targeting an Itsy app. Existing templates can keep `{csrf}`.
+
 - Add a local binary app walkthrough and bundle the `add-local-binary-app` skill in new sites.
 
 ## 0.24.0 - 2026-12-12

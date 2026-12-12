@@ -99,7 +99,7 @@ discard legal pages, accessibility text, downloads or form destinations.
   with `itsy status` before treating the route map as complete.
 - `site/main.layout.html` wraps pages through `{slot}`. Keep header/footer inline
   unless reuse justifies a partial. Public layouts need only an ordinary `/admin`
-  link. Keep private admin CSRF forms and public Contact `{csrf}`.
+  link. Keep private admin CSRF controls and the public Contact form’s POST destination.
 - Site-wide public values use `{app.*}` in `itsy.config.json`; developer-managed
   lists use `itsy/data/*.json` read as `data.*`. Credentials belong in ignored
   `.env`.

@@ -133,6 +133,7 @@ media and icon caches are included. No directory traversal or symlink fallback.
 
 Contact and custom apps retain `appapi`, `appruntime`, `appmanager` and private
 capability delivery. Never forward browser cookies/Authorization as service credentials.
+Public page rendering adds hidden visitor fields after resolving form destinations against configured app routes. Admin forms use separate CSRF controls.
 Anonymous visitor CSRF and app-owned sessions (`X-Itsy-Session`, `__Host-itsy-session-<app>`)
 remain separate from admin sessions. Custom apps configure `path` and `source`
 (a local package name, an HTTP/HTTPS origin, or a per-environment map resolved

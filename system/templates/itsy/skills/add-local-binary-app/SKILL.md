@@ -27,8 +27,8 @@ package at `/delivery` and exposes its results under `delivery`.
    ```
 3. Merge `{"path":"/delivery","source":"routes"}` into `apps.delivery` in
    `itsy.config.json`. Create `site/delivery/index.html` and a page for each GET
-   route. Use a URL-encoded form with `method="post" action="/delivery"` and
-   `{csrf}`. Display escaped values such as `{delivery.data.message}` and
+   route. Use a URL-encoded form with `method="post" action="/delivery"`. Itsy inserts its hidden field automatically.
+   On 0.24.0 or earlier, include `{csrf}` inside the form. Display escaped values such as `{delivery.data.message}` and
    `{delivery.invalid.zip}`.
 
 ## Implement the executable

@@ -3,15 +3,15 @@ package site
 import (
 	"bytes"
 	"fmt"
-	"html/template"
 	"io"
-	"net/http"
 	"strings"
 
 	"golang.org/x/net/html"
 )
 
-const csrfAction = `[[NW csrfField $ NW]]`
+// Older templates may still contain {csrf}. A template comment consumes it;
+// the public renderer supplies the field after the form destination is known.
+const csrfAction = `[[NW/* csrf */NW]]`
 
 // Check the expanded source, including partials, before handing it to Go's
 // contextual escaper. Returning trusted markup is allowed only as HTML content.
@@ -49,7 +49,6 @@ func checkCSRFContexts(source string) error {
 }
 
 type renderInputs struct {
-	csrf    func() (string, error)
 	appName string
 	appData map[string]any
 }
@@ -66,39 +65,3 @@ func (b *appRenderBuffer) Write(data []byte) (int, error) {
 }
 
 func (b *appRenderBuffer) WriteString(value string) (int, error) { return b.Write([]byte(value)) }
-
-func csrfField(data map[string]any) (template.HTML, error) {
-	inputs, _ := data["__request"].(*renderInputs)
-	// Read-only validation and non-public renderers have no visitor context.
-	if inputs == nil || inputs.csrf == nil {
-		return "", nil
-	}
-	token, err := inputs.csrf()
-	if err != nil {
-		return "", err
-	}
-	return template.HTML(`<input type="hidden" name="_csrf" value="` + template.HTMLEscapeString(token) + `">`), nil
-}
-
-// One lazy token per render, even if multiple forms use the directive.
-func (s *Server) formRender(r *http.Request) (*renderInputs, func(http.ResponseWriter)) {
-	var used bool
-	var token string
-	var cookie *http.Cookie
-	var err error
-	inputs := &renderInputs{csrf: func() (string, error) {
-		if !used {
-			used = true
-			token, cookie, err = s.forms.Token(r)
-		}
-		return token, err
-	}}
-	return inputs, func(w http.ResponseWriter) {
-		if used && err == nil {
-			w.Header().Set("Cache-Control", "private, no-store")
-			if cookie != nil {
-				http.SetCookie(w, cookie)
-			}
-		}
-	}
-}

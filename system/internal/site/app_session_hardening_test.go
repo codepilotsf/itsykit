@@ -73,7 +73,7 @@ func TestBrowserCannotInjectAppMetadata(t *testing.T) {
 // TestInvalidRedirectNeverCommits proves an app response with a bad destination
 // fails closed and changes no cookie.
 func TestInvalidRedirectNeverCommits(t *testing.T) {
-	root := fixture(t)
+	root := contactFormSite(t, "/s")
 	put(t, root, "s/index.html", `<form method="post" action="/s">{csrf}</form>`)
 	p := mustLoad(t, root)
 	s := NewProductionServer(p, nil)
@@ -104,7 +104,7 @@ func TestInvalidRedirectNeverCommits(t *testing.T) {
 // TestInvalidEnvelopeNeverCommits proves an envelope with an unknown key is a
 // service failure that changes no cookie, even when it also carries a session.
 func TestInvalidEnvelopeNeverCommits(t *testing.T) {
-	root := fixture(t)
+	root := contactFormSite(t, "/s")
 	put(t, root, "s/index.html", `<form method="post" action="/s">{csrf}</form>`)
 	p := mustLoad(t, root)
 	s := NewProductionServer(p, nil)

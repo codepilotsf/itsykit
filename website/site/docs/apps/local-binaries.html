@@ -120,9 +120,8 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o itsy/apps/routes/routes-linux-
     "delivery": &#123;"path": "/delivery", "source": "routes"&#125;
   &#125;
 &#125;</code></pre>
-<p>Create <code>site/delivery/index.html</code> with this form. The <a href="/docs/apps#form-protection"><code>&#123;csrf&#125;</code> instruction</a> adds the hidden field Itsy checks before calling the app.</p>
+<p>Create <code>site/delivery/index.html</code> with this form. Itsy handles <a href="/docs/apps#form-protection">form protection</a> when it renders the page.</p>
 <pre tabindex="0" aria-label="site/delivery/index.html"><code class="language-markup">&lt;form method="post" action="/delivery"&gt;
-  &#123;csrf&#125;
   &lt;label for="zip"&gt;Delivery ZIP code&lt;/label&gt;
   &lt;input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code"
          aria-describedby="zip-error"&gt;

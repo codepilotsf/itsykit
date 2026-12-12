@@ -125,12 +125,10 @@ inbox delivery.
 
 ## The Contact form and templates
 
-The form is ordinary HTML. ItsyKit does not scan forms or inject hidden fields, so
-include `{csrf}` yourself:
+Use an ordinary HTML form that posts to the configured Contact path:
 
 ```html
 <form method="post" action="/contact">
-  {csrf}
   {#if contact.error}<p role="alert">{contact.error}</p>{/if}
   <label>Name <input name="name" required maxlength="100"
     value="{contact.data.name}" aria-describedby="name-feedback"></label>
@@ -147,7 +145,7 @@ include `{csrf}` yourself:
 </form>
 ```
 
-`{csrf}` renders the complete hidden `_csrf` input. ItsyKit checks the visitor
+ItsyKit inserts the hidden `_csrf` input when it renders an HTML form that posts to a configured app. GET forms and forms with an external submission destination do not receive a token. ItsyKit checks the visitor
 cookie, the token and the exact Origin before forwarding, then removes `_csrf`
 from the JSON. Tokens expire after 24 hours or a full ItsyKit restart; reload an
 expired form. Template reloads keep tokens valid. Admin forms keep their own

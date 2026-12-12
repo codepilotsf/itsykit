@@ -82,8 +82,7 @@ Enable it in the site's `itsy.config.json`:
 }
 ```
 
-Create `site/session/index.html`. A form posts to `/session` and includes
-`{csrf}`; page values use `{session.data.*}` and `{session.invalid.*}`. Restart
+Create `site/session/index.html`. The form posts to `/session`. Itsy adds its visitor CSRF field. Page values use `{session.data.*}` and `{session.invalid.*}`. Restart
 `itsy dev` after rebuilding the binary.
 
 The manifest is validated at load. ItsyKit rejects a mismatched name or

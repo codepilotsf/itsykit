@@ -46,8 +46,8 @@ func TestContactRouteMethodPreserved(t *testing.T) {
 }
 
 func TestAppRoundTrip(t *testing.T) {
-	root := fixture(t)
 	const route = "/deep/contact"
+	root := contactFormSite(t, route)
 	put(t, root, "deep/contact/index.html", `<form method="post" action="/deep/contact">{csrf}<input name="email" value="{contact.data.email}"><p>{contact.invalid.email}</p><p>{contact.error}</p></form>`)
 	p := mustLoad(t, root)
 	s := NewProductionServer(p, nil)
@@ -138,7 +138,8 @@ func TestAppRoundTrip(t *testing.T) {
 		t.Fatal("app failure affected ordinary page")
 	}
 	// A service/client alone never enables a public route without registration.
-	if w := request(s, "POST", "https://example.test"+route); w.Code != 405 {
+	unregistered := NewProductionServer(mustLoad(t, fixture(t)), nil)
+	if w := request(unregistered, "POST", "https://example.test"+route); w.Code != 405 {
 		t.Fatal("app route publicly enabled")
 	}
 	fail.Store(false)

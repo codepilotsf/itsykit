@@ -8,7 +8,7 @@ Build pages with HTML, style them with CSS, and optionally manage Blog posts in 
 
 ## Getting started
 
-The included Contact mini app uses a normal HTML form and `{csrf}`. Enable it
+The included Contact mini app uses a normal HTML POST form. Enable it
 only on sites that need it, as described below. Blog is an optional built-in content application, described below. Custom
 managed apps use validated local executable packages.
 
@@ -366,7 +366,7 @@ use their own hidden `csrf` field from `{admin.csrf}`. Blog multipart saves also
 send `X-CSRF-Token`. Exact Origin, host-bound HttpOnly/SameSite sessions, production
 HTTPS, upload bounds and snapshot versions remain required. Public layouts need
 only an ordinary `/admin` link. They have no toolbar mount, `app.current_admin`
-state or admin CSRF meta. Public Contact forms retain the separate `{csrf}` input.
+state or admin CSRF meta. Itsy adds the visitor’s hidden field to public Contact POST forms.
 The removed `/admin/page`, `/admin/editor-context`, `/admin/theme`, `editor.js`,
 `editor.css` and `toolbar.html` endpoints return 404. Only Blog's `blog.js` asset
 includes the pinned Squire and DOMPurify libraries.
@@ -394,7 +394,7 @@ into `itsy.config.json`, preserving other settings. Local preview mode needs no
 provider credentials. For real delivery, configure email with `itsy email`.
 Restart dev after changing contact settings.
 
-The form posts to `/contact` with `{csrf}`, `name`, `email`, `message`, and the hidden
+The form posts to `/contact` with `name`, `email`, `message`, and the hidden
 `website` field. Keep those names intact. Messages are emailed, not stored.
 Removing `apps.contact` disables the app. General-purpose form handling is not
 available.

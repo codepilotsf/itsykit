@@ -163,9 +163,8 @@ func (s *Server) serveApp(w http.ResponseWriter, r *http.Request, mount appapi.M
 	if flash != nil {
 		envelope.Flash = flash
 	}
-	inputs, commit := s.formRender(r)
-	inputs.appName, inputs.appData = mount.Name, envelope.Values()
-	body, err := p.renderRequest(t, r.URL.Path, nil, inputs)
+	inputs := &renderInputs{appName: mount.Name, appData: envelope.Values()}
+	body, err := s.renderPublicPage(w, r, p, t, r.URL.Path, inputs)
 	if err != nil {
 		http.Error(w, "This page could not be rendered.", 500)
 		return
@@ -174,7 +173,6 @@ func (s *Server) serveApp(w http.ResponseWriter, r *http.Request, mount appapi.M
 		body = withReload(body, revision)
 	}
 	s.applySession(w, mount.Name, directive)
-	commit(w)
 	finish(w, true)
 	finished = true
 	if status == http.StatusOK && (r.Method == http.MethodGet || r.Method == http.MethodHead) {

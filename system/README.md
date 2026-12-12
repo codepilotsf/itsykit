@@ -418,13 +418,14 @@ Expressions remain dotted paths, not JavaScript.
 
 ### Mini-app forms
 
-`{csrf}` renders a complete hidden `_csrf` input on a public page. Place it in
-HTML element content, not an attribute or textarea. It uses a private visitor
+Itsy adds a hidden `_csrf` input when it renders a form that posts to a configured
+app on the same origin. Existing forms can keep their `{csrf}` tag. Itsy adds
+one field per eligible form. The field uses a private visitor
 cookie, independent of admin login. Tokens last up to 24 hours; after a server
 restart an open form must be reloaded. Token-bearing pages are private/no-store.
 Ordinary pages do not create visitor cookies.
 
-The bundled Contact app uses this directive. Configure its path under
+Contact uses the same protection. Configure its path under
 `apps.contact`; form values and feedback use `contact.data.*`,
 `contact.invalid.*`, `contact.error` and `contact.flash.*`. Admin CSRF fields
 remain unchanged. ItsyKit is not a general form handler, but you can register a
@@ -536,7 +537,7 @@ use their own hidden `csrf` field from `{admin.csrf}`. Blog multipart saves also
 send `X-CSRF-Token`. Exact Origin, host-bound HttpOnly/SameSite sessions, production
 HTTPS, upload bounds and snapshot versions remain required. Public layouts need
 only an ordinary `/admin` link. They have no toolbar mount, `app.current_admin`
-state or admin CSRF meta. Public Contact forms retain the separate `{csrf}` input.
+state or admin CSRF meta. Itsy adds the visitor’s hidden field to public Contact POST forms.
 The removed `/admin/page`, `/admin/editor-context`, `/admin/theme`, `editor.js`,
 `editor.css` and `toolbar.html` endpoints return 404. Only Blog's `blog.js` asset
 includes the pinned Squire and DOMPurify libraries.
@@ -636,7 +637,7 @@ Enable Contact by merging this into `itsy.config.json`:
 ```
 
 The starter includes `site/contact/index.html` and `site/contact/thank-you.html`.
-Its form posts to `/contact` and includes `{csrf}`. Validation re-renders the
+Its form posts to `/contact`. Validation re-renders the
 form with status 422 and safe values; success redirects to `/contact/thank-you`.
 The destination is relative to the mount, including deeply nested mounts.
 An optional `email.from` overrides the server's default sender. Visitor email
@@ -660,7 +661,7 @@ for the general model, local binary apps, external HTTP services and
 app-owned sessions, and
 [email templates](docs/email-templates.md) for message customization.
 
-Contact is configured under `apps.contact` with `{csrf}` and a mount-relative
+Contact is configured under `apps.contact` with a mount-relative
 `thank-you` page. Deployment protocol 30 requires the matching server. Nothing
 is deployed by a local build.
 Package registries and config-declared read routes remain unsupported. Blog is
