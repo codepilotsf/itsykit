@@ -8,11 +8,14 @@
   let activeTransition;
 
   function revealCurrentGuide(menu) {
-    const current = menu.querySelector('[data-current]');
+    const current = menu.querySelector('a[aria-current="page"]');
     const scroller = menu.closest('.docs-sidebar') || menu;
-    if (!current || !scroller.clientHeight) return;
-    const offset = current.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-    if (offset < 0 || offset > scroller.clientHeight / 2) scroller.scrollTop += offset - 12;
+    if (!current?.getClientRects().length || !scroller.clientHeight || menu.querySelector('[data-folding]')) return;
+    const link = current.getBoundingClientRect();
+    const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+    const bottom = top + scroller.clientHeight;
+    if (link.top < top) scroller.scrollTop += link.top - top;
+    else if (link.bottom > bottom) scroller.scrollTop += link.bottom - bottom;
   }
 
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -81,7 +84,9 @@
         .map(link => ({ link, target: document.getElementById(link.hash.slice(1)) }))
         .filter(chapter => chapter.target);
       chapters.push(links);
-      revealCurrentGuide(menu);
+      // A section above the new link may still be collapsing.
+      const folds = Array.from(menu.querySelectorAll('[data-folding]'), panel => animations.get(panel).animation.finished);
+      Promise.allSettled(folds).then(() => requestAnimationFrame(() => revealCurrentGuide(menu)));
       menu.dataset.ready = '';
     });
     markChapter();

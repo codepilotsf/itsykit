@@ -10,11 +10,16 @@
 @import url("prewind-1.3.1.css");
 
 @layer styles {
-  html { scroll-padding-top:7rem; }
+  html { --site-nav-height:66px; scroll-padding-top:7rem; }
   body { margin:0; font-size:1rem; }
   .container { min-width:0; max-width:100%; }
   .footer-inner { --container-padding:var(--space-md) var(--space-lg); }
-  .docs-shell { --container-padding:40px var(--page-gutter) 100px; }
+  .docs-shell {
+    --docs-top-gap:40px;
+    /* Include the header's bottom border when the sidebar sticks. */
+    --docs-sidebar-top:calc(var(--itsy-toolbar-height,0px) + var(--site-nav-height) + 1px + var(--docs-top-gap));
+    --container-padding:var(--docs-top-gap) var(--page-gutter) 100px;
+  }
   .skip-link { position:fixed; top:8px; left:8px; z-index:100; padding:12px 20px; background:white; transform:translateY(-160%); }
   .skip-link:focus { transform:translateY(0); }
   .site-header { position:sticky; top:0; z-index:10; background:var(--hero-ink); color:var(--black); border-bottom:1px solid transparent; }
@@ -22,7 +27,7 @@
   .site-header .site-links > a:not(.ui-button),.site-header > nav > a { color:var(--black); }
   .site-header :focus-visible,.site-footer :focus-visible { outline-color:var(--brand-1); }
   .site-header .ui-button { background:var(--brand-2); color:var(--hero-ink); border-color:var(--brand-2); }
-  .site-header > nav { --container-max:1200px; --container-padding:0 var(--page-gutter); min-height:66px; column-gap:16px; }
+  .site-header > nav { --container-max:1200px; --container-padding:0 var(--page-gutter); min-height:var(--site-nav-height); column-gap:16px; }
   .wordmark { display:inline-flex; align-items:center; text-decoration:none; }
   .itsy-logo { display:block; width:132px; height:auto; max-width:100%; }
   .site-links > a { text-decoration:none; font-size:.85rem; font-weight:600; }
@@ -42,7 +47,7 @@
   .site-footer nav a { color:var(--dark); text-decoration:none; }
   .site-footer .copyright { width:100%; font-size:.7rem; }
   .docs-shell { display:grid; grid-template-columns:260px minmax(0,1fr); gap:var(--space-lg); }
-  .docs-sidebar { align-self:start; position:sticky; top:calc(var(--itsy-toolbar-height,0px) + 91px); max-height:calc(100dvh - var(--itsy-toolbar-height,0px) - 115px); overflow:auto; padding:12px; border:1px solid var(--light); border-radius:var(--rounded-lg); background:var(--hero-ink); }
+  .docs-sidebar { align-self:start; position:sticky; top:var(--docs-sidebar-top); max-height:calc(100dvh - var(--docs-sidebar-top) - 24px); overflow:auto; padding:12px; border:1px solid var(--light); border-radius:var(--rounded-lg); background:var(--hero-ink); }
   .docs-mobile { display:none; }
   .docs-content { min-width:0; max-width:790px; }
   .docs-content > header h1 { font-size:clamp(2.2rem,4vw,3.4rem); margin:0 0 20px; line-height:1.1; letter-spacing:-.035em; }
