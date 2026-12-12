@@ -131,7 +131,7 @@ func status(ctx context.Context, p *site.Project, in io.Reader, out, errOut io.W
 				return fmt.Errorf("deployment history does not match the live snapshot; run itsy status again")
 			}
 			record = records[0]
-			for _, url := range statusURLs(settings) {
+			for _, url := range statusCheckURLs(settings) {
 				if e := check(ctx, url); e != nil {
 					websiteErr = fmt.Errorf("%s: %w", url, e)
 					break
@@ -191,6 +191,23 @@ func statusURLs(s DeploySettings) []string {
 	var urls []string
 	for _, domain := range admin.Domains(s.Domain) {
 		urls = append(urls, scheme+"://"+domain)
+	}
+	return urls
+}
+func statusCheckURLs(s DeploySettings) []string {
+	scheme := "http"
+	if s.HTTPS {
+		scheme = "https"
+	}
+	var urls []string
+	for _, domain := range admin.Domains(s.Domain) {
+		if s.DomainRedirects[domain] != "" {
+			continue
+		}
+		urls = append(urls, scheme+"://"+domain)
+	}
+	if len(urls) == 0 {
+		return statusURLs(s)
 	}
 	return urls
 }

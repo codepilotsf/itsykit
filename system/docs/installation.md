@@ -340,7 +340,7 @@ from a pre-0.9.0 server, update the shared server with
 `itsy update-server` before deploying sites that use the new runtime, and update
 existing sites from the current starter where their templates changed. The
 top-level `contact` settings and the `/_itsy/contact` route are replaced by
-`apps.contact` with a configured `mount`; there is no alias or automatic
+`apps.contact` with a configured `path`; there is no alias or automatic
 migration, and old settings are rejected rather than converted. Starter Contact
 pages use the mount (for example `/contact`) with a mount-relative `thank-you`
 target, and their form includes an explicit CSRF control. Custom layouts and
