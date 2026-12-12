@@ -16,7 +16,7 @@ in [../system/](../system/README.md). Both share one repository.
 This website requires Itsy 0.22.0 and server protocol 30 for comment metadata
 and Blog-only content storage. Earlier installers cannot load it. Existing
 page-CMS sites need an explicitly approved conversion and verified backups before
-a shared-server upgrade. Keep historical release notes tied to their actual releases.
+a shared-server upgrade.
 
 ## Run this website
 
@@ -92,6 +92,10 @@ accordion in `site/_guides-nav.html`. After changing guide content or headings, 
 Each guide ends with one link to the next;
 the last returns to Getting Started. Keep those links and chapter IDs aligned.
 `site/js/guides.js` opens the current guide and marks the current chapter.
+
+Date each entry in `site/docs/release-notes.html` using the Pacific date the
+CLI download went public or the server version first went live. See the
+[release procedure](../system/docs/agents/releasing.md#release-procedure).
 
 Keep Getting Started a small, working tutorial. Introduce each concept once,
 show the action and its result, and favor the normal path. Give each new concept

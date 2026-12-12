@@ -10,7 +10,7 @@ During 0.x development, interfaces may change without backward compatibility.
 
 - Add a local binary app walkthrough and bundle the `add-local-binary-app` skill in new sites.
 
-## 0.24.0 - 2026-12-12
+## 0.24.0 - 2026-12-11
 
 - Advance ItsyKit App Protocol to version 3 with `itsy` wire identifiers
   (`/_itsy/handshake`, `X-Itsy-Session`, `__Host-itsy-session-<app>`,
@@ -57,7 +57,7 @@ During 0.x development, interfaces may change without backward compatibility.
   tagged source with full unit and race test suites (Mac binary remains ad-hoc
   signed while login keychain unlock / notarization credentials remain local).
 
-## 0.23.0 - 2026-12-05
+## 0.23.0 - 2026-12-04
 
 - Vendor Prewind 1.3.1 locally in `site/css/prewind-1.3.1.css` for the generated
   starter and public website, removing the runtime `unpkg.com` stylesheet dependency.
@@ -122,12 +122,12 @@ During 0.x development, interfaces may change without backward compatibility.
 - Use the approved navy filled mascot on light icon backgrounds, with matching
   primary logos and development diagnostic branding. Preserve custom site branding.
 
-## 0.20.4 - 2026-11-09
+## 0.20.4 - 2026-11-08
 
 - Keep browser and touch icons white on a solid navy background, matching the
   public website header in both light and dark browser themes.
 
-## 0.20.3 - 2026-11-09
+## 0.20.3 - 2026-11-08
 
 - Adopt the approved filled Little Skip mascot across the starter, development
   diagnostics and canonical brand assets, including SVG, PNG, ICO and touch icons.
@@ -148,7 +148,7 @@ During 0.x development, interfaces may change without backward compatibility.
   guidance. Document disk-backed scratch placement for development jobs.
 - Remove the release client's own smoke-test directory when the job exits.
 
-## 0.20.0 - 2026-10-30
+## 0.20.0 - 2026-10-29
 
 - Add opt-in SEO foundations through `seo.url` and exact `seo.exclude` page
   paths: a snapshot-generated XML sitemap, robots.txt sitemap discovery, missing
