@@ -1,31 +1,36 @@
 <!-- itsy
 title: Local binary apps | Apps docs
-description: Build a native app that reads a request from stdin, validates a form, and returns JSON for Itsy to render.
+description: Build a delivery checker in Go. A customer enters a ZIP code and gets the day a neighborhood bakery delivers there.
 -->
 <div class="docs-shell container">
   {render /docs-navigation}
   <article class="docs-content" tabindex="-1" data-title="{page.title} | {app.site_name}" data-description="{page.description}" data-path="{page.path}">
     <header>
       <h1>Local binary apps</h1>
-      <p>Build a native app that reads a request from stdin, validates a form, and returns JSON for Itsy to render.</p>
+      <p>Build a delivery checker in Go. A customer enters a ZIP code and gets the day a neighborhood bakery delivers there.</p>
     </header>
 
+<section id="contact-example">
+  <h2>How Contact handles a message</h2>
+<p>Itsy ships with a local binary for <a href="/docs/email">contact forms</a>. Opening the form just renders the page. Submitting it runs Contact, which checks the visitor’s name, email address, and message. If the address is invalid, the binary returns status <code>422</code> with an <code>invalid.email</code> message and the entered values in <code>data</code>. The visitor can correct the address without typing the message again.</p>
+<p>For a valid message, Contact returns an <code>email</code> field that only the bundled app can use. The Itsy server sends the message to the configured recipient and puts the visitor’s address in Reply-To. When the email provider accepts it, Itsy redirects the browser to <code>/contact/thank-you</code>. The <a href="/docs/email#preview">local email preview</a> lets you try the form without sending mail.</p>
+</section>
 <section id="write">
   <h2>Write the executable</h2>
-  <p>We recommend Go because you can build a native executable for each target with one command. You can use another language if you package a native executable for each target. For Node, package your code with its runtime, or run the script separately using the <a href="/docs/apps/json-api-services">JSON API service guide</a>.</p>
-  <p>Build a greeting form at <code>/hello</code>. When someone opens the page or submits the form, Itsy starts a fresh process. It passes no command-line arguments after the executable name. Read one JSON request from standard input (<code>stdin</code>), write one JSON response to standard output (<code>stdout</code>), and exit with code 0.</p>
+  <p>The bakery keeps its weekly delivery routes in a small JSON file. The app reads that file each time someone checks an address, so the baker can change a route without rebuilding the site.</p>
+  <p>When someone opens <code>/delivery</code> or submits the form, the Itsy server starts the executable with no command-line arguments after its name. The program reads one JSON request from standard input (<code>stdin</code>), writes one JSON response to standard output (<code>stdout</code>), and exits with code 0.</p>
 <figure class="app-flow">
-  <div class="app-flow-track" role="img" aria-label="The browser submits /hello. Itsy starts greet, writes the request to stdin, reads JSON from stdout, and renders the form.">
+  <div class="app-flow-track" role="img" aria-label="The browser submits a ZIP code to /delivery. Itsy starts routes, writes the request to stdin, reads JSON from stdout, and renders the form.">
     <div class="app-flow-node" aria-hidden="true">
       <svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="34" height="28" rx="3"/><path d="M3 13h34M10 20h14M10 26h20"/></svg>
-      <strong>Greeting form</strong><span>/hello</span>
+      <strong>Delivery form</strong><span>/delivery</span>
     </div>
     <div class="app-flow-links" aria-hidden="true">
-      <div class="app-flow-link"><span>POST /hello</span><span class="app-flow-arrow"><svg viewBox="0 0 100 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h97m-5-5 5 5-5 5"/></svg></span></div>
+      <div class="app-flow-link"><span>POST /delivery</span><span class="app-flow-arrow"><svg viewBox="0 0 100 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h97m-5-5 5 5-5 5"/></svg></span></div>
       <div class="app-flow-link app-flow-return"><span>HTML page</span><span class="app-flow-arrow"><svg viewBox="0 0 100 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h97m-5-5 5 5-5 5"/></svg></span></div>
     </div>
     <div class="app-flow-node app-flow-itsy" aria-hidden="true">
-      <strong>Itsy</strong><span>Starts greet</span>
+      <strong>Itsy</strong><span>Starts routes</span>
     </div>
     <div class="app-flow-links" aria-hidden="true">
       <div class="app-flow-link"><span>stdin</span><span class="app-flow-arrow"><svg viewBox="0 0 100 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h97m-5-5 5 5-5 5"/></svg></span></div>
@@ -33,81 +38,116 @@ description: Build a native app that reads a request from stdin, validates a for
     </div>
     <div class="app-flow-node" aria-hidden="true">
       <svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="30" height="12" rx="3"/><rect x="5" y="23" width="30" height="12" rx="3"/><path d="M11 11h2m5 0h11M11 29h2m5 0h11"/></svg>
-      <strong>greet</strong><span>One process per request</span>
+      <strong>routes</strong><span>Looks up the delivery day</span>
     </div>
   </div>
-  <figcaption>When greet exits, its process ends. A second submission starts a new copy.</figcaption>
+  <figcaption>The browser gets an HTML page with the delivery day. Only the app reads the route file.</figcaption>
 </figure>
-  <p>Save this as <code>greet.go</code> in your site root. A GET shows the form. A POST either greets the visitor or returns a field error alongside the form.</p>
-<pre tabindex="0" aria-label="greet.go"><code class="language-go">package main
+  <p>Save this as <code>routes.go</code> in your site root. We recommend Go because it builds a native executable for each target. Other languages work too. For Node, package your code with its runtime or run it as a <a href="/docs/apps/json-api-services">JSON API service</a>.</p>
+  <p>A GET opens the form. On a POST, the program checks the ZIP code and looks for it in <code>days.json</code>. A valid ZIP outside the delivery area gets an ordinary answer. If the file is missing or unreadable, the customer sees a temporary error instead.</p>
+<pre tabindex="0" aria-label="routes.go"><code class="language-go">package main
 
 import (
-    "encoding/json"
-    "os"
-    "strings"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
 )
 
+type request struct &#123;
+	Method  string
+	Fields  map[string]any
+	Storage string
+&#125;
+
+func checkDelivery(req request) map[string]any &#123;
+	if req.Method == "GET" &#123;
+		return map[string]any&#123;&#125;
+	&#125;
+
+	zip, _ := req.Fields["zip"].(string)
+	zip = strings.TrimSpace(zip)
+	if !regexp.MustCompile(`^[0-9]&#123;5&#125;$`).MatchString(zip) &#123;
+		return map[string]any&#123;
+			"status":  422,
+			"invalid": map[string]string&#123;"zip": "Enter a five-digit ZIP code."&#125;,
+		&#125;
+	&#125;
+
+	var routes map[string]string
+	file, err := os.ReadFile(filepath.Join(req.Storage, "days.json"))
+	if err != nil || json.Unmarshal(file, &amp;routes) != nil || routes == nil &#123;
+		return map[string]any&#123;"status": 503, "error": "We can't check delivery right now."&#125;
+	&#125;
+
+	message := "We don't deliver to " + zip + " yet."
+	if day := routes[zip]; day != "" &#123;
+		message = "We deliver to " + zip + " on " + day + "."
+	&#125;
+	return map[string]any&#123;"data": map[string]string&#123;"message": message&#125;&#125;
+&#125;
+
 func main() &#123;
-    var req struct &#123;
-        Method string
-        Fields map[string]any
-    &#125;
-    if err := json.NewDecoder(os.Stdin).Decode(&amp;req); err != nil &#123;
-        os.Exit(1)
-    &#125;
-    response := map[string]any&#123;&#125;
-    if req.Method == "POST" &#123;
-        name, _ := req.Fields["name"].(string)
-        name = strings.TrimSpace(name)
-        if name == "" &#123;
-            response["status"] = 422
-            response["invalid"] = map[string]string&#123;"name": "Enter your name."&#125;
-        &#125; else &#123;
-            response["data"] = map[string]string&#123;"message": "Hello, " + name + "!"&#125;
-        &#125;
-    &#125;
-    if err := json.NewEncoder(os.Stdout).Encode(response); err != nil &#123;
-        os.Exit(1)
-    &#125;
+	var req request
+	if err := json.NewDecoder(os.Stdin).Decode(&amp;req); err != nil &#123;
+		os.Exit(1)
+	&#125;
+	if err := json.NewEncoder(os.Stdout).Encode(checkDelivery(req)); err != nil &#123;
+		os.Exit(1)
+	&#125;
 &#125;</code></pre>
 </section>
 <section id="package">
   <h2>Build and register the package</h2>
   <p>From the site root, build for the machines that will run the app. This example supports Apple Silicon Macs and x86-64 Linux. For an ARM64 Linux server, build and declare <code>linux-arm64</code> too.</p>
-<pre tabindex="0" aria-label="Build the executables"><code class="language-bash">mkdir -p itsy/apps/greet
-CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -o itsy/apps/greet/greet-darwin-arm64 greet.go
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o itsy/apps/greet/greet-linux-amd64 greet.go</code></pre>
-<p>Save this manifest as <code>itsy/apps/greet/app.json</code>. Its name matches the package directory. Itsy requires these four exact keys, a printable version of 1–64 bytes, and protocol 3. Each filename names a native executable directly inside the directory. Supply each declared file as a regular file with a single link and executable permissions.</p>
-<pre tabindex="0" aria-label="itsy/apps/greet/app.json"><code class="language-json">&#123;
-  "name": "greet",
+<pre tabindex="0" aria-label="Build the executables"><code class="language-bash">mkdir -p itsy/apps/routes
+CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -o itsy/apps/routes/routes-darwin-arm64 routes.go
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o itsy/apps/routes/routes-linux-amd64 routes.go</code></pre>
+<p>Save this manifest as <code>itsy/apps/routes/app.json</code>. Its name matches the package directory. Itsy requires these four exact keys, a printable version of 1–64 bytes, and protocol 3. Each filename names a native executable directly inside the directory. Supply each declared file as a regular file with a single link and executable permissions.</p>
+<pre tabindex="0" aria-label="itsy/apps/routes/app.json"><code class="language-json">&#123;
+  "name": "routes",
   "version": "0.1.0",
   "protocol": 3,
   "executable": &#123;
-    "darwin-arm64": "greet-darwin-arm64",
-    "linux-amd64": "greet-linux-amd64"
+    "darwin-arm64": "routes-darwin-arm64",
+    "linux-amd64": "routes-linux-amd64"
   &#125;
 &#125;</code></pre>
-<p>Merge the entry below into <code>itsy.config.json</code>. The key <code>greeting</code> names the app in templates, <code>path</code> sets its public URL, and <code>source</code> selects the package.</p>
-<pre tabindex="0" aria-label="Register the greeting app"><code class="language-json">&#123;"apps":&#123;"greeting":&#123;"path":"/hello","source":"greet"&#125;&#125;&#125;</code></pre>
-<p>Create <code>site/hello/index.html</code>. The <a href="/docs/apps#form-protection"><code>&#123;csrf&#125;</code> instruction</a> adds the hidden field Itsy checks before it passes the submission to your app. Its response values are escaped when the page renders.</p>
-<pre tabindex="0" aria-label="site/hello/index.html"><code class="language-markup">&lt;form method="post" action="/hello"&gt;
+<p>In <code>itsy.config.json</code>, add this entry under <code>apps</code> alongside any apps you already have. The key <code>delivery</code> names the app in templates. Its public URL is <code>/delivery</code> and its package directory is <code>itsy/apps/routes</code>.</p>
+<pre tabindex="0" aria-label="Register the delivery app"><code class="language-json">&#123;
+  "apps": &#123;
+    "delivery": &#123;"path": "/delivery", "source": "routes"&#125;
+  &#125;
+&#125;</code></pre>
+<p>Create <code>site/delivery/index.html</code> with this form. The <a href="/docs/apps#form-protection"><code>&#123;csrf&#125;</code> instruction</a> adds the hidden field Itsy checks before calling the app.</p>
+<pre tabindex="0" aria-label="site/delivery/index.html"><code class="language-markup">&lt;form method="post" action="/delivery"&gt;
   &#123;csrf&#125;
-  &lt;label&gt;Your name &lt;input name="name"&gt;&lt;/label&gt;
-  &lt;button&gt;Say hello&lt;/button&gt;
+  &lt;label for="zip"&gt;Delivery ZIP code&lt;/label&gt;
+  &lt;input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code"
+         aria-describedby="zip-error"&gt;
+  &lt;button&gt;Check delivery&lt;/button&gt;
+  &lt;p id="zip-error"&gt;&#123;delivery.invalid.zip&#125;&lt;/p&gt;
 &lt;/form&gt;
-&#123;#if greeting.invalid.name&#125;&lt;p&gt;&#123;greeting.invalid.name&#125;&lt;/p&gt;&#123;/if&#125;
-&#123;#if greeting.data.message&#125;&lt;p&gt;&#123;greeting.data.message&#125;&lt;/p&gt;&#123;/if&#125;</code></pre>
-<p>Run <code>itsy status</code>, then <code>itsy dev</code>. Open <code>/hello</code>, submit an empty name to see the field error, then enter <code>Sam</code> to see “Hello, Sam!” Restart dev after rebuilding the executable or editing the app configuration. Itsy runs a verified copy selected at startup.</p>
+&#123;#if delivery.data.message&#125;&lt;p&gt;&#123;delivery.data.message&#125;&lt;/p&gt;&#123;/if&#125;
+&#123;#if delivery.error&#125;&lt;p role="alert"&gt;&#123;delivery.error&#125;&lt;/p&gt;&#123;/if&#125;</code></pre>
+<p>Run <code>itsy status</code>, then <code>itsy dev</code>. Itsy creates a private storage directory for the app. In a second terminal, save this route list as <code>itsy/runtime/apps/delivery/days.json</code> under the site root. Keep ZIP codes in quotes so leading zeros survive.</p>
+<pre tabindex="0" aria-label="days.json"><code class="language-json">&#123;
+  "02139": "Thursdays",
+  "02140": "Fridays"
+&#125;</code></pre>
+<p>Open <code>/delivery</code> and enter <code>02139</code>. You should see “We deliver to 02139 on Thursdays.” Try <code>02141</code> for an address outside the route, then <code>2139</code> for the field error. Change Thursdays to Tuesdays in the file and submit <code>02139</code> again. The new day appears on the next check.</p>
+<p>Restart dev after rebuilding the executable or editing <code>itsy.config.json</code>. On deployment, supply <code>days.json</code> in the server’s private storage directory for <code>delivery</code>. Each site has its own copy. When updating a live route file, write the new version alongside it and rename it into place so requests always read a complete file.</p>
 </section>
 <section id="request">
   <h2>What arrives on stdin</h2>
-  <p>Submitting the greeting form produces a request like this. The storage path depends on the site.</p>
-<pre tabindex="0" aria-label="Request for POST /hello"><code class="language-json">&#123;
-  "name": "greeting",
+  <p>When a customer enters 02139, Itsy sends the program this request. The storage path is specific to the site.</p>
+<pre tabindex="0" aria-label="Request for POST /delivery"><code class="language-json">&#123;
+  "name": "delivery",
   "method": "POST",
   "path": "/",
-  "fields": &#123;"name": "Sam"&#125;,
-  "storage": "/srv/example/itsy/runtime/apps/greeting"
+  "fields": &#123;"zip": "02139"&#125;,
+  "storage": "/srv/example/itsy/runtime/apps/delivery"
 &#125;</code></pre>
 <dl class="file-list">
   <dt>name, method, path</dt><dd>The configured app key, <code>GET</code> or <code>POST</code>, and the path relative to the mount. A GET needs a page template at that route. HEAD reaches the app as GET.</dd>
@@ -121,14 +161,14 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o itsy/apps/greet/greet-linux-am
 <section id="response">
   <h2>What to write to stdout</h2>
   <p>Return exactly one JSON object within 15 seconds, using the keys below. An empty object renders the page. Unknown or duplicate keys, extra output, responses over 1 MiB, timeouts, and nonzero process exits give the visitor a generic unavailable response.</p>
-<pre tabindex="0" aria-label="Successful greeting"><code class="language-json">&#123;"status":200,"data":&#123;"message":"Hello, Sam!"&#125;&#125;</code></pre>
-<pre tabindex="0" aria-label="Field validation error"><code class="language-json">&#123;"status":422,"invalid":&#123;"name":"Enter your name."&#125;&#125;</code></pre>
-<pre tabindex="0" aria-label="Operational failure"><code class="language-json">&#123;"status":503,"error":"Greetings are temporarily unavailable."&#125;</code></pre>
+<pre tabindex="0" aria-label="Delivery day found"><code class="language-json">&#123;"status":200,"data":&#123;"message":"We deliver to 02139 on Thursdays."&#125;&#125;</code></pre>
+<pre tabindex="0" aria-label="Field validation error"><code class="language-json">&#123;"status":422,"invalid":&#123;"zip":"Enter a five-digit ZIP code."&#125;&#125;</code></pre>
+<pre tabindex="0" aria-label="Operational failure"><code class="language-json">&#123;"status":503,"error":"We can't check delivery right now."&#125;</code></pre>
 <dl class="file-list">
   <dt>status</dt><dd>Optional JSON integer, default <code>200</code>. Success can return data. A <code>422</code> needs at least one field error in <code>invalid</code>. A <code>503</code> needs a nonempty <code>error</code>. Use field errors and operational errors only with their respective statuses.</dd>
-  <dt>data</dt><dd>An object of JSON values exposed as <code>&#123;greeting.data.*&#125;</code>.</dd>
-  <dt>invalid, error</dt><dd>An object mapping field names to message strings, or a single operational message string, respectively. Render them with <code>&#123;greeting.invalid.name&#125;</code> or <code>&#123;greeting.error&#125;</code>.</dd>
-  <dt>redirect, flash</dt><dd>On a successful POST, return a mount-relative destination such as <code>"thanks"</code> for a browser 303 to <code>/hello/thanks</code>. Create that page and read temporary messages from <code>&#123;greeting.flash.*&#125;</code>. The <code>flash</code> object maps names to strings and is limited to 4 KiB.</dd>
+  <dt>data</dt><dd>An object of JSON values exposed as <code>&#123;delivery.data.*&#125;</code>.</dd>
+  <dt>invalid, error</dt><dd>An object mapping field names to message strings, or a single operational message string, respectively. Render them with <code>&#123;delivery.invalid.zip&#125;</code> or <code>&#123;delivery.error&#125;</code>.</dd>
+  <dt>redirect, flash</dt><dd>On a successful POST, return a mount-relative destination such as <code>"thanks"</code> for a browser 303 to <code>/delivery/thanks</code>. Create that page and read temporary messages from <code>&#123;delivery.flash.*&#125;</code>. The <code>flash</code> object maps names to strings and is limited to 4 KiB.</dd>
   <dt>session</dt><dd>On success, an object such as <code>&#123;"token":"&lt;opaque token&gt;","max_age":86400&#125;</code> sets the cookie. A JSON null clears it. Omission keeps it. See <a href="/docs/apps#custom-app-sessions">app-owned sessions</a> for token and expiry rules.</dd>
 </dl>
 <p>In a newly generated project, the <code>itsy/skills/add-local-binary-app/SKILL.md</code> guide gives a coding agent the same packaging and protocol rules.</p>

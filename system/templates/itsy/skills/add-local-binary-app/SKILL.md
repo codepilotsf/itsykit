@@ -6,30 +6,30 @@ description: Build, package and verify a custom local binary app in an ItsyKit s
 # Add a local binary app
 
 Inspect the site's config, page routes and existing app packages. Choose a free
-app key and mount. This example registers the package `greet` at
-`/hello` and exposes its template values under `greeting`.
+app key and mount. The delivery checker in the public guide registers the `routes`
+package at `/delivery` and exposes its results under `delivery`.
 
 ## Package and mount
 
 1. Keep source outside `site/` and the runtime package. Build a native executable
    for each development and server OS/architecture. For a standalone Go file,
-   run `mkdir -p itsy/apps/greet`, then
-   `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o itsy/apps/greet/greet-linux-amd64 ./greet.go`.
+   run `mkdir -p itsy/apps/routes`, then
+   `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o itsy/apps/routes/routes-linux-amd64 ./routes.go`.
    Adapt the target for the machine that will run it.
-2. Put this manifest in `itsy/apps/greet/app.json`. Set its name to the package
+2. Put this manifest in `itsy/apps/routes/app.json`. Set its name to the package
    directory, even when the configured app key differs. Use exactly these keys,
    a printable version (1–64 bytes), and a platform-to-basename map containing
    only files you supply. Use regular files with a single link and executable
    permissions on each binary.
 
    ```json
-   {"name":"greet","version":"0.1.0","protocol":3,"executable":{"linux-amd64":"greet-linux-amd64"}}
+   {"name":"routes","version":"0.1.0","protocol":3,"executable":{"linux-amd64":"routes-linux-amd64"}}
    ```
-3. Merge `{"path":"/hello","source":"greet"}` into `apps.greeting` in
-   `itsy.config.json`. Create `site/hello/index.html` and a page for each GET
-   route. Use a URL-encoded form with `method="post" action="/hello"` and
-   `{csrf}`. Display escaped values such as `{greeting.data.message}` and
-   `{greeting.invalid.name}`.
+3. Merge `{"path":"/delivery","source":"routes"}` into `apps.delivery` in
+   `itsy.config.json`. Create `site/delivery/index.html` and a page for each GET
+   route. Use a URL-encoded form with `method="post" action="/delivery"` and
+   `{csrf}`. Display escaped values such as `{delivery.data.message}` and
+   `{delivery.invalid.zip}`.
 
 ## Implement the executable
 
@@ -40,11 +40,11 @@ environment contains only `LANG=C`. Read one UTF-8 JSON object from stdin
 Use stdout only for the response. Itsy discards stderr.
 
 ```json
-{"name":"greeting","method":"POST","path":"/","fields":{"name":"Sam","topic":["a","b"]},"storage":"/private/path/to/greeting"}
+{"name":"delivery","method":"POST","path":"/","fields":{"zip":"02139"},"storage":"/private/path/to/delivery"}
 ```
 
 - `name` is the configured app key. `method` is GET or POST (HEAD arrives as
-  GET). `path` starts at the mount, so `/hello/details` arrives as `/details`.
+  GET). `path` starts at the mount, so `/delivery/details` arrives as `/details`.
 - An optional `query` contains the raw GET query without its question mark.
   POST URLs must omit the query. The form body limit is 32 KiB.
 - `fields` contains submitted strings or arrays of strings for repeated names.
@@ -53,15 +53,17 @@ Use stdout only for the response. Itsy discards stderr.
 - Optional `session` is the visitor's opaque app token. Look up and validate
   the app-owned session before using it. Persist mutable state under the supplied
   `storage` directory. Coordinate concurrent processes with transactions or
-  file locking. Site backups exclude this directory.
+  file locking. Site backups exclude this directory. The delivery checker reads
+  `days.json` here on each valid POST. For example, `{"02139":"Thursdays"}`
+  assigns that ZIP code to the Thursday route. Provision the file on each site.
 
 ### Return a result
 
 | Outcome | Example stdout |
 | --- | --- |
-| Render a page (default status 200) | `{"data":{"message":"Hello, Sam"}}` |
-| Report invalid form fields | `{"status":422,"invalid":{"name":"Enter your name."}}` |
-| Report a temporary failure | `{"status":503,"error":"Bookings are temporarily unavailable."}` |
+| Render a page (default status 200) | `{"data":{"message":"We deliver to 02139 on Thursdays."}}` |
+| Report invalid form fields | `{"status":422,"invalid":{"zip":"Enter a five-digit ZIP code."}}` |
+| Report a temporary failure | `{"status":503,"error":"We can't check delivery right now."}` |
 | Redirect after a successful POST | `{"redirect":"thanks","flash":{"notice":"Saved."}}` |
 
 Use only these exact top-level keys: `status` (integer 200, 422 or 503),

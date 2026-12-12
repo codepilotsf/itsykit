@@ -12,13 +12,13 @@ description: Most of your site can be plain HTML. When a page needs to check ava
     </header>
 
 <section id="apps">
-  <h2>What happens when someone submits a form?</h2>
-<p>Start with a regular HTML form. Suppose you want a visitor to type their name, click <strong>Say hello</strong>, and see “Hello, Sam!” below the button. Here’s how to read the diagram:</p>
+  <h2>How it works</h2>
+<p>A customer wants to know whether the neighborhood bakery delivers to their door. To give them an answer, put a ZIP code field on the page and connect it to an app that knows the bakery’s delivery routes.</p>
 <ol>
-  <li><strong>Write the form.</strong> Give the name input a <code>name="name"</code> attribute so the browser knows what to call its value. Inside the form, add <code>&#123;csrf&#125;</code>. Itsy turns that into a hidden security field that helps prevent another website from submitting the form on the visitor’s behalf.</li>
-  <li><strong>Point it at your site.</strong> Set <code>action="/hello"</code> and <code>method="post"</code>. When Sam clicks the button, the browser sends the name and hidden field to the Itsy server at <code>/hello</code>.</li>
-  <li><strong>Handle the name in your app.</strong> Tell Itsy which app handles <code>/hello</code>. Itsy checks the submission, removes its security field, and passes the name along as JSON. Your code reads “Sam” and returns “Hello, Sam!” in a JSON response.</li>
-  <li><strong>Put the reply on the page.</strong> In your HTML template, mark where the message should appear. Itsy fills in that spot with the app’s reply and sends the finished HTML back to the browser.</li>
+  <li><strong>Write the form.</strong> Add a ZIP code input named <code>zip</code> and a submit button. Put <code>&#123;csrf&#125;</code> inside the form. Itsy uses this hidden field to check that the submission came from your site.</li>
+  <li><strong>Send the ZIP code to Itsy.</strong> Set the form’s <code>action</code> to <code>/delivery</code> and its <code>method</code> to <code>post</code>. When the customer clicks <strong>Check delivery</strong>, the browser sends the form to that URL.</li>
+  <li><strong>Look up the route.</strong> Itsy checks the submission, removes the hidden field, and passes the ZIP code to your app. The app looks up the delivery day and returns its answer as JSON.</li>
+  <li><strong>Show the answer.</strong> A line in your template tells Itsy where to put the reply. The customer sees “We deliver to 02139 on Thursdays.”</li>
 </ol>
 <figure class="app-flow">
   <div class="app-flow-track" role="img" aria-label="An HTML form in the browser sends a POST to the Itsy server. The server checks the form and forwards the fields as JSON to your local binary or JSON API service. The app returns JSON data, which Itsy renders into HTML for the browser.">
@@ -42,56 +42,54 @@ description: Most of your site can be plain HTML. When a page needs to check ava
       <strong>Your app</strong><span>Binary or JSON API service</span>
     </div>
   </div>
-  <figcaption>Follow the request arrows to see where the submitted name goes. Follow the return arrows to see how the greeting reaches the page.</figcaption>
+  <figcaption>The form submits a ZIP code. Your app supplies the delivery day, and Itsy renders the answer in the page.</figcaption>
 </figure>
-<p>Where should the greeting code live? For a small feature you want to keep with the site, we recommend a local binary app. If you already have a service that does the work, you can connect Itsy to that instead.</p>
+<p>For a small feature you want to keep with the site, we recommend a local binary app. If you already have a service that does the work, you can connect Itsy to that instead.</p>
 <ul>
-  <li id="local-binaries"><a href="/docs/apps/local-binaries">Local binary apps</a> are programs you ship with the site. Itsy starts one when a request arrives. The Go walkthrough builds this greeting form from scratch.</li>
+  <li id="local-binaries"><a href="/docs/apps/local-binaries">Local binary apps</a> are programs you ship with the site. Itsy starts one when a request arrives. See <a href="/docs/apps/local-binaries#contact-example">how the bundled Contact app handles a message</a>, then build the bakery’s delivery checker in Go.</li>
   <li id="external-services"><a href="/docs/apps/json-api-services">JSON API services</a> run separately. Give Itsy a URL to call when the form is submitted. The Node walkthrough shows how to accept a booking request this way.</li>
 </ul>
 </section>
 
 <section id="app-requests">
-  <h2>Follow a name from the form to the page</h2>
-<p>In an Itsy site, an HTML file under <code>site/</code> gives you a page. For the greeting form, that file is <code>site/hello/index.html</code> and its URL is <code>/hello</code>. If you need a site to try this in, <a href="/docs">Getting Started</a> shows how to create one and open it locally.</p>
-
-<h3 id="form-protection">Give the visitor a form</h3>
-<p>Start in <code>site/hello/index.html</code>. Put the form where you want the visitor to type their name, followed by a paragraph for the reply. We’ll call the app <code>greeting</code>.</p>
-<pre tabindex="0" aria-label="Greeting form template"><code class="language-markup">&lt;form method="post" action="/hello"&gt;
+  <h2>Connect a form to an app</h2>
+<p>In an Itsy site, <code>site/delivery/index.html</code> gives you a page at <code>/delivery</code>. If you need a site to try this in, <a href="/docs">Getting Started</a> shows how to create one and open it locally.</p>
+<h3 id="form-protection">Give the customer a form</h3>
+<p>Put this form in <code>site/delivery/index.html</code>. The input’s <code>name</code> is the key your app will read. Use a text input for the ZIP code so the browser keeps the first zero in <code>02139</code>.</p>
+<pre tabindex="0" aria-label="Delivery form template"><code class="language-markup">&lt;form method="post" action="/delivery"&gt;
   &#123;csrf&#125;
-  &lt;label&gt;Your name &lt;input name="name"&gt;&lt;/label&gt;
-  &lt;button&gt;Say hello&lt;/button&gt;
+  &lt;label for="zip"&gt;Delivery ZIP code&lt;/label&gt;
+  &lt;input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code"
+         aria-describedby="zip-error"&gt;
+  &lt;button&gt;Check delivery&lt;/button&gt;
+  &lt;p id="zip-error"&gt;&#123;delivery.invalid.zip&#125;&lt;/p&gt;
 &lt;/form&gt;
-&#123;#if greeting.data.message&#125;&lt;p&gt;&#123;greeting.data.message&#125;&lt;/p&gt;&#123;/if&#125;</code></pre>
-<p>The button sends the form back to <code>/hello</code>. This time the browser uses POST, which carries the values the visitor entered. The line after the form says to show a paragraph only when the app has supplied a message.</p>
+&#123;#if delivery.data.message&#125;&lt;p&gt;&#123;delivery.data.message&#125;&lt;/p&gt;&#123;/if&#125;
+&#123;#if delivery.error&#125;&lt;p role="alert"&gt;&#123;delivery.error&#125;&lt;/p&gt;&#123;/if&#125;</code></pre>
 <p>Include <code>&#123;csrf&#125;</code> inside each form that posts to an app. It tells Itsy to insert a hidden field called <code>_csrf</code>. This protects against <em>cross-site request forgery</em>, where another site tries to submit a form using your visitor’s browser. Itsy checks the hidden value against the visitor’s cookie and checks where the request came from. If a check fails, the submission stops there. Reloading the page gives an expired form a fresh token.</p>
 
 <h3>Tell Itsy which page uses your app</h3>
-<p>Here’s the connection you’ll make in <code>itsy.config.json</code> when you build the Go example. The greeting program itself lives in a package called <code>greet</code>.</p>
+<p>Add the delivery entry under <code>apps</code> in <code>itsy.config.json</code> when you build the Go example.</p>
 <pre tabindex="0" aria-label="App registration in itsy.config.json"><code class="language-json">&#123;
   "apps": &#123;
-    "greeting": &#123;"path": "/hello", "source": "greet"&#125;
+    "delivery": &#123;"path": "/delivery", "source": "routes"&#125;
   &#125;
 &#125;</code></pre>
-<p>Read that entry as “For pages at <code>/hello</code>, call <code>greet</code> and let the template refer to its answers as <code>greeting</code>.” The starting path is called the <em>mount</em>. Itsy removes it when calling the app, so the app sees <code>/</code> when someone visits <code>/hello</code>. A JSON API service uses the same settings with its URL in <code>source</code>.</p>
-<p>When someone opens <code>/hello</code>, the browser makes a GET request to read the page. Your app can return an empty JSON object, <code>&#123;&#125;</code>, so Itsy shows the form with no greeting yet.</p>
-
-<h3>Read the name and send back a greeting</h3>
-<p>When Sam clicks <strong>Say hello</strong>, Itsy removes its hidden field and passes the submitted name to your code. A JSON API service receives this in the body of the request:</p>
-<pre tabindex="0" aria-label="Fields sent to a JSON API service"><code class="language-json">&#123;"name": "Sam"&#125;</code></pre>
-<p>A local binary app gets those same values under <code>fields</code> in the request Itsy writes to the program’s standard input. Either way, your code reads the name, adds “Hello,” and returns this answer:</p>
-<pre tabindex="0" aria-label="Successful app response"><code class="language-json">&#123;"data": &#123;"message": "Hello, Sam!"&#125;&#125;</code></pre>
-<p>Look back at <code>&#123;greeting.data.message&#125;</code> in the HTML. <code>greeting</code> picks the app you registered. <code>data.message</code> picks the text from its answer. Itsy puts <strong>Hello, Sam!</strong> below the button. It displays the name as text even if someone types HTML into the form.</p>
-<p>Ready to run it? <a href="/docs/apps/local-binaries">Build the greeting app in Go</a> includes the complete program, build commands, and a test for an empty name. If your code lives at a URL, follow <a href="/docs/apps/json-api-services">the JSON API service walkthrough</a>.</p>
-
-<h3>What if the app needs to do more?</h3>
-<p>A greeting only needs <code>data</code>. A booking form might need to flag a missing name or take the visitor to a confirmation page. The response keys below cover those cases. A status code tells Itsy whether the request succeeded. A service sends the code as its HTTP response status. A binary app can include a <code>status</code> number in its JSON, defaulting to <code>200</code> (success).</p>
+<p>The <code>path</code> is the app’s starting URL, also called its <em>mount</em>. When someone opens <code>/delivery</code>, Itsy calls the program in the <code>routes</code> package. The app sees a GET for <code>/</code>, the path relative to the mount. It returns an empty JSON object, <code>&#123;&#125;</code>, and Itsy renders the form. To call a JSON API service, use its URL as the <code>source</code>.</p>
+<h3>Read the ZIP code and return the day</h3>
+<p>When the customer submits the form, a JSON API service receives the fields in the request body:</p>
+<pre tabindex="0" aria-label="Fields sent to a JSON API service"><code class="language-json">&#123;"zip": "02139"&#125;</code></pre>
+<p>A local binary receives those same values under <code>fields</code> on standard input. Either kind of app can return this answer:</p>
+<pre tabindex="0" aria-label="Successful app response"><code class="language-json">&#123;"data": &#123;"message": "We deliver to 02139 on Thursdays."&#125;&#125;</code></pre>
+<p>In the template, <code>&#123;delivery.data.message&#125;</code> reads <code>message</code> from the app registered as <code>delivery</code>. Itsy escapes the text and displays it below the form. <a href="/docs/apps/local-binaries">Build the delivery checker in Go</a> to try it with a route file you can edit.</p>
+<h3>What can an app return?</h3>
+<p>A JSON API service sends its status as the HTTP response code. A binary can include <code>status</code> in its JSON. If it leaves that field out, Itsy assumes <code>200</code> (success).</p>
 <dl class="file-list">
-  <dt>data</dt><dd>Values for the template, grouped in an object as in the greeting above.</dd>
-  <dt>invalid</dt><dd>Field errors. Return status <code>422</code> and an object such as <code>&#123;"name": "Enter your name."&#125;</code> under <code>invalid</code>. Itsy renders the page again. Put <code>&#123;greeting.invalid.name&#125;</code> beside the input to show the message.</dd>
-  <dt>error</dt><dd>A message when the app cannot complete a request, for example if its database is unavailable. Return status <code>503</code> and display the message with <code>&#123;greeting.error&#125;</code>.</dd>
-  <dt>redirect</dt><dd>Where to go after a successful POST. Return <code>"redirect": "thanks"</code> with status <code>200</code> and Itsy sends a <code>303</code>, telling the browser to open <code>/hello/thanks</code> with a GET. Create a page at that path first.</dd>
-  <dt>flash</dt><dd>A temporary message. For example, send <code>"flash": &#123;"notice": "Saved."&#125;</code> alongside the redirect and show <code>&#123;greeting.flash.notice&#125;</code> on the destination page.</dd>
+  <dt>data</dt><dd>Values for the template, grouped in an object as in the delivery result above.</dd>
+  <dt>invalid</dt><dd>Field errors. Return status <code>422</code> and an object such as <code>&#123;"zip": "Enter a five-digit ZIP code."&#125;</code> under <code>invalid</code>. Itsy renders the page again. Put <code>&#123;delivery.invalid.zip&#125;</code> beside the input to show the message.</dd>
+  <dt>error</dt><dd>A message when the app cannot complete a request, for example if its database is unavailable. Return status <code>503</code> and display the message with <code>&#123;delivery.error&#125;</code>.</dd>
+  <dt>redirect</dt><dd>Where to go after a successful POST. Return <code>"redirect": "thanks"</code> with status <code>200</code> and Itsy sends a <code>303</code>, telling the browser to open <code>/delivery/thanks</code> with a GET. Create a page at that path first.</dd>
+  <dt>flash</dt><dd>A temporary message. For example, send <code>"flash": &#123;"notice": "Saved."&#125;</code> alongside the redirect and show <code>&#123;delivery.flash.notice&#125;</code> on the destination page.</dd>
   <dt>session</dt><dd>An instruction to set or clear the visitor’s app cookie. See <a href="#custom-app-sessions">App-owned sessions</a> below.</dd>
 </dl>
 <p>Forms are limited to 32 KiB and JSON responses to 1 MiB. Itsy rejects unknown response keys. Only <code>session</code> accepts an explicit <code>null</code> at the top level. If the response breaks these rules, Itsy shows a generic unavailable message.</p>

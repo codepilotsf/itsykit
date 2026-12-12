@@ -242,11 +242,11 @@
       "chapters": [
         {
           "id": "apps",
-          "title": "What happens when someone submits a form?"
+          "title": "How it works"
         },
         {
           "id": "app-requests",
-          "title": "Follow a name from the form to the page"
+          "title": "Connect a form to an app"
         },
         {
           "id": "custom-app-sessions",
@@ -258,6 +258,10 @@
           "url": "/docs/apps/local-binaries",
           "title": "Local binary apps",
           "chapters": [
+            {
+              "id": "contact-example",
+              "title": "How Contact handles a message"
+            },
             {
               "id": "write",
               "title": "Write the executable"
