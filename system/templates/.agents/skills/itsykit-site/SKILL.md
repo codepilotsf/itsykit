@@ -1,6 +1,6 @@
 ---
 name: itsykit-site
-description: Build or maintain ItsyKit websites with the itsy CLI, plain HTML/JSON, Contact, optional Blog posts and cover photos, managed apps, migration redirects, SEO and content synchronization. Excludes CLI/server framework development.
+description: Build or maintain ItsyKit websites using plain HTML/JSON, the itsy CLI, Contact, Blog, managed apps and migration redirects. Excludes CLI/server framework development.
 ---
 
 # Build an ItsyKit website
@@ -17,10 +17,10 @@ page settings. Keep `itsy.config.json` and `itsy/` clean without adding compatib
 
 For installation, transition, deployment, pull or recovery, read
 [compatibility and operations](references/compatibility-operations.md).
-The page-CMS removal contract below requires ItsyKit 0.22.0 or newer and
-server protocol 30. Earlier page-CMS sites need an explicitly approved conversion
-with verified backups before an upgrade. See the operations reference for
-compatibility and upgrade limits.
+The page authoring guidance below applies to ItsyKit 0.22.0 or newer with
+deployment protocol 30. On earlier sites, use the site's version-matched docs
+and preserve its existing editing workflow. A conversion requires explicit scope
+and verified backups before an upgrade. See the operations reference for limits.
 
 ## Load only relevant guidance
 
@@ -88,9 +88,9 @@ migration, compatibility layer, pruning or live-site cleanup.
   Config globals use `app.*`, not `site.*`. Keep secrets out of config and Git.
 - Preserve custom layouts, partials, navigation and native mobile behavior.
   `main.layout.html` uses `{slot}`; custom layouts use leading page settings.
-- Public layouts may link to `/admin`; they need no admin CSRF meta or toolbar
-  mount and have no `app.current_admin` rendering state. Preserve private admin
-  CSRF/login/Blog controls and Contact's separate `{csrf}` input.
+- Public layouts may link to `/admin`. Preserve private admin CSRF, login and
+  Blog controls. Follow the installed runtime's Contact form contract in the
+  [apps reference](references/apps.md).
 - Keep theme decisions in `site/css/theme.css`, shared rules in
   `site/css/global.css` under `@layer styles`, and vendored assets unchanged.
   Use installed Prewind utilities and tokens; do not invent Tailwind classes,

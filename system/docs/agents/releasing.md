@@ -215,6 +215,26 @@ Linux ARM64 CLI artifacts are no longer built, staged or published.
 A Homebrew formula can install the appropriate Mac binary directly, with its release SHA-256 and
 no Go dependency. Creating/publishing that tap remains a separate step.
 
+## Starter skill bundle
+
+AIOS owns the shared ItsyKit authoring and Prewind skills. Update the starter
+from an exact AIOS commit using its synchronization workflow. Keep starter-only
+instructions in `templates/AGENTS.md`, `templates/.agents/site-requirements.md`
+or the relevant local guide under `templates/itsy/skills/`.
+
+Before releasing, review the pin in `system/templates/.agents/skills-source.md`
+for relevant updates. From an AIOS checkout, verify the final ItsyKit release
+candidate against the recorded pin.
+
+```sh
+python3 scripts/sync_skills.py --verify --consumer flea \
+  --checkout flea=/path/to/itsykit \
+  --base-ref <release-candidate-ref> --source-ref <recorded-aios-commit>
+```
+
+Generate a temporary site with the candidate CLI and check the installed
+manifest from its `.agents/` directory with `shasum -a 256 -c skills-source.sha256`.
+
 ## Development builds
 
 Run from anywhere on this Mac:

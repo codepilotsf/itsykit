@@ -9,7 +9,9 @@ Use the runtime-discovered global Impeccable skill and launcher, with the projec
 as cwd. Never install, copy, vendor or link Impeccable into a project. Keep project
 context and artifacts there. Preserve the stack, product truth, approved brand,
 design system and security rules. Do not add a framework or build step to follow
-toolkit examples. If the toolkit is missing or cannot run,
+toolkit examples, and do not layer competing full-page design kits (such as
+`design-taste-frontend`) on top of Impeccable and Prewind unless the user
+explicitly asks for that standalone kit. If the toolkit is missing or cannot run,
 report the limit and continue permitted work from existing context.
 
 ## Set the content scope before redesigning an existing website
@@ -74,9 +76,10 @@ to inline board buttons, expanded images, mobile views and downloads.
 
 ## Model and effort
 
-Use GPT-6.1 Sol for substantial Impeccable work and its authorized text/code
-helpers, at high reasoning or higher. Routine refinements use task-appropriate
-effort. Image-generation tools use their own models.
+Use the lead model selected for the task. When choosing a model for substantial
+Impeccable work or its text/code helpers, prefer GPT-6.1 Sol and high reasoning
+or higher. Routine refinements use task-appropriate effort. Image-generation
+tools use their own models.
 
 Verify effective settings from runtime metadata when available. Higher effort
 satisfies the minimum; unavailable metadata is a disclosed limit, not an automatic
@@ -86,8 +89,8 @@ user-selected model and report any concrete capability gap.
 Never reconfigure the thread executing the current turn, even for a same-model
 or reasoning-only change; it can interrupt the run. Do not require a new turn
 merely to normalize suitable settings. Discover available IDs/options only when
-needed for authorized child work and pass those choices explicitly. This skill
-grants no delegation, Git or deployment permission.
+needed for delegated child work and pass those choices explicitly. This skill
+grants no Git or deployment permission.
 
 ## Research when direction needs evidence
 

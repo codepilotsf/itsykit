@@ -8,7 +8,9 @@ Impeccable configuration fields. An existing project or user-selected transport 
 ## Choose the route before publishing links
 
 Record an `internal_preview_url` for agent inspection and an `owner_review_url`
-for the owner's device. Loopback works when server and owner browser share a
+for the owner's device before the first mockup for an owner-reviewed direction.
+For reviews on Sean's Mac from Kirin, discover the current private route using
+the steps below. Loopback works when server and owner browser share a
 machine, or an established forwarding route makes it work. A remote host's
 `localhost`/`127.0.0.1` is otherwise unsuitable, even if T3 can load it.
 
@@ -81,6 +83,23 @@ the allowlist and ZIP. Do not run concurrent pack/start/stop operations on one e
 The helper's stop command uses the recorded server's secret, never a bare PID kill.
 Do not stop a server owned by another task.
 
+## T3 Code boards
+
+When a board is required and T3 preview tools are available, call
+`preview_status` and use `preview_open` if needed to establish browser access.
+Shell `DISPLAY` does not establish availability. From the project, run the
+global launcher's `serve-question --start --no-open --payload <file>`, then
+immediately open its QUESTION URL through T3 `preview_open`. Use the internal
+loopback URL in T3 and the separate private review URL for the owner.
+
+After confirming the browser works, set `IMPECCABLE_QUESTION_FORCE=1` only for
+the required component-review serve invocation. Open its URL through T3.
+Follow manual detector guidance when no hook runs. Use an available image
+generator for declared comps. If no generator or configured fallback is
+available, use the visual code-led board. An empty CLI key probe alone does
+not establish tool availability. Fall back to text only after an actual
+board or browser failure, and disclose the reason.
+
 ## Keep the consultation intact
 
 For live question boards, use the runtime-discovered global launcher with project
@@ -95,9 +114,8 @@ polling and origin/host checks end to end before presenting it. Keep its key,
 desktop/mobile comparison, toggle and submission behavior. Serve before generating
 declared comps; retain local assets and exact prompt sidecars. Collect using
 `serve-question --wait --key <key>` and obey its exit codes: an unanswered choice
-stays pending. Re-roll with `--update --key <same-key> --payload <file>`; do not
-start another consultation. Apply T3's required preview opening and any narrowly
-scoped component-review force override when those project rules apply.
+stays pending. Re-roll with `--update --key <same-key> --payload <file>` to keep
+the same consultation.
 
 The static helper does **not** proxy live Impeccable servers or implement their
 answer protocol. If the installed launcher/established transport cannot expose

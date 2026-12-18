@@ -458,8 +458,10 @@ Focused guides ship in `itsy/skills/`:
   boards or references) and approve a sample page before the full build.
 The shared **itsykit-site** skill covers general authoring, real business
 content and verification, loading the same **prewind** and **design** skills used
-by other projects. Ongoing synchronization is not configured; installed source
-information is recorded in `.agents/skills-source.md`.
+by other projects. The installed AIOS snapshot is recorded in
+`.agents/skills-source.md`. It ships with the site and works locally. Keep
+site-specific instructions in `.agents/site-requirements.md` and use a reviewed
+AIOS sync when you choose to update the snapshot.
 
 Point your agent at the relevant `SKILL.md`. `AGENTS.md` routes these requests to
 the matching skill. They stay in Git but are excluded from serving and deployment; no particular agent plugin is

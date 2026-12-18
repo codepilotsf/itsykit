@@ -5,15 +5,24 @@ description: Style Prewind sites and applications using their installed tokens, 
 
 # Prewind styling
 
-Read the project's instructions and inspect its loaded Prewind stylesheet, version,
-theme and nearby markup. Use that project's Prewind documentation as the class
-reference. Do not assume Tailwind classes, arbitrary-value syntax, responsive
-prefixes, grid utilities or animation utilities exist in the installed version.
+Read the project's instructions and nearby markup. Before adding a token or
+utility, check the installed Prewind stylesheet and project theme for existing
+options. Use the project's Prewind documentation as the class reference and follow
+documented conventions when they fit the installed version. Do not assume Tailwind
+classes, arbitrary-value syntax, responsive prefixes, grid utilities or animation
+utilities exist in that version.
 
 - Start with Prewind's shared element defaults and theme tokens. Use documented
   utilities for layout, spacing, sizing, alignment and responsive adjustments.
+- Use `bg-success` in markup for a success background and `var(--success)` for
+  the fill in a shared success button's CSS. Preserve shared components' existing
+  interaction and accessibility states, including hover, active, visible
+  keyboard focus and disabled styling.
 - Reuse the theme's fluid type and spacing scale. Change shared tokens in the
   project's theme file rather than scattering competing values through templates.
+- If the project needs a new theme token, explain what existing tokens and
+  utilities cannot express, define the token in the project theme and document
+  it as a project-specific extension.
 - Use `.container` for content that follows the site's shared measure. An approved
   full-bleed image, graphic background, oversized display treatment or asymmetric
   composition may sit outside it with deliberate responsive bounds. Do not use

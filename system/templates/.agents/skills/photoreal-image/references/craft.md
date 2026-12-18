@@ -54,7 +54,7 @@ Use only applicable elements; the examples are not a mandatory prompt template.
 
 ## Vocabulary Banks
 
-### Moment (block 2)
+### Moment (element 2)
 
 The instant, not the activity. Useful shapes:
 
@@ -67,7 +67,7 @@ The instant, not the activity. Useful shapes:
 
 Always name **what just happened** and **what is about to**.
 
-### Light (block 3)
+### Light (element 3)
 
 - **Natural:** golden hour rim light, blue hour ambient, overcast softbox sky, hard midday sun, dappled light through leaves, window light falling off across a room, bounce from a white wall, skylight top light
 - **Practical:** bare tungsten work lamp, fluorescent tube with a green cast, monitor glow, headlights through fog, neon spill, phone screen underlight, firelight flicker, open refrigerator
@@ -76,7 +76,7 @@ Always name **what just happened** and **what is about to**.
 - **Ratios:** 1:1 flat and honest · 2:1 gentle modeling · 4:1 dramatic, shadow still reads · 8:1+ low key, falls to black
 - **Light ideas:** a single shaft crossing a dark room · subject in shadow against a blown-out ground · rim only, face falling to black · one practical doing all the work · light from below (unnatural, uneasy) · silhouette with detail only in the highlights
 
-### Camera & rendering (block 4)
+### Camera & rendering (element 4)
 
 **Bodies:** full-frame mirrorless (clean, neutral) · full-frame cinema camera (filmic latitude, gentle highlight roll-off) · medium format (extreme detail, shallow plane, commercial polish) · 35mm film with visible grain (reportage) · disposable with on-camera flash (harsh, hot foreground) · security camera or dashcam (low contrast, smear, timestamp) · large format view camera (near-to-far sharpness, corrected verticals)
 
@@ -93,7 +93,7 @@ Always name **what just happened** and **what is about to**.
 
 **Exposure decisions:** expose for the highlights and let the shadows block up · protect skin at Zone VI · let the window blow · retain detail only in the highlights (silhouette) · overexpose a stop for an airy high-key look
 
-### Composition (block 5)
+### Composition (element 5)
 
 - **Layering** – something in each of foreground, midground, background. Depth comes from planes, not from bokeh.
 - **Figure-to-ground separation** – by tone, by color, or by focus. Name which one.
@@ -106,11 +106,11 @@ Always name **what just happened** and **what is about to**.
 - **Entry and exit** – where the eye enters the frame and where it leaves.
 - **Diagonals** carry energy; **horizontals** carry calm; **frame-within-frame** carries containment.
 
-### Environment (block 6)
+### Environment (element 6)
 
 Distribute across planes. Include at least one thing that does not serve the picture – a coat over a chair back, mismatched chairs, a charging cable, a bottle set down and forgotten, a printed notice taped crooked. Real photographs contain irrelevant objects; perfect relevance is a tell.
 
-### Subject truth (block 7)
+### Subject truth (element 7)
 
 - **Micro-expression:** asymmetrical – one brow higher, mouth slightly open, mid-blink, mid-speech, the expression between two expressions
 - **Gaze:** aimed at a *specific* thing in or out of frame, never vaguely at the lens unless intended. Dead, unfocused eyes are the second-biggest AI tell after perfection.
@@ -132,7 +132,7 @@ Distribute across planes. Include at least one thing that does not serve the pic
 
 Not a flaw – a fact with a history. A child's drawing taped inside a service panel · a wedding ring over a work glove · one mismatched sock · a rosary on the rear-view mirror · a name scratched into a tool handle · a bandage on the wrong hand · a birthday card still standing on the shelf in March. It should be describable to someone else in one sentence, and it should be the thing they remember.
 
-### Palette (block 10)
+### Palette (element 10)
 
 Name the **relationship** first, then the tones. Complementary (warm subject, cool ground) · analogous (a single family, harmony) · near-monochrome with one saturated break · split-tone (cool shadows, warm highlights) · muted with a single accent.
 
@@ -140,7 +140,7 @@ Starting points: Industrial – brushed metal, neutral gray, safety yellow, navy
 
 Film stocks and grades: `references/looks.md` §3.
 
-### Realism directives (close block 10 – vary the wording)
+### Realism directives (closing line – vary the wording)
 
 "An unretouched frame from a photo essay." · "Indistinguishable from a photograph taken on assignment." · "A still pulled from a feature film, color-graded but not stylized." · "Shot for an annual report – competent and honest, not glamorous." · "A frame the photographer would have printed."
 
@@ -150,7 +150,7 @@ Always pair with the negative list: no CGI appearance, no plastic or waxy skin, 
 
 ## Scene Adaptations
 
-| Scene type | Swap block 7 (Subject truth) for | Emphasize |
+| Scene type | Swap Subject truth for | Emphasize |
 |---|---|---|
 | Product / e-commerce | Materials & surfaces: substrate, finish, micro-texture, edge wear | Lighting shape, reflection control, contact shadow, 100mm macro, f/8 |
 | Architecture / interior | Materials: flooring, wall finish, fixture metal, textile | Corrected verticals, time of day, occupied clutter, dusk balance |
@@ -165,4 +165,4 @@ Most models mangle rendered text. If the image must contain legible words (a sig
 
 ## Locking a House Style Across Many Images
 
-Freeze blocks 3, 4 and 10 (or pick one preset from `references/looks.md`) and vary only 1, 2, 5, 6, 7, 9. Write the frozen blocks once into `style.txt`, then `cat style.txt shot.txt > prompt.txt` before generating. Faces can still drift between images; use the selected tool’s supported reference-image workflow when identity must be preserved.
+Freeze Light, Camera and Palette (or pick one preset from `references/looks.md`) and vary the scene elements. Write the frozen style once into `style.txt`, then `cat style.txt shot.txt > prompt.txt` before generating. Faces can still drift between images; use the selected tool’s supported reference-image workflow when identity must be preserved.

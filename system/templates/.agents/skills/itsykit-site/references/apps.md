@@ -17,8 +17,9 @@ preserving other fields and using an approved recipient:
 Provide `site/contact/index.html` and `site/contact/thank-you.html`, or the
 corresponding directory at the chosen mount. Do not also create `site/contact.html`.
 Use a native URL-encoded POST to that mount with required `name`, `email`,
-`message`, optional hidden empty spam trap `website`, and explicit `{csrf}` inside
-the form. `{csrf}` emits the entire hidden `_csrf` control, not a token value.
+`message` and optional hidden empty spam trap `website`. ItsyKit 0.25.0 adds the
+hidden `_csrf` control to ordinary same-origin app POST forms. Older versions use
+an explicit `{csrf}` inside the form, which remains supported.
 Unknown/repeated fields, arbitrary forms, multipart uploads, recipient controls
 and visitor-selected success URLs are unsupported. Form controls remain ordinary
 developer-authored HTML.
@@ -47,7 +48,7 @@ Never copy sessions or expose authenticated admin state on public pages.
 authenticated admins go to `/admin/blog` when enabled, otherwise a status page
 with Sign out. Preserve exact Origin/Host checks, host-bound HttpOnly/SameSite
 sessions, production HTTPS and content-version checks. Admin forms use the hidden
-`csrf` control from `{admin.csrf}`; Contact retains its separate `{csrf}` input.
+`csrf` control from `{admin.csrf}`. Keep the installed Contact CSRF behavior above.
 Blog multipart saves must check `X-CSRF-Token` before parsing uploads, then check
 form CSRF. Preserve bounded processing, sanitization, immutable photo publication
 and stale-save protection; failed saves retain the browser draft.

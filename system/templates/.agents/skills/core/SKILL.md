@@ -1,28 +1,29 @@
 ---
 name: core
-description: Shared task continuity, decision, evidence and handoff practices. Read when project AGENTS.md requires it; project rules and personal preferences retain their authority.
+description: Shared continuity, decision and handoff practices for substantive implementation or multi-step work, or when the project requires them.
 ---
 
 # Core working practices
 
-Read once at task start when directed by the project's AGENTS.md. Load only
-skills and references relevant to the current task. Reuse context already read;
-revisit changed sections, conflicts or missing evidence rather than whole guides.
+Read each relevant skill once per task, including across follow-ups. Choose one
+copy and open its references only when they apply. Reopen the needed section if
+it changes or its context is lost.
 
 ## Choose the shortest sufficient workflow
 
 For project questions, explanations, planning and read-only reviews, inspect the
 existing checkout and answer. Do not create branches/worktrees or start
-implementation in anticipation of possible edits. Reassess isolation when edits
-are requested; an implementation request alone does not require a new worktree.
+implementation in anticipation of possible edits. For requested development,
+reuse the task worktree or isolate a new independent task per task-delivery.
 
-For a clear, routine request, inspect the affected paths, make the scoped update,
-run the checks that establish it worked, then deliver. A mechanical copy across
-many projects does not become application development because the list is long.
-Reuse source validation for identical copies; check each destination for drift.
-Do not add plans, helper frameworks, review branches, PRs or repeated checks merely
-to demonstrate diligence. Honor actual project requirements and concrete risks.
-Do not hold a completed result for optional cleanup or registry bookkeeping.
+For routine work, inspect the affected paths and closest existing pattern, make
+the scoped change, review the diff, run relevant checks and finish. Batch
+independent reads and keep output focused. Use completion notifications where
+available and avoid repeatedly polling unchanged work.
+
+Mechanical sync uses source validation once and checks each destination for
+drift. Keep extra branches, review requests and housekeeping tied to actual
+requirements or risks.
 
 ## Scope and continuity
 
@@ -61,6 +62,16 @@ decide and state the assumption. Git permission does not delegate product direct
 - Keep updates concise. Explain findings, decisions and what the next step resolves.
 - Never use em dashes (U+2014) in authored prose or responses; use ` – ` instead.
 
+## Engineering boundaries
+
+For implementation involving persistence, external services, background work,
+uploads or shared runtime resources, read [reliability boundaries](references/reliability.md)
+and apply the relevant rules. Keep slow work outside database transactions and
+shared locks; bound resource use and failure propagation. A one-user launch does
+not justify an operation that can freeze unrelated requests. Verify the affected
+failure boundary, not just the successful single-user flow. Ordinary prose and
+mechanical edits do not need an architecture audit.
+
 ## Browser cleanup
 
 Reuse task-owned tabs. Close temporary inspection tabs through the normal tab
@@ -71,18 +82,14 @@ shared browser or close all tabs for routine cleanup. Report a cleanup failure.
 
 ## Evidence and delivery
 
-Inspect Git status and preserve unrelated or concurrent work. Load
-[task-delivery](../task-delivery/SKILL.md) for implementation, checks and Git
-mechanics; permissions come from the project or user. Report only observed checks
-and actions, preserve test isolation and complete reviewable work before asking
-for any missing authorization.
+For requested development or explicit undo, use the delivery route selected
+by the owner's instructions. Sean uses his personal task-delivery skill when
+installed. Other owners use [shared task-delivery](../task-delivery/SKILL.md)
+with their project rules and authority. Local maintenance and read-only work
+stay local.
 
-Use structured input when a required answer is pending and leave the task
-awaiting input, not Done. If the runtime cannot expose that state, say so. A
-consultation remains open while required decisions or actionable work remain.
-At completion, report the result, verification and material limits, then stop.
-Standing Git permission authorizes delivery actions; it does not make every
-local maintenance request a mandatory push/PR/merge exercise.
+Use structured input for required decisions and keep blocked work pending.
+Report observed results and any missing checks or permissions.
 
 ## Shared-skill updates
 

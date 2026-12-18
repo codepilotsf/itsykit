@@ -14,7 +14,7 @@ Managed servers use `/usr/local/bin/itsy-server`, service/account `itsy`,
 `itsy-sync` baselines and deployment protocol 30 (`ITSY_DEPLOY=30`). Canonical
 release URLs use `https://itsykit.dev/releases/` and `itsy-*` artifacts.
 
-App protocol is version 3 (`/_itsy/handshake`, `X-Itsy-Session`,
+ItsyKit 0.24.0 introduced app protocol 3 (`/_itsy/handshake`, `X-Itsy-Session`,
 `__Host-itsy-session-<app>`). Optional top-level `basic_auth` in
 `itsy.config.json` gates a site per environment (`"dev"` in `itsy dev`;
 `deploy.branches.<branch>.env` defaulting to `"production"` on the server)

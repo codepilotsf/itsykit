@@ -1,7 +1,10 @@
 # Deployment preparation
 
-Read only when deployment or host resource pressure is in scope. This guide
-does not authorize a rollout.
+For an established deployment, check the project's target, rollout procedure,
+health signals and recovery path before triggering a push, merge or manual job.
+Use standing authorization for routine rollout. Respect project exceptions,
+environment gates and any request for pre-deployment review. Configuring a new
+destination or changing access needs its own authority.
 
 ## Resource-aware deployment preparation
 

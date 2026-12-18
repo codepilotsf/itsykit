@@ -55,20 +55,20 @@ Change one thing. The right-hand column is the edit, not a rewrite.
 
 | Symptom | Edit |
 |---|---|
-| Everything equally sharp | Block 4: drop the aperture (f/1.4–f/2.8) and name the focal plane *and* what falls off – "sharp on the near eye, the far shoulder already soft" |
-| Waxy or airbrushed skin | Name plausible skin texture and light response for this subject; preserve reference identity |
-| Flat, no drama | Block 3: state a ratio (4:1 or 8:1) and kill the fill – "no fill from camera right; that side falls to near-black" |
-| Muddy color | Block 10: state the relationship before the tones. "Near-monochrome cool grey with a single sodium-orange break" |
-| Subject lost in background | Block 5: name the separation mechanism – "the pale wall behind him is two stops brighter, silhouetting the shoulder line" |
-| Feels staged | Reconsider action, vantage and the specific moment; add incidental objects only if they belong |
-| Feels generic | Block 9: the punctum was dropped or too vague. Make it a physical object with an implied history |
-| Tangents at the edges | Block 5: "the doorframe clears his head by a hand's width; no line touches the frame edge" |
-| Symmetrical AI face | Block 7: "asymmetrical expression, one brow slightly higher, weight on the left foot, mid-blink" |
-| Composition is boring | Block 1: change the vantage, not the words – through a doorway, over a shoulder, from below the work surface, reflected in glass |
+| Everything equally sharp | Camera: drop the aperture (f/1.4–f/2.8) and name the focal plane *and* what falls off – "sharp on the near eye, the far shoulder already soft" |
+| Waxy or airbrushed skin | Subject truth: name plausible skin texture and light response for this subject; preserve reference identity |
+| Flat, no drama | Light: state a ratio (4:1 or 8:1) and kill the fill – "no fill from camera right; that side falls to near-black" |
+| Muddy color | Palette: state the relationship before the tones – "near-monochrome cool grey with a single sodium-orange break" |
+| Subject lost in background | Composition: name the separation mechanism – "the pale wall behind him is two stops brighter, silhouetting the shoulder line" |
+| Feels staged | Moment: reconsider action, vantage and the specific moment; add incidental objects only if they belong |
+| Feels generic | Distinctive detail: the punctum was dropped or too vague; make it a physical object with an implied history |
+| Tangents at the edges | Composition: "the doorframe clears his head by a hand's width; no line touches the frame edge" |
+| Symmetrical AI face | Subject truth: "asymmetrical expression, one brow slightly higher, weight on the left foot, mid-blink" |
+| Composition is boring | Frame: change the vantage, not the words – through a doorway, over a shoulder, from below the work surface, reflected in glass |
 | Text is garbled | Use the selected tool’s text-capable edit/generation mode when available; shorten and quote the exact requested text |
-| Hands wrong | Block 7: give the hands a specific task and state the grip – "left hand braced flat on the panel, right hand closed around the wrench handle" |
-| Too clean / too pretty | `references/looks.md` §4: add the relevant clichés to the block 10 negative list |
-| Right idea, wrong intensity | Do not touch the blocks. Generate another candidate only within the authorized count and budget – some of this is sampling luck |
+| Hands wrong | Subject truth: give the hands a specific task and state the grip – "left hand braced flat on the panel, right hand closed around the wrench handle" |
+| Too clean / too pretty | Negative list (`references/looks.md` §4): add the relevant clichés to the closing negative list |
+| Right idea, wrong intensity | Do not rewrite the prompt; generate another candidate only within the authorized count and budget – some of this is sampling luck |
 
 ---
 

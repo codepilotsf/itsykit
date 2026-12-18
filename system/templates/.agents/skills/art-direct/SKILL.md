@@ -66,7 +66,7 @@ and display size. Generate only the assets the user requested.
 
 Write one natural-language prompt for the actual selected generator. Do not output
 prompts for several unrequested services or invent model parameters. Save the exact
-prompt beside the project artifact. Use the built-in ChatGPT image-generation tool
+prompt beside the project artifact. Use the runtime's built-in image-generation tool
 and its installed imagegen guidance when available. A photographic brief can use
 photoreal-image's camera, materials and critique workflow. A missing companion skill
 does not authorize downloading it or claiming it was loaded.
