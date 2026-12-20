@@ -195,39 +195,7 @@ func loadProject(root string, content *snips.Store, mediaRoot, runtimeRoot, env 
 	if err := loadDataDirectory(boundary, "itsy/data", "data", p.Data); err != nil {
 		return nil, err
 	}
-	err = fs.WalkDir(views.FS(), ".", func(path string, d fs.DirEntry, e error) error {
-		if e != nil {
-			return e
-		}
-		if path != "." && !sitefiles.Included("site/"+path) {
-			if d.IsDir() {
-				return fs.SkipDir
-			}
-			return nil
-		}
-		if d.IsDir() {
-			return nil
-		}
-		rel := path
-		if strings.HasSuffix(rel, ".html") {
-			data, e := readFile(views, path)
-			if e != nil {
-				return e
-			}
-			if bytes.Contains(data, []byte("[[NW")) {
-				return fmt.Errorf("%s: reserved template delimiter [[NW", rel)
-			}
-			if err := checkRemovedPageMarkup(rel, string(data)); err != nil {
-				return err
-			}
-			p.files[rel] = string(data)
-		}
-		if strings.HasPrefix(d.Name(), "_") && strings.HasSuffix(rel, ".html") && rel != "main.layout.html" && rel != "_404.html" && rel != "_500.html" {
-			p.Partials[rel] = p.files[rel]
-		}
-		return nil
-	})
-	if err != nil {
+	if err := p.loadTemplateSources(views); err != nil {
 		return nil, err
 	}
 	// Compile all partials, even unused ones, so broken includes fail validation.
@@ -246,62 +214,7 @@ func loadProject(root string, content *snips.Store, mediaRoot, runtimeRoot, env 
 			return nil, err
 		}
 	}
-	routes := map[string]string{}
-	err = fs.WalkDir(views.FS(), ".", func(path string, d fs.DirEntry, e error) error {
-		if e != nil {
-			return e
-		}
-		if path == "." {
-			return nil
-		}
-		if !sitefiles.Included("site/" + path) {
-			if d.IsDir() {
-				return fs.SkipDir
-			}
-			return nil
-		}
-		rel := path
-		if strings.HasSuffix(rel, ".layout.html") {
-			return nil
-		}
-		if strings.HasPrefix(d.Name(), "_") || strings.HasPrefix(d.Name(), ".") {
-			if d.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if rel == "admin" && d.IsDir() {
-			return filepath.SkipDir
-		}
-		if d.IsDir() {
-			return nil
-		}
-		route := "/" + rel
-		isPage := strings.HasSuffix(rel, ".html")
-		if isPage {
-			route = pageRoute(rel)
-		}
-		if !safeURL(route) {
-			return fmt.Errorf("%s: unsupported public URL %q", rel, route)
-		}
-		if route == "/admin" || strings.HasPrefix(route, "/admin/") {
-			return fmt.Errorf("%s: /admin is reserved for the editor", rel)
-		}
-		if previous, ok := routes[route]; ok {
-			return fmt.Errorf("route collision at %s: %s and %s", route, previous, rel)
-		}
-		routes[route] = rel
-		if isPage {
-			t, e := p.buildTemplate(rel, true)
-			if e != nil {
-				return e
-			}
-			p.Pages[route] = t
-		} else {
-			p.Assets[route] = "site/" + path
-		}
-		return nil
-	})
+	routes, err := p.loadPublicRoutes(views.FS())
 	if err != nil {
 		return nil, err
 	}
@@ -363,37 +276,6 @@ func loadProject(root string, content *snips.Store, mediaRoot, runtimeRoot, env 
 	}
 	loaded = true
 	return p, nil
-}
-
-func (p *Project) buildTemplate(file string, layout bool) (*template.Template, error) {
-	text, settings, err := pageSettings(file, p.files[file])
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file, err)
-	}
-	selected := settings.Layout
-	if selected == "" {
-		selected = "main.layout.html"
-	}
-	body, err := p.compile(text, file, nil, map[string]string{})
-	if err != nil {
-		return nil, err
-	}
-	source := body
-	if wrapper, ok := p.files[selected]; layout && ok {
-		wrapper, _, _ = pageSettings(selected, wrapper)
-		compiled, e := p.compile(wrapper, selected, nil, map[string]string{})
-		if e != nil {
-			return nil, e
-		}
-		if e := checkCSRFContexts(strings.ReplaceAll(compiled, `[[NW template "body" $ NW]]`, body)); e != nil {
-			return nil, fmt.Errorf("%s: %w", selected, e)
-		}
-		source = `[[NW define "body" NW]]` + body + `[[NW end NW]]` + compiled
-	}
-	if err := checkCSRFContexts(source); err != nil {
-		return nil, fmt.Errorf("%s: %w", file, err)
-	}
-	return template.New(file).Delims("[[NW", "NW]]").Funcs(template.FuncMap{"blogBody": blogBody, "lookup": lookup, "collection": collection}).Parse(source)
 }
 
 func (p *Project) render(t *template.Template, route string) ([]byte, error) {

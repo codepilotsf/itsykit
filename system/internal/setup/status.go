@@ -17,6 +17,14 @@ import (
 	"itsy/internal/syncstate"
 )
 
+var statusCommit = regexp.MustCompile(`^([0-9a-f]{40}|[0-9a-f]{64})$`)
+
+type remoteDeploymentStatus struct {
+	snapshot syncstate.Snapshot
+	site     admin.SiteSummary
+	commit   string
+}
+
 // Status validates an already-loaded project and reads its branch's deployment.
 // It never configures a destination, pulls content, or updates a baseline.
 func Status(ctx context.Context, p *site.Project, in io.Reader, out, errOut io.Writer, terminal bool) error {
@@ -79,10 +87,8 @@ func status(ctx context.Context, p *site.Project, in io.Reader, out, errOut io.W
 	}
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
-	var remote syncstate.Snapshot
-	var record admin.ReleaseRecord
+	var remote remoteDeploymentStatus
 	var websiteErr error
-	var liveInfo admin.SiteSummary
 	baseline, err := readBaseline(ctx, p.Root, settings)
 	if err == nil && baseline.Snips != nil {
 		var raw []byte
@@ -97,40 +103,10 @@ func status(ctx context.Context, p *site.Project, in io.Reader, out, errOut io.W
 	if err == nil {
 		err = withServerAdmin(ctx, settings.Target, in, out, diagnostic, wrapped, func(r serverAdmin) error {
 			var e error
-			remote, e = fetchState(ctx, settings, r.ssh, r.root)
-			if e != nil || !remote.Exists {
+			remote, e = readRemoteDeploymentStatus(ctx, settings, r)
+			if e != nil || !remote.snapshot.Exists {
 				return e
 			}
-			inventory, e := fetchSites(ctx, r)
-			if e != nil {
-				return e
-			}
-			found := map[string]bool{}
-			for _, item := range inventory {
-				if item.Name == settings.Name && item.Branch == state.Branch && item.Managed && item.Release == filepath.Base(remote.Revision) {
-					liveInfo = item
-					for _, domain := range item.Domains {
-						found[domain] = true
-					}
-				}
-			}
-			for _, domain := range admin.Domains(settings.Domain) {
-				if !found[domain] {
-					return fmt.Errorf("the saved domain or active deployment changed; check the branch's deployment settings and retry")
-				}
-			}
-			raw, e := captureAdmin(ctx, "/usr/local/bin/itsy-server -history -name "+shellQuote(settings.Name)+" -branch "+shellQuote(settings.Branch), r.ssh, r.root)
-			if e != nil {
-				return e
-			}
-			var records []admin.ReleaseRecord
-			if e = json.Unmarshal(raw, &records); e != nil {
-				return fmt.Errorf("could not read deployment history")
-			}
-			if len(records) == 0 || records[0].ID != filepath.Base(remote.Revision) || records[0].Branch != state.Branch || !regexp.MustCompile(`^([0-9a-f]{40}|[0-9a-f]{64})$`).MatchString(records[0].Commit) {
-				return fmt.Errorf("deployment history does not match the live snapshot; run itsy status again")
-			}
-			record = records[0]
 			for _, url := range statusCheckURLs(settings) {
 				if e := check(ctx, url); e != nil {
 					websiteErr = fmt.Errorf("%s: %w", url, e)
@@ -146,11 +122,11 @@ func status(ctx context.Context, p *site.Project, in io.Reader, out, errOut io.W
 		fmt.Fprintln(out, "  Comparison   Unavailable\n\nLocal validation passed. Remote state could not be checked.")
 		return err
 	}
-	if !remote.Exists {
+	if !remote.snapshot.Exists {
 		fmt.Fprintln(out, "  State        Not deployed\n\nNext: run itsy deploy to publish this branch.")
 		return nil
 	}
-	printIndexing(out, liveInfo)
+	printIndexing(out, remote.site)
 	if websiteErr == nil {
 		fmt.Fprintln(out, "  Connection   Reachable")
 	} else {
@@ -159,19 +135,19 @@ func status(ctx context.Context, p *site.Project, in io.Reader, out, errOut io.W
 	code := "Matches latest local commit"
 	if state.Commit == "" {
 		code = "No local commit to compare"
-	} else if record.Commit != state.Commit {
-		code = "Different commits (local " + shortCommit(state.Commit) + ", live " + shortCommit(record.Commit) + ")"
+	} else if remote.commit != state.Commit {
+		code = "Different commits (local " + shortCommit(state.Commit) + ", live " + shortCommit(remote.commit) + ")"
 	}
 	fmt.Fprintf(out, "  Code         %s\n", code)
 	if changes > 0 {
 		fmt.Fprintf(out, "  Local files  %d uncommitted changes, not deployed\n", changes)
 	}
-	content := syncstate.CompareContent(baseline.Snips, p.Content, remote.Snips)
+	content := syncstate.CompareContent(baseline.Snips, p.Content, remote.snapshot.Snips)
 	fmt.Fprintf(out, "  Content      %s\n", content.String())
 	switch {
 	case content.Different > 0:
 		fmt.Fprintln(out, "\nNext: run itsy pull to review content differences.")
-	case changes > 0 || state.Commit != record.Commit:
+	case changes > 0 || state.Commit != remote.commit:
 		fmt.Fprintln(out, "\nNext: review your local changes, then run itsy deploy to publish code.")
 	default:
 		fmt.Fprintln(out, "\nCode and content match. Styles are part of the code release.")
@@ -180,6 +156,47 @@ func status(ctx context.Context, p *site.Project, in io.Reader, out, errOut io.W
 		return fmt.Errorf("the public website could not be reached; check its DNS, TLS and server availability")
 	}
 	return nil
+}
+
+func readRemoteDeploymentStatus(ctx context.Context, settings DeploySettings, r serverAdmin) (remoteDeploymentStatus, error) {
+	snapshot, err := fetchState(ctx, settings, r.ssh, r.root)
+	if err != nil || !snapshot.Exists {
+		return remoteDeploymentStatus{snapshot: snapshot}, err
+	}
+	release := filepath.Base(snapshot.Revision)
+	inventory, err := fetchSites(ctx, r)
+	if err != nil {
+		return remoteDeploymentStatus{}, err
+	}
+	var liveSite admin.SiteSummary
+	domains := map[string]bool{}
+	for _, item := range inventory {
+		if item.Name != settings.Name || item.Branch != settings.Branch || !item.Managed || item.Release != release {
+			continue
+		}
+		liveSite = item
+		for _, domain := range item.Domains {
+			domains[domain] = true
+		}
+	}
+	for _, domain := range admin.Domains(settings.Domain) {
+		if !domains[domain] {
+			return remoteDeploymentStatus{}, fmt.Errorf("the saved domain or active deployment changed; check the branch's deployment settings and retry")
+		}
+	}
+
+	raw, err := captureAdmin(ctx, "/usr/local/bin/itsy-server -history -name "+shellQuote(settings.Name)+" -branch "+shellQuote(settings.Branch), r.ssh, r.root)
+	if err != nil {
+		return remoteDeploymentStatus{}, err
+	}
+	var records []admin.ReleaseRecord
+	if err := json.Unmarshal(raw, &records); err != nil {
+		return remoteDeploymentStatus{}, fmt.Errorf("could not read deployment history")
+	}
+	if len(records) == 0 || records[0].ID != release || records[0].Branch != settings.Branch || !statusCommit.MatchString(records[0].Commit) {
+		return remoteDeploymentStatus{}, fmt.Errorf("deployment history does not match the live snapshot; run itsy status again")
+	}
+	return remoteDeploymentStatus{snapshot: snapshot, site: liveSite, commit: records[0].Commit}, nil
 }
 
 func statusURL(s DeploySettings) string { return strings.Join(statusURLs(s), ", ") }

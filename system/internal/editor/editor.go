@@ -189,50 +189,57 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.page(w, view{Mode: "setup", Instructions: message})
 		return
 	}
-	if r.Method == "POST" {
-		switch r.URL.Path {
-		case "/admin/code":
-			h.requestCode(w, r)
-			return
-		case "/admin/verify":
-			h.verifyCode(w, r)
-			return
-		case "/admin/logout", "/admin/activity", "/admin/blog/save":
-			if !logged || !equal(s.csrf, r.FormValue("csrf")) {
-				http.Error(w, "Your session expired. Please sign in again.", 403)
-				return
-			}
-			if r.URL.Path == "/admin/logout" {
-				h.mu.Lock()
-				err := h.sessionTransaction(func(values map[[32]byte]session) error {
-					delete(values, key(h.getCookie(r, "session")))
-					return nil
-				})
-				h.mu.Unlock()
-				if err != nil {
-					h.sessionError(w, err)
-					return
-				}
-				h.cookie(w, "session", "", -1)
-				http.Redirect(w, r, "/admin", 303)
-				return
-			}
-			if !h.renew(w, r) {
-				return
-			}
-			if r.URL.Path == "/admin/activity" {
-				w.WriteHeader(http.StatusNoContent)
-				return
-			}
-			if r.URL.Path == "/admin/blog/save" {
-				h.saveBlog(w, r)
-				return
-			}
-		default:
-			http.NotFound(w, r)
+	if r.Method == http.MethodPost {
+		h.servePost(w, r, s, logged)
+		return
+	}
+	h.servePage(w, r, s, logged)
+}
+
+func (h *Handler) servePost(w http.ResponseWriter, r *http.Request, s session, logged bool) {
+	switch r.URL.Path {
+	case "/admin/code":
+		h.requestCode(w, r)
+	case "/admin/verify":
+		h.verifyCode(w, r)
+	case "/admin/logout", "/admin/activity", "/admin/blog/save":
+		if !logged || !equal(s.csrf, r.FormValue("csrf")) {
+			http.Error(w, "Your session expired. Please sign in again.", 403)
 			return
 		}
+		if r.URL.Path == "/admin/logout" {
+			h.signOut(w, r)
+			return
+		}
+		if !h.renew(w, r) {
+			return
+		}
+		if r.URL.Path == "/admin/activity" {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		h.saveBlog(w, r)
+	default:
+		http.NotFound(w, r)
 	}
+}
+
+func (h *Handler) signOut(w http.ResponseWriter, r *http.Request) {
+	h.mu.Lock()
+	err := h.sessionTransaction(func(values map[[32]byte]session) error {
+		delete(values, key(h.getCookie(r, "session")))
+		return nil
+	})
+	h.mu.Unlock()
+	if err != nil {
+		h.sessionError(w, err)
+		return
+	}
+	h.cookie(w, "session", "", -1)
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
+}
+
+func (h *Handler) servePage(w http.ResponseWriter, r *http.Request, s session, logged bool) {
 	if r.URL.Path == "/admin/blog" || r.URL.Path == "/admin/blog/edit" {
 		if !logged {
 			http.Redirect(w, r, "/admin", 303)

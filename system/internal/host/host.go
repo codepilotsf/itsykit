@@ -3,21 +3,15 @@
 package host
 
 import (
-	"bytes"
 	"context"
 	"crypto/tls"
-	"encoding/json"
 	"fmt"
 	"io"
-	"itsy/internal/sitefiles"
 	"log"
 	"net"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
-	"strconv"
-	"strings"
 	"time"
 
 	"itsy/internal/appapi"
@@ -26,85 +20,17 @@ import (
 	"itsy/internal/editstore"
 	"itsy/internal/mailer"
 	"itsy/internal/site"
+	"itsy/internal/sitefiles"
 	"itsy/internal/snips"
 )
-
-const HealthPath = "/_itsy/health"
-
-type Config struct {
-	Indexing     map[string]string `json:"indexing,omitempty"`
-	Downloads    map[string]string `json:"downloads,omitempty"`
-	Content      map[string]string `json:"content,omitempty"`
-	Listen       string            `json:"listen"`
-	Sites        map[string]string `json:"sites"`
-	Revision     string            `json:"revision,omitempty"`
-	TLS          *TLSConfig        `json:"tls,omitempty"`
-	Redirects    map[string]string `json:"redirects,omitempty"`
-	SiteBranches map[string]string `json:"site_branches,omitempty"`
-	SiteEnvs     map[string]string `json:"site_envs,omitempty"`
-	Commits      map[string]string `json:"commits,omitempty"`
-
-	indexingWarnings map[string][]string
-}
-
-func (c Config) EnvForSite(name string) string {
-	if name != "" && c.SiteEnvs[name] != "" {
-		return c.SiteEnvs[name]
-	}
-	return "production"
-}
-
-func (c Config) EnvFor(host, root, contentPath string) string {
-	if contentPath != "" {
-		name := filepath.Base(filepath.Dir(filepath.Dir(contentPath)))
-		if env := c.SiteEnvs[name]; env != "" {
-			return env
-		}
-	}
-	if filepath.Base(filepath.Dir(root)) == "releases" {
-		name := filepath.Base(filepath.Dir(filepath.Dir(root)))
-		if env := c.SiteEnvs[name]; env != "" {
-			return env
-		}
-	}
-	if env := c.SiteEnvs[host]; env != "" {
-		return env
-	}
-	return "production"
-}
 
 func Load(configPath string, logger *log.Logger) (Config, http.Handler, error) {
 	return load(configPath, logger, mailer.Env())
 }
 
 func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, http.Handler, error) {
-	data, err := os.ReadFile(configPath)
+	config, err := readConfig(configPath)
 	if err != nil {
-		return Config{}, nil, err
-	}
-	var config Config
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&config); err != nil {
-		return config, nil, err
-	}
-	if err := decoder.Decode(new(any)); err != io.EOF {
-		return config, nil, fmt.Errorf("server config must contain one JSON object")
-	}
-	address, port, err := net.SplitHostPort(config.Listen)
-	portNumber, portErr := strconv.Atoi(port)
-	if err != nil || portErr != nil || portNumber < 1 || portNumber > 65535 || (address != "" && net.ParseIP(address) == nil) {
-		return config, nil, fmt.Errorf("server listen must be an IP address (or empty wildcard) and numeric port 1-65535")
-	}
-	if err := validateTLS(config); err != nil {
-		return config, nil, err
-	}
-	for from, to := range config.Redirects {
-		if !ValidDomain(from) || !ValidDomain(to) || from == to || config.Sites[from] == "" || config.Sites[to] == "" || config.Redirects[to] != "" {
-			return config, nil, fmt.Errorf("invalid host redirect %s to %s: use distinct registered domains and a destination without a redirect", from, to)
-		}
-	}
-	if err := validateIndexing(config); err != nil {
 		return config, nil, err
 	}
 	for name, env := range config.SiteEnvs {
@@ -257,48 +183,7 @@ func load(configPath string, logger *log.Logger, sender mailer.Sender) (Config, 
 			}
 		}
 	}
-	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == HealthPath {
-			w.Header().Set("Cache-Control", "no-store")
-			w.Header().Set("X-Itsy-Revision", config.Revision)
-			if _, ok := handlers[requestHost(r)]; ok {
-				w.Header().Set("X-Itsy-Site", requestHost(r))
-			}
-			w.Header().Set("Content-Type", "application/json")
-			if r.Method != "GET" && r.Method != "HEAD" {
-				w.Header().Set("Allow", "GET, HEAD")
-				w.WriteHeader(405)
-				return
-			}
-			if r.Method == "GET" {
-				_, _ = io.WriteString(w, `{"service":"itsy","status":"ready"}`)
-			}
-			return
-		}
-		host := requestHost(r)
-		if handler, ok := handlers[host]; ok {
-			if target := config.Redirects[host]; target != "" {
-				scheme := "http"
-				if hasTLS(config, target) {
-					scheme = "https"
-				}
-				u := url.URL{Scheme: scheme, Host: target, Path: r.URL.Path, RawPath: r.URL.RawPath, RawQuery: r.URL.RawQuery}
-				http.Redirect(w, r, u.String(), http.StatusPermanentRedirect)
-				return
-			}
-			if store := downloadHandlers[host]; store != nil &&
-				(r.URL.Path == "/releases" || strings.HasPrefix(r.URL.Path, "/releases/")) && r.URL.Path != "/releases/latest.txt" {
-				store.ServeHTTP(w, r)
-				return
-			}
-			handler.ServeHTTP(w, r)
-			return
-		}
-		if logger != nil {
-			logger.Printf("404 %s %s", r.Method, r.URL.EscapedPath())
-		}
-		http.NotFound(w, r)
-	})
+	handler := newSiteRouter(config, handlers, downloadHandlers, logger)
 	return config, &runtimeHandler{Handler: indexingHandler(config, handler), sites: appSites, sender: sender, budget: contactBudget}, nil
 }
 
@@ -477,7 +362,7 @@ func Probe(ctx context.Context, config Config, domain string, secure bool) error
 	if err != nil {
 		return err
 	}
-	if response.StatusCode != 200 || string(body) != `{"service":"itsy","status":"ready"}` {
+	if response.StatusCode != 200 || string(body) != readyResponse {
 		return fmt.Errorf("ItsyKit server readiness check failed")
 	}
 	if response.Header.Get("X-Itsy-Revision") != config.Revision || (domain != "" && response.Header.Get("X-Itsy-Site") != domain) {

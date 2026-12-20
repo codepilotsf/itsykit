@@ -19,6 +19,7 @@ ordering, and review follow-ups. Keep it current when those responsibilities cha
 - `cmd/itsy/main.go`: executable entry point.
 - `cmd/itsy-server/main.go`: standalone persistent server entry point.
 - `internal/host/`: strict server JSON config, hostname routing, readiness, and shutdown.
+- `internal/host/config.go` and `routes.go`: server config validation and request dispatch.
 - `internal/host/indexing.go`: exact-host indexing enforcement and static crawl diagnostics.
 - `internal/admin/indexing.go` and `internal/setup/indexing.go`: reviewed SSH host-policy changes and inspection.
 - `internal/setup/`: interactive SSH bootstrap, installer, and systemd unit.
@@ -30,6 +31,8 @@ ordering, and review follow-ups. Keep it current when those responsibilities cha
 - `internal/serverbundle/`: compressed embedded Linux servers and verified extraction.
 - `internal/setup/deploy.go`: native SSH/SCP deployment and local deployment settings.
 - `internal/release/`: bounded, confined runtime-only archive packing and extraction.
+- `internal/release/app_packages.go`: shared source package validation for packing and preflight,
+  plus validation of extracted app packages.
 - `internal/admin/`: privileged release activation, lock, recovery journal, and probes.
 - `internal/admin/sites.go`: read-only site inventory and unregister (retaining files).
 - `internal/setup/server.go`: SSH-only server-wide site listing and removal over an explicit target.
@@ -38,17 +41,20 @@ ordering, and review follow-ups. Keep it current when those responsibilities cha
 - `internal/editstore/`: conflict-checked content saves and validated snapshot publication.
 - `internal/mailer/`: provider-neutral Sender and Resend HTTP adapter; never expose provider errors or secrets.
 - `internal/state/`: the server-side file lock shared by browser saves and deployment.
-- `internal/cli/cli.go`: command handling and site creation.
+- `internal/cli/cli.go`: command dispatch. `new.go`, `dev_command.go`, and
+  `server.go` handle site creation, local development, and server administration.
 - `templates/`: canonical starter files, mirroring the generated site structure.
 - `templates/embed.go`: embeds HTML, CSS, SVG, JSON, and README files in the binary.
 - `internal/cli/cli_test.go`: CLI tests and executable/server smoke test.
-- `internal/site/project.go`: loading, validation, routes, snapshots, and rendering.
-- `internal/site/routes.go` and `data.go`: shared route conversion and JSON-directory loading.
+- `internal/site/project.go`: snapshot loading, validation, and rendering.
+- `internal/site/routes.go`: public route registration and filename conversion.
+- `internal/site/data.go`: JSON-directory loading.
 - `internal/site/files.go`: pinned project reads and durable atomic writes, also used by icons.
 - `internal/admin/content.go`: remote content merge/staging; activation retains the deployment lock.
 - `internal/setup/ssh.go`: shared SSH/SCP connection policy and target formatting.
 - `internal/release/protocol.go`: shared CLI/server archive compatibility marker.
-- `internal/site/template.go`: template parser, partial resolution, and data lookup.
+- `internal/site/template.go`: template compilation, partial resolution, and data lookup.
+- `internal/site/template_load.go`: template source discovery and layout assembly.
 - `internal/formguard/`: stateless anonymous form CSRF, separate from admin auth.
 - `internal/appapi/`: mini-app protocol v3, mounts, local binary app request/response codec, bounded authenticated HTTP transport (`/_itsy/handshake`, `X-Itsy-Session`), and app session validation.
 - `apps/contact/`: included Contact validation, request handler, manifest and canonical contract.

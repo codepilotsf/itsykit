@@ -192,6 +192,20 @@ func TestAppPlatformPreflight(t *testing.T) {
 	if err := CheckAppPlatforms(root, "darwin", "arm64"); err != nil {
 		t.Fatalf("preflight rejected a declared platform: %v", err)
 	}
+	// Both source checks require every declared file, even when deploying
+	// to a platform whose executable is already present.
+	if err := os.Remove(filepath.Join(dir, "session-darwin")); err != nil {
+		t.Fatal(err)
+	}
+	const missingArtifact = `app "session" executable "session-darwin" is missing or unsafe`
+	if err := CheckAppPlatforms(root, "linux", "amd64"); err == nil || err.Error() != missingArtifact {
+		t.Fatalf("preflight for missing non-target executable: %v", err)
+	}
+	if err := Pack(root, &bytes.Buffer{}); err == nil || err.Error() != missingArtifact {
+		t.Fatalf("pack for missing non-target executable: %v", err)
+	}
+	write("session-darwin", nativeExecutable("darwin", "arm64"))
+
 	// A target platform the manifest does not declare is refused.
 	if err := CheckAppPlatforms(root, "windows", "amd64"); err == nil {
 		t.Fatal("preflight accepted an undeclared platform")

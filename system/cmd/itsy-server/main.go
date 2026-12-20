@@ -19,6 +19,8 @@ import (
 	"itsy/internal/syncstate"
 )
 
+const installedConfig = "/etc/itsy/server.json"
+
 func main() {
 	validate := flag.Bool("validate", false, "validate all installed sites without starting the server")
 	upgrade := flag.String("upgrade", "", "install verified server executable (root only)")
@@ -38,7 +40,7 @@ func main() {
 	removeSite := flag.String("remove-site", "", "unregister a managed site, retaining its files (root only)")
 	planPath := flag.String("sync-plan", "", "reviewed sync plan accompanying deployment")
 	version := flag.Bool("version", false, "print ItsyKit release version")
-	config := flag.String("config", "/etc/itsy/server.json", "server JSON configuration")
+	config := flag.String("config", installedConfig, "server JSON configuration")
 	check := flag.Bool("check", false, "check configuration and running server readiness")
 	socketActivation := flag.Bool("socket-activation", false, "require HTTP and HTTPS listening sockets from systemd")
 	protocol := flag.Bool("protocol", false, "print deployment protocol version")
@@ -74,14 +76,18 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	var err error
-	if *validate {
-		_, _, err = host.Load(*config, nil)
-	} else if *upgrade != "" || *recoverUpgrade {
-		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
-			logger.Print("Upgrade requires root and the installed config.")
-			os.Exit(1)
+	requireInstalledRoot := func(message string) {
+		if os.Geteuid() != 0 || *config != installedConfig {
+			logger.Fatal(message)
 		}
+	}
+
+	var err error
+	switch {
+	case *validate:
+		_, _, err = host.Load(*config, nil)
+	case *upgrade != "" || *recoverUpgrade:
+		requireInstalledRoot("Upgrade requires root and the installed config.")
 		if *recoverUpgrade {
 			err = admin.SystemUpgrader().Recover(ctx)
 		} else {
@@ -90,11 +96,8 @@ func main() {
 		if err == nil {
 			fmt.Println("Server ready. Site data and configuration preserved.")
 		}
-	} else if *backupSite || *restoreSite != "" {
-		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
-			logger.Print("Recovery requires root and the installed config.")
-			os.Exit(1)
-		}
+	case *backupSite || *restoreSite != "":
+		requireInstalledRoot("Recovery requires root and the installed config.")
 		if *backupSite {
 			err = admin.System().Backup(*name, *branch, os.Stdout)
 		} else {
@@ -104,11 +107,8 @@ func main() {
 				fmt.Println("Restored site backup. Release " + id)
 			}
 		}
-	} else if *history || *rollback != "" {
-		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
-			logger.Print("Recovery requires root and the installed config.")
-			os.Exit(1)
-		}
+	case *history || *rollback != "":
+		requireInstalledRoot("Recovery requires root and the installed config.")
 		if *history {
 			var records []admin.ReleaseRecord
 			records, err = admin.System().History(*name, *branch)
@@ -122,21 +122,15 @@ func main() {
 				fmt.Println("Rolled back code. Live Blog content preserved; CSS comes from the selected release. Release " + id)
 			}
 		}
-	} else if *export {
-		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
-			logger.Print("State export requires root and the installed config.")
-			os.Exit(1)
-		}
+	case *export:
+		requireInstalledRoot("State export requires root and the installed config.")
 		var snapshot syncstate.Snapshot
 		snapshot, err = admin.System().Snapshot(*name, *branch)
 		if err == nil {
 			err = json.NewEncoder(os.Stdout).Encode(snapshot)
 		}
-	} else if *mailStatus || *configureMail {
-		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
-			logger.Print("Email configuration requires root and the installed server config.")
-			os.Exit(1)
-		}
+	case *mailStatus || *configureMail:
+		requireInstalledRoot("Email configuration requires root and the installed server config.")
 		if *mailStatus {
 			if admin.MailReady(*config) {
 				fmt.Println("ITSY_MAIL=ready")
@@ -146,17 +140,14 @@ func main() {
 		} else {
 			err = admin.System().ConfigureMail(os.Stdin)
 		}
-	} else if *dns {
+	case *dns:
 		var ips []string
 		if *expected != "" {
 			ips = strings.Split(*expected, ",")
 		}
 		err = admin.CheckDNS(ctx, admin.Domains(*domain), ips, os.Stdout)
-	} else if *archive != "" || *https || *recover {
-		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
-			logger.Print("administration requires root and the installed server config")
-			os.Exit(1)
-		}
+	case *archive != "" || *https || *recover:
+		requireInstalledRoot("administration requires root and the installed server config")
 		m := admin.System()
 		if *recover {
 			err = m.Recover(ctx)
@@ -197,8 +188,8 @@ func main() {
 				fmt.Printf("Activated release %s\n", revision)
 			}
 		}
-	} else if *listSites || *siteInfo != "" {
-		if *config != "/etc/itsy/server.json" {
+	case *listSites || *siteInfo != "":
+		if *config != installedConfig {
 			logger.Print("Site administration uses the installed server config.")
 			os.Exit(1)
 		}
@@ -215,29 +206,23 @@ func main() {
 				err = json.NewEncoder(os.Stdout).Encode(info)
 			}
 		}
-	} else if *setIndexing != "" || *indexingMode != "" {
-		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
-			logger.Print("Indexing configuration requires root and the installed server config.")
-			os.Exit(1)
-		}
+	case *setIndexing != "" || *indexingMode != "":
+		requireInstalledRoot("Indexing configuration requires root and the installed server config.")
 		err = admin.System().SetIndexing(ctx, *setIndexing, *indexingMode, *expectedState)
 		if err == nil {
 			fmt.Printf("Indexing policy for %s: %s\n", *setIndexing, *indexingMode)
 		}
-	} else if *removeSite != "" {
-		if os.Geteuid() != 0 || *config != "/etc/itsy/server.json" {
-			logger.Print("Site removal requires root and the installed server config.")
-			os.Exit(1)
-		}
+	case *removeSite != "":
+		requireInstalledRoot("Site removal requires root and the installed server config.")
 		err = admin.System().RemoveSite(ctx, *removeSite, *expectedState)
 		if err == nil {
 			fmt.Println("Removed site from routing. Releases, content, media, sessions and certificates retained.")
 		}
-	} else if *check {
+	case *check:
 		err = host.Check(ctx, *config)
-	} else if *socketActivation {
+	case *socketActivation:
 		err = host.RunSocketActivated(ctx, *config, logger)
-	} else {
+	default:
 		err = host.Run(ctx, *config, logger)
 	}
 	if err != nil {

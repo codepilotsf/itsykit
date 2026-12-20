@@ -35,10 +35,10 @@ func (m Manager) writeReceipt(name string, record ReleaseRecord) error {
 }
 
 func (m Manager) history(c host.Config, name, branch string) ([]ReleaseRecord, error) {
-	if !regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$`).MatchString(name) || c.SiteBranches[name] != branch {
+	if !ValidSiteName(name) || c.SiteBranches[name] != branch {
 		return nil, fmt.Errorf("site does not belong to this branch")
 	}
-	parent := filepath.Join(m.DataDir, "sites", name, "releases")
+	parent := m.releasesDir(name)
 	current := ""
 	for _, root := range c.Sites {
 		if filepath.Dir(root) == parent {
@@ -124,7 +124,7 @@ func (m Manager) Rollback(ctx context.Context, name, branch, target, expected st
 	if selected == nil {
 		return "", fmt.Errorf("choose a previous release from this site's history")
 	}
-	parent := filepath.Join(m.DataDir, "sites", name, "releases")
+	parent := m.releasesDir(name)
 	info, err := os.Lstat(filepath.Join(parent, target))
 	if err != nil {
 		return "", err

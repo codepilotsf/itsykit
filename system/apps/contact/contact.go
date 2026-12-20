@@ -13,6 +13,12 @@ import (
 
 const Version = "0.1.0"
 
+const (
+	maxNameLength    = 100
+	maxEmailLength   = 254
+	maxMessageLength = 5000
+)
+
 type Submission struct {
 	Name    string `json:"name"`
 	Email   string `json:"email"`
@@ -38,7 +44,7 @@ type Response struct {
 // Bound each value independently even when the app is unavailable.
 func Redisplay(fields map[string]any) map[string]any {
 	data := map[string]any{}
-	for name, max := range map[string]int{"name": 100, "email": 254, "message": 5000} {
+	for name, max := range map[string]int{"name": maxNameLength, "email": maxEmailLength, "message": maxMessageLength} {
 		value, ok := fields[name].(string)
 		if ok && utf8.ValidString(value) && utf8.RuneCountInString(value) <= max {
 			data[name] = value
@@ -63,14 +69,14 @@ func Validate(fields map[string]any) (Submission, map[string]string, bool) {
 		values[name] = strings.TrimSpace(text)
 	}
 	s := Submission{Name: values["name"], Email: values["email"], Message: values["message"]}
-	if s.Name == "" || utf8.RuneCountInString(s.Name) > 100 || strings.IndexFunc(s.Name, unicode.IsControl) >= 0 {
+	if s.Name == "" || utf8.RuneCountInString(s.Name) > maxNameLength || strings.IndexFunc(s.Name, unicode.IsControl) >= 0 {
 		invalid["name"] = "Enter your name, up to 100 characters."
 	}
 	a, err := mail.ParseAddress(s.Email)
-	if err != nil || a.Address != s.Email || len(s.Email) > 254 || strings.ContainsAny(s.Email, "\r\n") {
+	if err != nil || a.Address != s.Email || len(s.Email) > maxEmailLength || strings.ContainsAny(s.Email, "\r\n") {
 		invalid["email"] = "Enter a valid email address."
 	}
-	if s.Message == "" || utf8.RuneCountInString(s.Message) > 5000 || strings.ContainsRune(s.Message, 0) {
+	if s.Message == "" || utf8.RuneCountInString(s.Message) > maxMessageLength || strings.ContainsRune(s.Message, 0) {
 		invalid["message"] = "Enter a message, up to 5,000 characters."
 	}
 	return s, invalid, values["website"] != ""

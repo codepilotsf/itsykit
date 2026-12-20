@@ -15,9 +15,11 @@ import (
 	"itsy/internal/host"
 )
 
+var siteNamePattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$`)
+
 // ValidSiteName reports whether name is a stable managed site identifier.
 func ValidSiteName(name string) bool {
-	return regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$`).MatchString(name)
+	return siteNamePattern.MatchString(name)
 }
 
 // SiteSummary is a deterministic, read-only inventory entry for one managed

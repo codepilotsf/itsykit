@@ -73,6 +73,22 @@ func TestUnclosedConditionalDiagnostic(t *testing.T) {
 	}
 }
 
+func TestNestedPartialDiagnosticUsesPartialSource(t *testing.T) {
+	root := fixture(t)
+	put(t, root, "main.layout.html", "{slot}{render outer}")
+	put(t, root, "_outer.html", "<section>{render inner}</section>")
+	put(t, root, "_inner.html", "<p>Inner</p>\n{#if app.site_name}{/unless}")
+
+	_, err := Load(root)
+	var diagnostic *SourceError
+	if !errors.As(err, &diagnostic) {
+		t.Fatalf("expected source error, got %v", err)
+	}
+	if diagnostic.File != "_inner.html" || diagnostic.Line != 2 || diagnostic.Err.Error() != "unmatched {/unless}" {
+		t.Fatalf("unexpected diagnostic: %v", diagnostic)
+	}
+}
+
 func localRequest(s *Server, method, path string) *httptest.ResponseRecorder {
 	r := httptest.NewRequest(method, "http://localhost:3000"+path, nil)
 	r.RemoteAddr = "127.0.0.1:54321"

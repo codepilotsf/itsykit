@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 
 	"itsy/internal/host"
 	"itsy/internal/site"
@@ -31,13 +30,13 @@ func (m Manager) Snapshot(name, branch string) (syncstate.Snapshot, error) {
 }
 func (m Manager) snapshot(c host.Config, name, branch string) (syncstate.Snapshot, error) {
 	s := syncstate.Snapshot{Snips: snips.NewStore()}
-	if !regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$`).MatchString(name) {
+	if !ValidSiteName(name) {
 		return s, fmt.Errorf("invalid sync destination")
 	}
 	if owner := c.SiteBranches[name]; owner != "" && owner != branch {
 		return s, fmt.Errorf("site belongs to another branch")
 	}
-	parent := filepath.Join(m.DataDir, "sites", name, "releases")
+	parent := m.releasesDir(name)
 	for domain, root := range c.Sites {
 		if filepath.Dir(root) != parent {
 			continue

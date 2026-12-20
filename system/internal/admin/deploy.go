@@ -58,7 +58,7 @@ func (o Options) Validate() error {
 	if o.Branch != "" && !regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`).MatchString(o.Commit) {
 		return fmt.Errorf("deployment requires a full Git commit ID")
 	}
-	if (o.Archive != "" || o.Name != "" || len(o.DomainRedirects) > 0) && !regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$`).MatchString(o.Name) {
+	if (o.Archive != "" || o.Name != "" || len(o.DomainRedirects) > 0) && !ValidSiteName(o.Name) {
 		return fmt.Errorf("site name must be 1-64 letters, digits, hyphens or underscores")
 	}
 	if len(o.Domains) == 0 {
@@ -162,6 +162,10 @@ func (m Manager) lock() (func(), error) {
 	return unlock, nil
 }
 
+func (m Manager) releasesDir(name string) string {
+	return filepath.Join(m.DataDir, "sites", name, "releases")
+}
+
 func (m Manager) pending() string {
 	return filepath.Join(filepath.Dir(m.ConfigPath), "deploy.pending.json")
 }
@@ -240,10 +244,11 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 	if previous := c.SiteBranches[o.Name]; previous != "" && previous != o.Branch {
 		return "", fmt.Errorf("site %s belongs to branch %s, not %s", o.Name, previous, o.Branch)
 	}
+	releasesDir := m.releasesDir(o.Name)
 	// Also enforce branch ownership for HTTPS-only changes, which carry no archive.
 	for _, domain := range o.Domains {
 		if root := c.Sites[domain]; root != "" {
-			if o.Name != "" && filepath.Dir(root) != filepath.Join(m.DataDir, "sites", o.Name, "releases") {
+			if o.Name != "" && filepath.Dir(root) != releasesDir {
 				return "", fmt.Errorf("hostname %s belongs to a different site; refusing to replace it", domain)
 			}
 			name := filepath.Base(filepath.Dir(filepath.Dir(root)))
@@ -255,9 +260,8 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 	// Omission from an older client is not an explicit request to remove
 	// configured domain redirects. Reject before staging or changing anything.
 	if !o.keepRouting && o.DomainRedirects == nil {
-		parent := filepath.Join(m.DataDir, "sites", o.Name, "releases")
 		for from, to := range c.Redirects {
-			owned := o.Name != "" && filepath.Dir(c.Sites[from]) == parent
+			owned := o.Name != "" && filepath.Dir(c.Sites[from]) == releasesDir
 			if from != "www."+to && (owned || slices.Contains(o.Domains, from)) {
 				return "", fmt.Errorf("this site has domain redirects; update your Itsy CLI and deploy with explicit domain_redirects settings before changing its routing")
 			}
@@ -270,7 +274,7 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 	id := time.Now().UTC().Format("20060102-150405") + "-" + hex.EncodeToString(idBytes)
 	previous := ""
 	for _, root := range c.Sites {
-		if filepath.Dir(root) == filepath.Join(m.DataDir, "sites", o.Name, "releases") {
+		if filepath.Dir(root) == releasesDir {
 			previous = filepath.Base(root)
 			break
 		}
@@ -278,13 +282,12 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 	var contentPath string
 	var activeContent *snips.Store
 	if o.Archive != "" {
-		parent := filepath.Join(m.DataDir, "sites", o.Name, "releases")
 		// The data tree is administrator-owned. Never follow a preexisting symlink
 		// while creating a release, even if an old installation had writable data.
 		if err = realDirs(m.DataDir, []string{"sites", o.Name, "releases"}); err != nil {
 			return "", err
 		}
-		dest := filepath.Join(parent, id)
+		dest := filepath.Join(releasesDir, id)
 		if err = os.Mkdir(dest, 0755); err != nil {
 			return "", err
 		}
@@ -323,7 +326,7 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 		}
 		// All existing aliases for this site move together; unrelated sites survive.
 		for domain, root := range c.Sites {
-			if filepath.Dir(root) == parent {
+			if filepath.Dir(root) == releasesDir {
 				c.Sites[domain] = dest
 				c.Content[domain] = contentPath
 			}
@@ -347,9 +350,8 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 	if !o.keepRouting {
 		// The branch's site config is authoritative for its own hostnames.
 		// Never clear incoming redirects owned by another managed site.
-		parent := filepath.Join(m.DataDir, "sites", o.Name, "releases")
 		for from, root := range c.Sites {
-			if o.Name != "" && filepath.Dir(root) == parent {
+			if o.Name != "" && filepath.Dir(root) == releasesDir {
 				delete(c.Redirects, from)
 			}
 		}
@@ -381,13 +383,7 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 				if c.Sites[domain] == "" {
 					return "", fmt.Errorf("deploy %s before enabling HTTPS", domain)
 				}
-				found := false
-				for _, existing := range c.TLS.Domains {
-					if existing == domain {
-						found = true
-					}
-				}
-				if !found {
+				if !slices.Contains(c.TLS.Domains, domain) {
 					c.TLS.Domains = append(c.TLS.Domains, domain)
 				}
 			}
@@ -395,7 +391,7 @@ func (m Manager) applyLocked(ctx context.Context, o Options) (string, error) {
 		if !o.HTTPS && o.Archive != "" && c.TLS != nil {
 			remaining := c.TLS.Domains[:0]
 			for _, domain := range c.TLS.Domains {
-				if filepath.Dir(c.Sites[domain]) != filepath.Join(m.DataDir, "sites", o.Name, "releases") {
+				if filepath.Dir(c.Sites[domain]) != releasesDir {
 					remaining = append(remaining, domain)
 				}
 			}
