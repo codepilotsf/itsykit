@@ -64,6 +64,16 @@ decide and state the assumption. Git permission does not delegate product direct
 
 ## Engineering boundaries
 
+Before building new reusable Go or Laravel Go functionality custom, check
+[Spatie's Go packages](https://spatie.be/open-source/packages?language=Go#packages)
+to see if a maintained package already fits the project's pinned framework
+version and constraints; weigh adopting it against custom code.
+
+When starting a Preflight Go dev server on a trusted local network, start it
+with `preflight dev --lan` by default so any machine on the LAN can reach it
+directly (use loopback-only `preflight dev` only when an untrusted network or
+explicit request requires it).
+
 For implementation involving persistence, external services, background work,
 uploads or shared runtime resources, read [reliability boundaries](references/reliability.md)
 and apply the relevant rules. Keep slow work outside database transactions and
@@ -71,6 +81,37 @@ shared locks; bound resource use and failure propagation. A one-user launch does
 not justify an operation that can freeze unrelated requests. Verify the affected
 failure boundary, not just the successful single-user flow. Ordinary prose and
 mechanical edits do not need an architecture audit.
+
+### Schema and surface discipline (anti-sprawl)
+
+Apply these rules across all application stacks (Rails, Preflight, Laravel Go,
+Preflight Go and any future stack) whenever adding or restructuring tables,
+routes, controllers, handlers or background jobs:
+
+1. **Default to columns, JSON or an existing table first.** Never create a new
+   table for a boolean, status flag, timestamp, lease, confirmation or one-off
+   workflow sub-step.
+2. **Consolidate cross-cutting mechanics.** Shared concerns – audit/activity
+   events, idempotency/webhook receipts, OTP/verification codes, invitations,
+   attachments, outbound deliveries – belong in ONE shared typed or polymorphic
+   table per concern, never cloned per feature (for example, no separate
+   `signup_phone_sends`, `user_phone_sends`, `project_email_sends`, or four
+   separate `*_webhook_receipts` tables).
+3. **Use framework primitives before inventing state-machine tables.** Do not
+   create custom lease, retry-sweep or step-tracking tables when the framework
+   provides atomic locks, durable workflows, job debouncing/chains, encrypted
+   columns or built-in search/storage.
+4. **Justify every new table.** A new table must represent a real independent
+   entity with its own lifecycle and 1:N or M:N cardinality. If a feature
+   proposal introduces more than 2 new tables, stop and review whether it can be
+   collapsed before writing migrations.
+5. **Group cohesive actions.** Do not create single-field micro-controllers or
+   handlers (for example, separate controllers for title, urgency, category,
+   summary) or single-purpose recovery cron jobs when a resource handler or
+   workflow/queue retry suffices.
+6. **Prune superseded tracks.** When replacing a feature design or retiring a
+   spike, remove the old tables, models, routes and jobs instead of layering
+   parallel pipelines side by side.
 
 ## Browser cleanup
 

@@ -26,6 +26,8 @@ and verified backups before an upgrade. See the operations reference for limits.
 
 - Drafting or editing copy: read [copywriting](../copywriting/SKILL.md).
 - Styling, layout or markup: read [prewind](../prewind/SKILL.md).
+- Dialogs, lightboxes, drawers, popovers or transient panels: follow the shared
+  [motion, dismissal and focus defaults](../design/SKILL.md#transient-interfaces).
 - Visual direction, UX, redesign or polish: also read [design](../design/SKILL.md).
   Use only runtime-discovered global Impeccable; never install, vendor, copy or
   link it into a site or starter. Keep design context and artifacts in the site.

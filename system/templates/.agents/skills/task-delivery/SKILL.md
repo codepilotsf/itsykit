@@ -100,6 +100,12 @@ reviewers grant no Git or external-action permission. Failed required checks
 block readiness. When useful and authorized, an incomplete draft may expose the
 blocker, but must not be called ready or complete.
 
+When the change adds or restructures tables, routes, controllers, handlers or
+background jobs, verify core's
+[schema and surface discipline](../core/SKILL.md#schema-and-surface-discipline-anti-sprawl)
+during diff review, including the >2 new tables stop-and-review gate and removal
+of superseded tracks.
+
 When the change affects persistence, external side effects or shared resources,
 review the relevant [reliability boundaries](../core/references/reliability.md).
 Trace the full transaction/lock and resource lifetime through callbacks, jobs,

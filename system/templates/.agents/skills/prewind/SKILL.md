@@ -46,6 +46,8 @@ of quietly reducing the design to the starter's appearance.
 Inspect changed markup and selectors for unsupported classes, utility duplication
 and unintended overrides. Verify responsive rendering and interactions in the
 browser; source inspection alone does not establish visual correctness.
+For transient surfaces, follow the shared
+[motion, dismissal and focus defaults](../design/SKILL.md#transient-interfaces).
 
 This skill does not choose Simple Form, Zjax, a frontend build step or stylesheet
 paths. Load the installed ItsyKit or Preflight authoring skill when applicable;

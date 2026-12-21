@@ -1,18 +1,64 @@
 ---
 name: design
-description: Apply CodePilot design defaults to websites, product UI and refinements. Guides visual exploration, reference research and palette quality through global Impeccable while preserving approved identity and implementation contracts.
+description: Apply CodePilot design defaults to websites and product UI. Before editing requested or implied motion (slide down, open or close a sheet, drawer, dialog, dropdown or menu), read the matching Transitions.dev recipe. Covers browser review, focus and global Impeccable.
 ---
 
 # CodePilot design guidance
 
-Use the runtime-discovered global Impeccable skill and launcher, with the project
-as cwd. Never install, copy, vendor or link Impeccable into a project. Keep project
-context and artifacts there. Preserve the stack, product truth, approved brand,
-design system and security rules. Do not add a framework or build step to follow
-toolkit examples, and do not layer competing full-page design kits (such as
+For visual design workflows, use the runtime-discovered global Impeccable skill
+and launcher, with the project as cwd. Never install, copy, vendor or link
+Impeccable into a project. Keep project context and artifacts there. Preserve
+the stack, product truth, approved brand, design system and security rules.
+Do not add a framework or build step to follow toolkit examples, and do not
+layer competing full-page design kits (such as
 `design-taste-frontend`) on top of Impeccable and Prewind unless the user
 explicitly asks for that standalone kit. If the toolkit is missing or cannot run,
 report the limit and continue permitted work from existing context.
+
+## Motion before editing
+
+For UI work that explicitly requests or implies motion, load
+[Transitions.dev](../transitions-dev/SKILL.md) and read the matching recipe before
+editing. “Slide down” and requests to open or close a sheet, drawer, dialog,
+dropdown or menu trigger this step even when the brief omits animation details.
+Use the project-local skill when installed or the runtime-discovered copy.
+Follow its adaptation, browser verification and handoff guidance.
+
+## Transient interfaces
+
+Apply these defaults when building or changing a dialog, lightbox, drawer,
+menu, popover or transient panel.
+
+- Use a brief, purposeful entrance and exit that match the interaction. For a
+  form panel below its button, prefer a Svelte-style fly-in. Fade the whole
+  panel in as it slides down from a short offset into place. Use the project's
+  existing motion tokens and honor `prefers-reduced-motion`.
+- Focus the first meaningful, visible, enabled form field as soon as the
+  entrance finishes, or immediately with reduced motion.
+  Respect focus the user has already moved. For other overlays, choose an
+  initial focus target that suits the interaction. Cancel pending focus and
+  transition cleanup when dismissal or reopening supersedes them.
+- Escape requests dismissal of the topmost open surface, including during its
+  entrance. Keep any existing unsaved-change confirmation on that path. When
+  dismissal succeeds, restore focus to the opener or the next logical control
+  if the opener is gone or unavailable. For pointer dismissal, respect focus
+  the user moves to another control. Preserve keyboard focus through dismissal,
+  including during the exit transition. Use native dialog and disclosure behavior
+  where it fits. In projects that use ZJAX, use existing ZJAX actions or add
+  actions for keyboard and focus behavior that needs scripting.
+- Prefer native `:focus-visible` for restored focus. In the Preflight account
+  menu, clicking to open and then pressing Escape can return focus to the account
+  button and make it match `:focus-visible`. Use a restrained, high-contrast
+  indicator from the project's design tokens, distinct from hover. Prefer an
+  outline that stays visible in forced colors and causes no layout shift.
+- Before calling the UI complete, verify pointer and keyboard opening, initial
+  focus and respect for user-moved focus, Escape during and after entrance,
+  rapid close and reopen, and reduced-motion behavior. Test click → Escape,
+  keyboard open → Escape, and pointer dismissal. For each path, check where
+  focus lands and how it looks on dismissal and on the next Tab press. Verify
+  that Tab follows the expected focus order and that the keyboard focus
+  indicator remains visible in forced colors. Where applicable, check stacked
+  surfaces and unsaved-change confirmation.
 
 ## Set the content scope before redesigning an existing website
 
